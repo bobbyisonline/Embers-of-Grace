@@ -11,15 +11,11 @@ var sprite_kind: String = "horse"
 
 var _sprite: Sprite2D
 var _trail: Array[Vector2] = []
-var _bob: float = 0.0
 
 func _ready() -> void:
 	_sprite = Sprite2D.new()
-	_sprite.texture = PixelSprites.get_texture(sprite_kind)
-	_sprite.centered = false
-	_sprite.scale = Vector2(0.5, 0.5)
-	_sprite.position = Vector2(-12, -20)
 	add_child(_sprite)
+	CharAnimator.attach(_sprite, sprite_kind, "right")
 
 func _physics_process(delta: float) -> void:
 	if not target:
@@ -29,13 +25,11 @@ func _physics_process(delta: float) -> void:
 
 	var gap := position.distance_to(target.position)
 	if gap <= GAP or _trail.is_empty():
-		_sprite.position.y = -20
 		return
 
 	# Catch up a little faster if it has fallen well behind
 	var speed := Player.SPEED * (1.35 if gap > GAP * 2.0 else 1.0)
 	var step := speed * delta
-	var before := position
 	while step > 0.0 and not _trail.is_empty():
 		var d := position.distance_to(_trail[0])
 		if d <= step:
@@ -45,8 +39,3 @@ func _physics_process(delta: float) -> void:
 			position = position.move_toward(_trail[0], step)
 			step = 0.0
 
-	var moved := position - before
-	if abs(moved.x) > 0.05:
-		_sprite.flip_h = moved.x < 0
-	_bob += delta * 10.0
-	_sprite.position.y = -20 - abs(sin(_bob)) * 1.0

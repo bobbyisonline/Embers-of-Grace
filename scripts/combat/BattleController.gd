@@ -114,7 +114,7 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 	var unit := UNIT_SCENE.instantiate() as Unit
 	unit.stats = stats
 	unit.is_player_controlled = is_player
-	unit.sprite_texture = PixelSprites.get_texture(template.get("sprite", "brigand"))
+	unit.sprite_kind = template.get("sprite", "brigand")
 	if entry.has("wake_turn"):
 		unit.set_meta("wake_turn", entry.wake_turn)
 	if entry.get("boss", false):

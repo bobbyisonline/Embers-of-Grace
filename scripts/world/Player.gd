@@ -10,7 +10,7 @@ var frozen: bool = false
 var camera: Camera2D
 
 var _sprite: Sprite2D
-var _bob: float = 0.0
+var _anim: CharAnimator
 
 func _ready() -> void:
 	var shape := CollisionShape2D.new()
@@ -20,11 +20,8 @@ func _ready() -> void:
 	add_child(shape)
 
 	_sprite = Sprite2D.new()
-	_sprite.texture = PixelSprites.get_texture("knight")
-	_sprite.centered = false
-	_sprite.scale = Vector2(0.5, 0.5)
-	_sprite.position = Vector2(-12, -20)
 	add_child(_sprite)
+	_anim = CharAnimator.attach(_sprite, "knight", "right")
 
 	camera = Camera2D.new()
 	camera.zoom = Vector2(3, 3)
@@ -39,7 +36,6 @@ func can_move() -> bool:
 func _physics_process(delta: float) -> void:
 	if not can_move():
 		velocity = Vector2.ZERO
-		_sprite.position.y = -20
 		return
 
 	var dir := Input.get_vector("move_left", "move_right", "move_up", "move_down")
@@ -48,12 +44,7 @@ func _physics_process(delta: float) -> void:
 			facing = Vector2(sign(dir.x), 0)
 		else:
 			facing = Vector2(0, sign(dir.y))
-		if dir.x != 0:
-			_sprite.flip_h = dir.x < 0
-		_bob += delta * 14.0
-		_sprite.position.y = -20 - abs(sin(_bob)) * 1.5
-	else:
-		_sprite.position.y = -20
+		_anim.set_facing_vec(dir)
 
 	velocity = dir * SPEED
 	move_and_slide()

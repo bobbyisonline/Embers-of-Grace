@@ -13,6 +13,9 @@ signal action_completed()
 @export var stats: UnitStats
 @export var is_player_controlled: bool = true
 @export var sprite_texture: Texture2D
+## A CharacterArt kind; when set, the sprite is an animated character sheet
+var sprite_kind: String = ""
+var anim: CharAnimator
 
 var grid_position: Vector2i = Vector2i.ZERO
 var has_acted_this_turn: bool = false
@@ -30,7 +33,13 @@ func _ready() -> void:
 
 ## Initialize visual components
 func _initialize_visuals() -> void:
-	if sprite and sprite_texture:
+	if sprite and sprite_kind != "" and CharacterArt.has_kind(sprite_kind):
+		# Feet near the bottom of the cell, drawn at 2x so pixels stay square
+		sprite.position = Vector2(Constants.GRID_CELL_SIZE / 2.0, Constants.GRID_CELL_SIZE - 7.0)
+		# Face the camera at rest, like classic tactics map sprites; turn to walk
+		anim = CharAnimator.attach(sprite, sprite_kind, "down", 2.0)
+		anim.rest_facing = "down"
+	elif sprite and sprite_texture:
 		sprite.texture = sprite_texture
 	if health_bar:
 		health_bar.max_value = stats.max_hp

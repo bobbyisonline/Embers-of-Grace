@@ -108,16 +108,18 @@ func _spawn_props() -> void:
 			var node := Node2D.new()
 			node.position = (tile + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
 			var sprite := Sprite2D.new()
-			sprite.texture = PixelSprites.get_texture(def.sprite)
-			sprite.centered = false
-			sprite.scale = Vector2(0.5, 0.5)
-			sprite.position = Vector2(-12, -20)
-			sprite.flip_h = def.get("flip", false)
-			if def.get("corpse", false):
-				sprite.rotation_degrees = 90
-				sprite.position = Vector2(10, -10)
-				sprite.modulate = Color(0.7, 0.65, 0.65)
 			node.add_child(sprite)
+			# "face": down/up/left/right; "flip" is shorthand for facing left
+			var face: String = def.get("face", "left" if def.get("flip", false) else "down")
+			var corpse: bool = def.get("corpse", false)
+			var anim := CharAnimator.attach(sprite, def.sprite, face, 1.0, not corpse)
+			if corpse:
+				# Lying where he fell, on his side
+				anim.still = true
+				anim.facing = "right"
+				sprite.rotation_degrees = -90
+				sprite.position = Vector2(-12, -3)
+				sprite.modulate = Color(0.72, 0.66, 0.66)
 			if def.get("solid", true):
 				var body := StaticBody2D.new()
 				var shape := CollisionShape2D.new()
@@ -166,7 +168,7 @@ func _spawn_follower() -> void:
 	_horse = Follower.new()
 	_horse.target = player
 	_horse.sprite_kind = data.follower
-	_horse.position = player.position + Vector2(-14, -2)
+	_horse.position = player.position + Vector2(-26, -1)
 	entities.add_child(_horse)
 	if data.has("follower_talk"):
 		interactables.append({"point": _horse.position, "def": {"talk": data.follower_talk}, "node": _horse})
