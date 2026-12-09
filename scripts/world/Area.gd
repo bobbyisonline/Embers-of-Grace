@@ -51,13 +51,12 @@ func _ready() -> void:
 		tint.color = Color(data.tint)
 		add_child(tint)
 
-	# Let the fade-in start before any arrival dialogue
+	# Hold Aldric still until the arrival tip (if any) has shown, so it never
+	# pops up mid-walk. The title card plays at the same time, above the box.
+	player.frozen = _has_on_enter()
 	await get_tree().create_timer(0.35).timeout
-	if _title_card and _has_on_enter():
-		busy = true
-		await _title_card.finished
-		busy = false
 	await _run_on_enter()
+	player.frozen = false
 
 # --- Building --------------------------------------------------------------
 
@@ -243,9 +242,13 @@ func _entry_allowed(entry: Dictionary) -> bool:
 func _run(entry: Dictionary) -> bool:
 	if entry.has("once"):
 		GameState.set_flag(entry.once)
+	player.frozen = true
 	if entry.has("move"):
 		await _move_props(entry.move)
-	return await GameState.run_entry(entry)
+	var left := await GameState.run_entry(entry)
+	if not left:
+		player.frozen = false
+	return left
 
 ## Walk props (by "id") to new tiles: {"brigand_a": [20, 6]}
 func _move_props(moves: Dictionary) -> void:
