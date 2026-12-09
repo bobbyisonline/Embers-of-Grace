@@ -6,10 +6,10 @@
 	],
 	"road_horse": [
 		{
-			"text": "Gristle. Ugly, ill-tempered, and worth more than everything else you own."
+			"text": "Gristle. Ugly, ill-tempered, and the only thing of value on this road."
 		},
 		{
-			"text": "The saddlebags are empty. They've been empty for two days."
+			"text": "The saddlebags hang empty."
 		}
 	],
 	"road_west_blocked": [
@@ -35,7 +35,7 @@
 	"road_ambush": [
 		{
 			"speaker": "Hungry Brigand",
-			"text": "That's a fine horse back there, sir knight."
+			"text": "That's a fine horse, sir knight."
 		},
 		{
 			"speaker": "Aldric",
@@ -199,15 +199,19 @@
 	],
 	"ashby_barrel": [
 		{
-			"text": "Behind the barrel: a clay pot of poultice. Honey, moss, and a great deal of garlic."
+			"text": "A rain barrel. Wedged in the gap behind it, out of the wet: a clay pot, sealed with wax."
 		},
 		{
-			"hint": "Got a Poultice. In battle, choose Item to restore 10 HP."
+			"item": "Poultice",
+			"give": "poultice"
+		},
+		{
+			"hint": "In battle, the Poultice button in a unit's menu restores 10 HP."
 		}
 	],
 	"ashby_barrel_empty": [
 		{
-			"text": "Rainwater, and a drowned mouse."
+			"text": "Just the rain barrel now, and a drowned mouse turning on the surface."
 		}
 	],
 	"ashby_locked_house": [
@@ -353,7 +357,7 @@
 			"hint": "Survive until dawn, or destroy what was once Father Osric. If Aldric or Elara falls, the battle is lost."
 		},
 		{
-			"hint": "Your Poultice is under Item, if you found it."
+			"hint": "If you found the Poultice, it's in each unit's menu."
 		}
 	],
 	"night_turn2": [

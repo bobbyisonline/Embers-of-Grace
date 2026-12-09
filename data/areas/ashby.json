@@ -105,8 +105,7 @@
 			"talk": [
 				{
 					"once": "got_poultice",
-					"dialogue": "ashby_barrel",
-					"give": "poultice"
+					"dialogue": "ashby_barrel"
 				},
 				{
 					"dialogue": "ashby_barrel_empty"
@@ -223,6 +222,12 @@
 				"id": "ditch_road",
 				"spawn": "from_ashby"
 			}
+		}
+	],
+	"follower": "horse",
+	"follower_talk": [
+		{
+			"dialogue": "road_horse"
 		}
 	]
 }

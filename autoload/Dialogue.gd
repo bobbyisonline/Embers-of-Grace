@@ -7,6 +7,7 @@ extends CanvasLayer
 ##   {"speaker": "Aldric", "text": "..."}   speech: portrait + name (see data/characters.json)
 ##   {"text": "..."}                       caption: what's physically there, no portrait
 ##   {"hint": "..."}                       tutorial tip, styled apart from the story
+##   {"item": "Poultice", "give": "poultice"}  item received: small gold banner
 ##   {"fx": "flash", "color": "#ffe7a8"}   screen flash;  {"fx": "shake"}  camera shake
 ## Any line may also carry "set": "flag" or "give": "item".
 
@@ -26,6 +27,7 @@ var _panel: Panel
 var _style_speech: StyleBoxFlat
 var _style_caption: StyleBoxFlat
 var _style_hint: StyleBoxFlat
+var _style_item: StyleBoxFlat
 var _portrait_frame: Panel
 var _portrait: TextureRect
 var _name_label: Label
@@ -68,6 +70,7 @@ func _build_ui() -> void:
 	_style_speech = _make_style(Color(0.07, 0.055, 0.05, 0.95), Color(0.72, 0.55, 0.28))
 	_style_caption = _make_style(Color(0.03, 0.03, 0.04, 0.82), Color(1, 1, 1, 0.12))
 	_style_hint = _make_style(Color(0.06, 0.09, 0.14, 0.95), Color(0.45, 0.62, 0.85, 0.8))
+	_style_item = _make_style(Color(0.09, 0.07, 0.04, 0.95), Color(0.85, 0.66, 0.36, 0.9))
 
 	_panel = Panel.new()
 	_panel.anchor_left = 0.0
@@ -120,8 +123,9 @@ func _apply_style(style: String, speaker: String) -> void:
 	_portrait_frame.visible = style == "speech"
 	_name_label.visible = style == "speech"
 	_tip_label.visible = style == "hint"
-	_text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if style == "caption" else HORIZONTAL_ALIGNMENT_LEFT
-	_text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if style == "caption" else VERTICAL_ALIGNMENT_TOP
+	var centered := style == "caption" or style == "item"
+	_text_label.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER if centered else HORIZONTAL_ALIGNMENT_LEFT
+	_text_label.vertical_alignment = VERTICAL_ALIGNMENT_CENTER if centered else VERTICAL_ALIGNMENT_TOP
 
 	match style:
 		"speech":
@@ -153,6 +157,13 @@ func _apply_style(style: String, speaker: String) -> void:
 			_text_label.add_theme_font_override("font", Fonts.serif_italic())
 			_text_label.add_theme_font_size_override("font_size", 24)
 			_text_label.add_theme_color_override("font_color", Color(0.82, 0.8, 0.76))
+		"item":
+			_panel.add_theme_stylebox_override("panel", _style_item)
+			_set_panel_rect(400, 76, 40)
+			_set_text_rect(20, 8, 20, 8)
+			_text_label.add_theme_font_override("font", Fonts.serif())
+			_text_label.add_theme_font_size_override("font_size", 26)
+			_text_label.add_theme_color_override("font_color", Color(0.97, 0.82, 0.5))
 		"hint":
 			_panel.add_theme_stylebox_override("panel", _style_hint)
 			_set_panel_rect(220, 118, 40)
@@ -202,6 +213,9 @@ func _load_all() -> void:
 				_lines_by_id.merge(data, true)
 
 func play_lines(lines: Array) -> void:
+	# Never run two conversations in the same box: wait for the current one
+	while is_active:
+		await EventBus.dialogue_ended
 	is_active = true
 	_blocker.visible = true
 	_panel.visible = false
@@ -215,12 +229,21 @@ func play_lines(lines: Array) -> void:
 		if line.has("fx"):
 			_panel.visible = false
 			await _play_fx(line)
-		if not (line.has("text") or line.has("hint")):
+		if not (line.has("text") or line.has("hint") or line.has("item")):
 			continue
 
-		var style := "hint" if line.has("hint") else ("speech" if line.has("speaker") else "caption")
+		var style := "caption"
+		if line.has("item"):
+			style = "item"
+		elif line.has("hint"):
+			style = "hint"
+		elif line.has("speaker"):
+			style = "speech"
 		_apply_style(style, line.get("speaker", ""))
-		_text_label.text = line.hint if style == "hint" else line.text
+		match style:
+			"item": _text_label.text = "Received  ·  %s" % line.item
+			"hint": _text_label.text = line.hint
+			_: _text_label.text = line.text
 		_text_label.visible_characters = 0
 		_chars = 0.0
 		_typing = true

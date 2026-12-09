@@ -59,18 +59,6 @@
 		},
 		{
 			"pos": [
-				2,
-				7
-			],
-			"sprite": "horse",
-			"talk": [
-				{
-					"dialogue": "road_horse"
-				}
-			]
-		},
-		{
-			"pos": [
 				21,
 				8
 			],
@@ -187,6 +175,12 @@
 				"id": "ashby",
 				"spawn": "west"
 			}
+		}
+	],
+	"follower": "horse",
+	"follower_talk": [
+		{
+			"dialogue": "road_horse"
 		}
 	]
 }

@@ -25,6 +25,8 @@ var busy: bool = false
 
 var _bubble: Sprite2D
 var _name_label: Label
+var _title_card: AreaTitle
+var _horse: Follower
 
 func _ready() -> void:
 	data = GameState.load_json("res://data/areas/%s.json" % GameState.current_area_id)
@@ -41,6 +43,7 @@ func _ready() -> void:
 
 	_spawn_props()
 	_spawn_player()
+	_spawn_follower()
 	_build_ui()
 
 	if data.has("tint"):
@@ -50,6 +53,10 @@ func _ready() -> void:
 
 	# Let the fade-in start before any arrival dialogue
 	await get_tree().create_timer(0.35).timeout
+	if _title_card and _has_on_enter():
+		busy = true
+		await _title_card.finished
+		busy = false
 	await _run_on_enter()
 
 # --- Building --------------------------------------------------------------
@@ -153,6 +160,18 @@ func _spawn_player() -> void:
 		player.camera.limit_bottom = player.camera.limit_top + int(ceil(view.y))
 	player.camera.reset_smoothing()
 
+## Gristle trails Aldric in areas that set "follower": "horse"
+func _spawn_follower() -> void:
+	if data.get("follower", "") == "":
+		return
+	_horse = Follower.new()
+	_horse.target = player
+	_horse.sprite_kind = data.follower
+	_horse.position = player.position + Vector2(-14, -2)
+	entities.add_child(_horse)
+	if data.has("follower_talk"):
+		interactables.append({"point": _horse.position, "def": {"talk": data.follower_talk}, "node": _horse})
+
 func _build_ui() -> void:
 	_bubble = Sprite2D.new()
 	_bubble.texture = PixelSprites.get_texture("bubble")
@@ -164,17 +183,26 @@ func _build_ui() -> void:
 	var ui := CanvasLayer.new()
 	add_child(ui)
 
-	_name_label = Label.new()
-	_name_label.text = data.get("name", "")
-	_name_label.position = Vector2(32, 24)
-	_name_label.add_theme_font_size_override("font_size", 30)
-	_name_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
-	_name_label.add_theme_constant_override("outline_size", 6)
-	_name_label.add_theme_color_override("font_outline_color", Color.BLACK)
-	ui.add_child(_name_label)
-	var tween := create_tween()
-	tween.tween_interval(2.5)
-	tween.tween_property(_name_label, "modulate:a", 0.0, 1.5)
+	# First visit: a large centered title card. Later visits: a small corner label.
+	var seen_flag := "visited_" + GameState.current_area_id
+	if GameState.has_flag(seen_flag):
+		_name_label = Label.new()
+		_name_label.text = data.get("name", "")
+		_name_label.position = Vector2(32, 24)
+		_name_label.add_theme_font_override("font", Fonts.serif())
+		_name_label.add_theme_font_size_override("font_size", 28)
+		_name_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
+		_name_label.add_theme_constant_override("outline_size", 6)
+		_name_label.add_theme_color_override("font_outline_color", Color.BLACK)
+		ui.add_child(_name_label)
+		var tween := create_tween()
+		tween.tween_interval(2.0)
+		tween.tween_property(_name_label, "modulate:a", 0.0, 1.2)
+	else:
+		GameState.set_flag(seen_flag)
+		_title_card = AreaTitle.new()
+		_title_card.title = data.get("name", "")
+		ui.add_child(_title_card)
 
 	var hint := Label.new()
 	hint.text = "WASD / Arrows: walk     E / Space: talk, examine"
@@ -196,6 +224,12 @@ func _run_on_enter() -> void:
 		if left:
 			return
 		busy = false
+
+func _has_on_enter() -> bool:
+	for entry in data.get("on_enter", []):
+		if _entry_allowed(entry):
+			return true
+	return false
 
 func _entry_allowed(entry: Dictionary) -> bool:
 	if not GameState.check(entry.get("if", "")):
@@ -256,6 +290,8 @@ func _find_interactable():
 	var best = null
 	var best_dist := INTERACT_RADIUS
 	for item in interactables:
+		if item.has("node"):
+			item.point = item.node.position + Vector2(0, -6)
 		var d: float = look.distance_to(item.point)
 		if d < best_dist:
 			best_dist = d
