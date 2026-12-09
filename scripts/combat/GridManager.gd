@@ -43,10 +43,49 @@ func setup(width: int, height: int, terrain_rows: Array = []) -> void:
 	grid_width = width
 	grid_height = height
 	_create_grid()
+	var painted := not terrain_rows.is_empty()
 	for y in range(min(height, terrain_rows.size())):
 		var row: String = terrain_rows[y]
 		for x in range(min(width, row.length())):
-			_paint_cell(get_cell(Vector2i(x, y)), row[x])
+			_paint_cell(get_cell(Vector2i(x, y)), row[x], painted)
+	if painted:
+		_paint_map(terrain_rows)
+
+var _map_art: Node2D
+
+## The battlefield drawn with the same art as exploration, at 4x so each map
+## pixel stays square on the 64px grid; the grid itself is faint lines over it
+func _paint_map(terrain_rows: Array) -> void:
+	if _map_art:
+		_map_art.queue_free()
+	_map_art = Node2D.new()
+	_map_art.z_index = -5
+	add_child(_map_art)
+	move_child(_map_art, 0)
+	var scale_px := Constants.GRID_CELL_SIZE / float(WorldArt.TILE)
+	var art := WorldArt.flatten(WorldArt.build(terrain_rows))
+	var map_sprite := Sprite2D.new()
+	map_sprite.texture = ImageTexture.create_from_image(art)
+	map_sprite.centered = false
+	map_sprite.scale = Vector2(scale_px, scale_px)
+	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_map_art.add_child(map_sprite)
+	var line_color := Color(0.02, 0.02, 0.04, 0.22)
+	var size := Vector2(grid_width, grid_height) * Constants.GRID_CELL_SIZE
+	for x in range(grid_width + 1):
+		var l := ColorRect.new()
+		l.color = line_color
+		l.position = Vector2(x * Constants.GRID_CELL_SIZE - 1, 0)
+		l.size = Vector2(2, size.y)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_map_art.add_child(l)
+	for y in range(grid_height + 1):
+		var l := ColorRect.new()
+		l.color = line_color
+		l.position = Vector2(0, y * Constants.GRID_CELL_SIZE - 1)
+		l.size = Vector2(size.x, 2)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_map_art.add_child(l)
 
 const TERRAIN_COLORS := {
 	".": Color(0.42, 0.5, 0.3), ",": Color(0.52, 0.5, 0.32),
@@ -56,7 +95,7 @@ const TERRAIN_COLORS := {
 }
 
 ## Set a cell's terrain and color from a map character
-func _paint_cell(cell: GridCell, ch: String) -> void:
+func _paint_cell(cell: GridCell, ch: String, art_backdrop: bool = false) -> void:
 	if not cell:
 		return
 	var terrain := Constants.TerrainType.PLAINS
@@ -75,6 +114,13 @@ func _paint_cell(cell: GridCell, ch: String) -> void:
 
 	var bg: ColorRect = cell.get_node_or_null("Background")
 	if not bg:
+		return
+	if art_backdrop:
+		# The painted map shows through; the cell keeps only its highlight
+		bg.color = Color(0, 0, 0, 0)
+		var border: ColorRect = cell.get_node_or_null("Border")
+		if border:
+			border.visible = false
 		return
 	var base: Color = TERRAIN_COLORS.get(ch, Color(0.3, 0.28, 0.26))
 	# Slight checker variation so the grid reads clearly

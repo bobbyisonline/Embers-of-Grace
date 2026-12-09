@@ -315,11 +315,69 @@ static func _tone(s: Dictionary, nrm: Vector3, x: int, y: int) -> int:
 	else:
 		t = 4
 	t += int(s.get("tone", 0))
-	if s.get("pattern", "") == "mail" and (x + y * 2) % 4 == 0:
-		t -= 1
-	if s.get("pattern", "") == "weave" and (x + y) % 3 == 0:
-		t -= 1
+	t += _pattern(s.get("pattern", ""), x, y)
 	return clamp(t, 0, s.m.max)
+
+## Surface texture: a tone offset for the pixel at (x, y) of the frame
+static func _pattern(p: String, x: int, y: int) -> int:
+	match p:
+		"":
+			return 0
+		"mail":
+			return -1 if (x + y * 2) % 4 == 0 else 0
+		"weave":
+			return -1 if (x + y) % 3 == 0 else 0
+		"leaf":
+			# Clumps of leaves: 2x2 cells, some sunlit, some in shadow
+			var h := _h(x >> 1, y >> 1) % 9
+			if h == 0 or h == 1:
+				return -1
+			if h == 2:
+				return 1
+			return 0
+		"bark":
+			return -1 if x % 2 == 0 and _h(x, y / 3) % 3 != 0 else 0
+		"thatch":
+			# Bundled straw in courses, with loose strands
+			if y % 4 == 0:
+				return -1
+			if _h(x, y / 4) % 5 == 0:
+				return -1
+			if _h(x + 7, y) % 11 == 0:
+				return 1
+			return 0
+		"slate":
+			if y % 4 == 0:
+				return -1
+			if (x + (y / 4 % 2) * 3) % 6 == 0:
+				return -1
+			return 0
+		"brick":
+			if y % 4 == 0:
+				return -1
+			if (x + (y / 4 % 2) * 4) % 8 == 0:
+				return -1
+			if _h(x / 8, y / 4) % 4 == 0:
+				return 1 if (x + y) % 5 == 0 else 0
+			return 0
+		"rubble":
+			# Uneven fieldstone
+			var cell := _h((x + (y / 5 % 2) * 3) / 6, y / 5)
+			if y % 5 == 0 or (x + (y / 5 % 2) * 3) % 6 == 0:
+				return -1
+			return 1 if cell % 4 == 0 else 0
+		"planks":
+			if x % 4 == 0:
+				return -1
+			return 1 if _h(x / 4, y / 6) % 5 == 0 and y % 6 == 2 else 0
+		"hplanks":
+			if y % 3 == 0:
+				return -1
+			return 0
+	return 0
+
+static func _h(a: int, b: int) -> int:
+	return abs(hash(Vector2i(a, b)))
 
 static func _nibbled(s: Dictionary, p: Vector2, x: int) -> bool:
 	var bottom: float = s.bb.end.y

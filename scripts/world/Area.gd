@@ -23,6 +23,7 @@ var interactables: Array = []  # [{ "point": Vector2, "def": Dictionary }]
 var prop_nodes: Dictionary = {}  # prop "id" -> Node2D, for props that move
 var busy: bool = false
 
+var _world_objects: Array = []
 var _bubble: Sprite2D
 var _name_label: Label
 var _title_card: AreaTitle
@@ -41,6 +42,7 @@ func _ready() -> void:
 	entities.y_sort_enabled = true
 	add_child(entities)
 
+	_spawn_world_objects()
 	_spawn_props()
 	_spawn_player()
 	_spawn_follower()
@@ -61,11 +63,30 @@ func _ready() -> void:
 # --- Building --------------------------------------------------------------
 
 func _build_ground() -> void:
+	var art := WorldArt.build(rows)
+	_world_objects = art.objects
 	var ground := Sprite2D.new()
-	ground.texture = TileArt.build_texture(rows)
+	ground.texture = ImageTexture.create_from_image(art.ground)
 	ground.centered = false
 	ground.z_index = -10
 	add_child(ground)
+
+## Trees, buildings, wells and the like stand in the y-sorted layer, so
+## characters can walk behind them
+func _spawn_world_objects() -> void:
+	var textures := {}
+	for o in _world_objects:
+		var img: Image = o.image
+		var id := img.get_instance_id()
+		if not textures.has(id):
+			textures[id] = ImageTexture.create_from_image(img)
+		var s := Sprite2D.new()
+		s.texture = textures[id]
+		s.centered = false
+		s.offset = WorldArt.object_offset(img)
+		s.position = o.base
+		entities.add_child(s)
+	_world_objects = []
 
 func _build_collision() -> void:
 	var body := StaticBody2D.new()
