@@ -3,7 +3,8 @@
 	"embers": true,
 	"cards": [
 		{
-			"text": "Normandy.\nThe year of Our Lord 1348."
+			"heading": "Normandy",
+			"text": "In the year of Our Lord 1348"
 		},
 		{
 			"text": "That spring, the sky over France began to burn at night. Lights fell from it like sparks shaken from a censer."
@@ -25,5 +26,11 @@
 		"type": "area",
 		"id": "ditch_road",
 		"spawn": "start"
-	}
+	},
+	"sky": [
+		"#05040a",
+		"#2b0f0b"
+	],
+	"glow": "#c2451c",
+	"falling": true
 }
