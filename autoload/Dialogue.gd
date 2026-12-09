@@ -213,6 +213,8 @@ func _load_all() -> void:
 				_lines_by_id.merge(data, true)
 
 func play_lines(lines: Array) -> void:
+	if _characters.is_empty():
+		_load_all()
 	# Never run two conversations in the same box: wait for the current one
 	while is_active:
 		await EventBus.dialogue_ended
