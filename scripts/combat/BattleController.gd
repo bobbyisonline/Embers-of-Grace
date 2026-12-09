@@ -103,16 +103,13 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 		stats.has_grace = true
 		stats.grace_points = template.grace
 	# Make the stats editable per battle, e.g. {"unit": "risen", "hp": 20}
-	for key in ["hp", "str", "def"]:
-		if entry.has(key):
-			match key:
-				"hp":
-					stats.max_hp = entry.hp
-					stats.current_hp = entry.hp
-				"str":
-					stats.strength = entry.str
-				"def":
-					stats.defense = entry.def
+	if entry.has("hp"):
+		stats.max_hp = entry.hp
+		stats.current_hp = entry.hp
+	stats.strength = entry.get("str", stats.strength)
+	stats.defense = entry.get("def", stats.defense)
+	stats.crit_chance = entry.get("crit", stats.crit_chance)
+	stats.dodge_chance = entry.get("dodge", stats.dodge_chance)
 
 	var unit := UNIT_SCENE.instantiate() as Unit
 	unit.stats = stats
@@ -122,6 +119,9 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 		unit.set_meta("wake_turn", entry.wake_turn)
 	if entry.get("boss", false):
 		unit.set_meta("boss", true)
+	# Tutorial fights can't be lost: the party is left standing at 1 HP at worst
+	if is_player and config.get("tutorial", false):
+		unit.set_meta("cannot_fall", true)
 
 	grid_manager.add_child(unit)
 	grid_manager.place_unit(unit, Vector2i(entry.pos[0], entry.pos[1]))

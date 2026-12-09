@@ -185,6 +185,7 @@ func _build_ui() -> void:
 
 	# First visit: a large centered title card. Later visits: a small corner label.
 	var seen_flag := "visited_" + GameState.current_area_id
+	print("[Area] Entered %s (first visit: %s)" % [GameState.current_area_id, not GameState.has_flag(seen_flag)])
 	if GameState.has_flag(seen_flag):
 		_name_label = Label.new()
 		_name_label.text = data.get("name", "")

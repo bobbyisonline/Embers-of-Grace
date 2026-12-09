@@ -178,6 +178,8 @@ func take_damage(amount: int) -> void:
 		_show_damage_text("MISS", Color.GRAY)
 		return
 
+	if has_meta("cannot_fall"):
+		amount = min(amount, stats.current_hp - 1)
 	var died_from_damage = stats.take_damage(amount)
 	damaged.emit(amount)
 	EventBus.unit_damaged.emit(self, amount, stats.current_hp)
