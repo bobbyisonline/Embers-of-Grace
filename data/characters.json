@@ -1,0 +1,11 @@
+{
+	"Aldric": {"portrait": "aldric", "color": "#9fb6e8"},
+	"Elara": {"portrait": "elara", "color": "#f2c46b"},
+	"Wat": {"portrait": "wat", "color": "#b9cf8a"},
+	"Maud": {"portrait": "maud", "color": "#d9a3ad"},
+	"Gravedigger": {"portrait": "gravedigger", "color": "#bdb6a8"},
+	"Hungry Brigand": {"portrait": "brigand_hungry", "color": "#e08a6a"},
+	"Thin Brigand": {"portrait": "brigand_thin", "color": "#d2b36e"},
+	"Sick Man": {"portrait": "sick_man", "color": "#c8c2ae"},
+	"Father Osric": {"portrait": "osric", "color": "#e05a50"}
+}

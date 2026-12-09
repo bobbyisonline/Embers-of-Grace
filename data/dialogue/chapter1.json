@@ -1,64 +1,45 @@
 {
 	"road_intro": [
 		{
-			"text": "The road east was more ditch than road. Autumn rain had turned it to soup, and nobody had been out to mend it. Nobody had been out to do anything."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Two days without bread. If Ashby has a living soul in it, I'll have a meal off them, one way or another."
-		},
-		{
-			"text": "(WASD or the arrow keys to walk. E or Space to look at things and talk. Something to examine shows a ! above it.)"
+			"hint": "WASD or arrow keys to walk. E or Space to examine anything marked with a ! and to talk."
 		}
 	],
 	"road_horse": [
 		{
-			"text": "Gristle. Ugly, ill-tempered, and the last thing you own that is worth any money."
+			"text": "Gristle. Ugly, ill-tempered, and worth more than everything else you own."
 		},
 		{
-			"speaker": "Aldric",
-			"text": "Rest your legs, old thief. I'll walk a while."
-		},
-		{
-			"text": "Gristle tries to bite you. It is, in its way, affection."
+			"text": "The saddlebags are empty. They've been empty for two days."
 		}
 	],
 	"road_west_blocked": [
 		{
-			"speaker": "Aldric",
-			"text": "Nothing back that way but debts and men I owe them to."
+			"text": "The way you came. There's nothing back there for you."
 		}
 	],
 	"road_cart": [
 		{
-			"text": "A merchant's cart, tipped into the ditch. Whatever it carried is gone. The ox is still in its harness, or most of it is."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Robbed, then left. Whoever did it didn't even take the ox. Too lazy, or too frightened to stop."
+			"text": "A merchant's cart, tipped into the ditch and stripped bare. The ox still lies in its traces."
 		}
 	],
 	"road_crow": [
 		{
-			"text": "A crow picks at something in the grass. It doesn't fly off when you come near. They've grown bold this year."
+			"text": "A crow, picking at something in the grass. It doesn't fly off when you come near."
 		}
 	],
 	"road_crow2": [
 		{
-			"text": "Another crow. It watches you with one bright eye, as if it's waiting to see how this ends."
+			"text": "Another crow. It watches you with one bright eye."
 		}
 	],
 	"road_ambush": [
-		{
-			"text": "Two men climb out of the ditch ahead. They're thin as rakes, and one of them has a woodcutter's axe that's seen more trees than men. So far."
-		},
 		{
 			"speaker": "Hungry Brigand",
 			"text": "That's a fine horse back there, sir knight."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "It's a fine horse. I'm no knight."
+			"text": "I'm no knight."
 		},
 		{
 			"speaker": "Thin Brigand",
@@ -66,75 +47,49 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I'd mind a great deal. Go home, lads. Whatever's left of it."
+			"text": "Go home, lads."
 		},
 		{
 			"speaker": "Hungry Brigand",
-			"text": "Ain't nothing left of it. That's the point."
+			"text": "Ain't no home left. That's the point."
 		}
 	],
 	"ditch_battle_intro": [
 		{
-			"text": "(Click Aldric to open his orders. Choose Move, then click a blue tile.)"
+			"hint": "Click Aldric to give him orders. Choose Move, then click a blue tile."
 		},
 		{
-			"text": "(After moving, choose Attack and click an enemy on a red tile. Or choose Wait to end his action.)"
+			"hint": "After moving, choose Attack and click an enemy on a red tile, or choose Wait."
 		},
 		{
-			"text": "(Sword beats axe, axe beats lance, lance beats sword. The winning side of a matchup deals 2 more damage. Aldric carries a sword.)"
+			"hint": "Sword beats axe, axe beats lance, lance beats sword. The winning side of a matchup deals 2 extra damage."
 		},
 		{
-			"text": "(Hover over any unit to see its stats. Space ends your turn early.)"
+			"hint": "Hover over any unit to see its stats. Space ends your turn early."
 		}
 	],
 	"ditch_battle_won": [
 		{
-			"text": "It's over quickly. It always is. You go through their things, because they'd have gone through yours."
+			"text": "Among the brigands' things: a heel of green bread, half a rosary..."
 		},
 		{
-			"speaker": "Aldric",
-			"text": "A heel of bread gone green. Half a rosary. And..."
-		},
-		{
-			"text": "A small bird, carved from pale wood. Its feathers are cut one by one. The work is far finer than anything these two could have made, or bought."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Stolen, then. Like everything else on this road."
-		},
-		{
-			"text": "You put it in your pouch. You couldn't say why.",
+			"text": "...and a small bird carved from pale wood, every feather cut by hand. Far too fine for either of them to have made.",
 			"set": "has_bird"
 		}
 	],
 	"road_corpse": [
 		{
-			"text": "He won't be wanting your horse after all."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Should have gone home, lad."
+			"text": "A woodcutter's axe, notched from bone."
 		}
 	],
 	"road_corpse2": [
 		{
-			"text": "Under the dirt he's younger than you thought. Fifteen, maybe. You don't look for long."
+			"text": "Under the dirt, he can't be more than fifteen."
 		}
 	],
 	"ashby_intro": [
 		{
-			"text": "Ashby. A dozen houses around a muddy green, and a chapel with a squat stone tower."
-		},
-		{
-			"text": "Half the doors are painted with a red cross. The smell reaches you before the houses do."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "A plague village. Of course it is."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Still. Plague or no, somebody here will have bread."
+			"hint": "People with something to say have a ! over them. Not everyone in Ashby will be glad to see you."
 		}
 	],
 	"ashby_gravedigger": [
@@ -148,18 +103,15 @@
 		},
 		{
 			"speaker": "Gravedigger",
-			"text": "I stopped counting at forty. Then I stopped counting days. Now I just dig."
+			"text": "Stopped counting at forty. Then I stopped counting days. Now I just dig."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "Where's your priest? Somebody should be saying the words over them."
+			"text": "Where's your priest? Someone should say the words over them."
 		},
 		{
 			"speaker": "Gravedigger",
-			"text": "Father Osric?"
-		},
-		{
-			"text": "He laughs. It's not a good sound."
+			"text": "Father Osric? Ha!"
 		},
 		{
 			"speaker": "Gravedigger",
@@ -169,7 +121,7 @@
 	"ashby_gravedigger_again": [
 		{
 			"speaker": "Gravedigger",
-			"text": "Dig, cover, pray. Dig, cover. I've stopped bothering with the praying."
+			"text": "Dig, cover, pray. Dig, cover. I've given up the praying."
 		}
 	],
 	"ashby_maud": [
@@ -179,7 +131,7 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I've come for bread. But tell me anyway."
+			"text": "I've come for bread. Tell me anyway."
 		},
 		{
 			"speaker": "Maud",
@@ -187,7 +139,7 @@
 		},
 		{
 			"speaker": "Maud",
-			"text": "In the morning he walked into the wood, and he didn't come back. Good riddance, God forgive me."
+			"text": "In the morning he walked into the wood and didn't come back. Good riddance, God forgive me."
 		},
 		{
 			"speaker": "Aldric",
@@ -214,7 +166,8 @@
 			"text": "I've no penny."
 		},
 		{
-			"text": "The boy looks at you a long moment."
+			"speaker": "Wat",
+			"text": "..."
 		},
 		{
 			"speaker": "Wat",
@@ -222,11 +175,11 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "...Thank you, lad."
+			"text": "Thank you, lad."
 		},
 		{
 			"speaker": "Wat",
-			"text": "There's a girl up at the chapel. Elara. She talks to the birds, and they come to her. She's been there since the priest went, looking after them that's sick."
+			"text": "There's a girl up at the chapel. Elara. She talks to the birds, and they come to her. She's been nursing the sick since the priest went."
 		},
 		{
 			"speaker": "Wat",
@@ -246,10 +199,10 @@
 	],
 	"ashby_barrel": [
 		{
-			"text": "Behind the barrel, someone has hidden a clay pot of poultice. Honey, moss, and something that stinks of garlic."
+			"text": "Behind the barrel: a clay pot of poultice. Honey, moss, and a great deal of garlic."
 		},
 		{
-			"text": "(Got a Poultice. In battle, choose Item to restore 10 HP.)"
+			"hint": "Got a Poultice. In battle, choose Item to restore 10 HP."
 		}
 	],
 	"ashby_barrel_empty": [
@@ -259,48 +212,32 @@
 	],
 	"ashby_locked_house": [
 		{
-			"text": "Locked. Inside, something is breathing slowly and steadily. You decide to leave it be."
+			"text": "Locked. Inside, something is breathing, slow and steady."
 		}
 	],
 	"ashby_marked_door": [
 		{
-			"text": "A red cross, painted in pitch. Beneath it someone has scratched: LORD HAVE MERCY ON US."
+			"text": "A red cross in pitch. Scratched beneath it: LORD HAVE MERCY ON US."
 		}
 	],
 	"ashby_well": [
 		{
-			"text": "The bucket comes up full and clean. You drink anyway, and it tastes of iron."
+			"text": "The water comes up clean and tastes of iron."
 		}
 	],
 	"ashby_barricade": [
 		{
-			"text": "The south road is blocked with overturned carts and bundles of thorn. Someone has painted a cross on that, too."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Keeping the sickness out, or keeping something in?"
+			"text": "Carts and thorn, piled across the south road. Someone has painted a cross on this too."
 		}
 	],
 	"ashby_chapel_barred": [
 		{
-			"text": "The chapel door won't move. It's barred from the inside."
-		},
-		{
-			"speaker": "Aldric",
-			"text": "Hello? ...Nothing."
+			"text": "The chapel door is barred from the inside."
 		}
 	],
 	"ashby_chapel_enter": [
 		{
-			"text": "The bar lifts on the other side before you knock."
-		}
-	],
-	"chapel_intro": [
-		{
-			"text": "Inside, the chapel stinks of tallow and sickness. Straw pallets cover the floor. Most hold the dying. Some hold the dead."
-		},
-		{
-			"text": "A girl moves between them with a bowl of water. She can't be more than twelve."
+			"text": "Before you can knock, the bar lifts on the other side."
 		}
 	],
 	"chapel_pallet": [
@@ -310,17 +247,17 @@
 	],
 	"chapel_pallet2": [
 		{
-			"text": "A boy about Wat's age. He's asleep, breathing slow and wet. A wooden cup of water sits by his hand."
+			"text": "A boy about Wat's age, asleep, breathing slow and wet. A cup of water sits by his hand."
 		}
 	],
 	"chapel_sick_man": [
 		{
-			"text": "A man burning with fever, black swellings at his neck. He's past knowing you're there."
+			"text": "A man burning with fever. Black swellings at his neck."
 		}
 	],
 	"chapel_altar": [
 		{
-			"text": "The altar cloth is clean. Someone washes it every day, though there's no priest to say Mass."
+			"text": "The altar cloth is clean. Someone washes it every day, though there's no one to say Mass."
 		}
 	],
 	"chapel_elara": [
@@ -330,18 +267,15 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "...I don't know you, girl."
+			"text": "I don't know you, girl."
 		},
 		{
 			"speaker": "Elara",
 			"text": "No. But you have my bird."
 		},
 		{
-			"text": "Your hand goes to your pouch before you can stop it."
-		},
-		{
 			"speaker": "Aldric",
-			"text": "Who told you my name?"
+			"text": "...Who told you my name?"
 		},
 		{
 			"speaker": "Elara",
@@ -352,17 +286,16 @@
 			"text": "Help me with this one. Hold his shoulders. He thrashes."
 		},
 		{
-			"text": "She kneels by the fevered man and lays her small hand on his forehead."
+			"fx": "flash",
+			"color": "#ffe7a8"
 		},
 		{
-			"text": "Every candle in the chapel leans toward her at once, as if someone had opened a door."
-		},
-		{
-			"text": "The man's breathing slows. The fever goes out of him like a tide going out."
+			"speaker": "Sick Man",
+			"text": "...Water. Is there... water?"
 		},
 		{
 			"speaker": "Aldric",
-			"text": "...What did you do?"
+			"text": "His fever's gone. What did you do?"
 		},
 		{
 			"speaker": "Elara",
@@ -371,7 +304,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "I need to go to Avignon, to the Pope. Something is coming, and I'm supposed to tell him about it."
+			"text": "I need to go to Avignon, to the Pope. Something is coming, and I'm meant to warn him."
 		},
 		{
 			"speaker": "Aldric",
@@ -383,17 +316,17 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I'm a thief, girl. I rob carts on the road. Find yourself somebody else."
+			"text": "I'm a thief, girl. I rob carts on the road. Find someone else."
 		},
 		{
 			"speaker": "Elara",
-			"text": "There isn't anybody else. That's rather the point."
+			"text": "There isn't anyone else. That's rather the point."
 		},
 		{
-			"text": "Before you can answer, the bells in the tower begin to ring."
+			"fx": "shake"
 		},
 		{
-			"text": "The peal is wrong. Each note falls from high to low, like the bells are being rung backward."
+			"text": "Up in the tower, the bells begin to ring. Backward: every peal falls from high to low."
 		},
 		{
 			"speaker": "Elara",
@@ -406,45 +339,36 @@
 		{
 			"speaker": "Elara",
 			"text": "He has. He's brought them with him."
-		},
-		{
-			"text": "Outside, across the green, the graveyard earth begins to move."
 		}
 	],
 	"night_battle_intro": [
-		{
-			"text": "Night has come down on Ashby all at once. The dead are climbing out of the churchyard."
-		},
 		{
 			"speaker": "Elara",
 			"text": "Stay near me. I can mend you, but not if I'm dead."
 		},
 		{
-			"text": "(Elara can't fight. Choose Heal, then click an ally within 2 tiles. Each heal costs 1 Grace, and she gets 1 Grace back every turn.)"
+			"hint": "Elara can't fight. Choose Heal, then click an ally within 2 tiles. Each heal costs 1 Grace, and she gets 1 back every turn."
 		},
 		{
-			"text": "(Survive until dawn (6 turns) or destroy the thing that was Father Osric. If Aldric or Elara falls, the battle is lost.)"
+			"hint": "Survive until dawn, or destroy what was once Father Osric. If Aldric or Elara falls, the battle is lost."
 		},
 		{
-			"text": "(Your Poultice is under Item, if you found it.)"
+			"hint": "Your Poultice is under Item, if you found it."
 		}
 	],
 	"night_turn2": [
-		{
-			"text": "More of them. The ones Maud and the gravedigger buried this week, by the look of their shrouds."
-		},
 		{
 			"speaker": "Aldric",
 			"text": "I know that one. He sold me bread this morning."
 		},
 		{
 			"speaker": "Elara",
-			"text": "That isn't Wat. Wat's gone. Don't look at its face."
+			"text": "That isn't Wat anymore. Don't look at its face."
 		}
 	],
 	"night_turn3": [
 		{
-			"text": "Something tall walks out of the dark along the north road. It wears a priest's black, and its shadow falls the wrong way."
+			"fx": "shake"
 		},
 		{
 			"speaker": "Father Osric",
@@ -452,19 +376,13 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "Aldric. He's the one to stop. If he falls, the rest will lie down."
+			"text": "Aldric, he's the one. Stop him and the rest will lie down."
 		}
 	],
 	"night_battle_won": [
 		{
-			"text": "The bells stop."
-		},
-		{
-			"text": "All across the green, the dead lie down, as if they have suddenly remembered how."
-		},
-		{
 			"speaker": "Aldric",
-			"text": "...Is it over?"
+			"text": "Is it over?"
 		},
 		{
 			"speaker": "Elara",

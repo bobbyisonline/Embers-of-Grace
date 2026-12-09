@@ -187,6 +187,12 @@ func _on_unit_died(unit: Node) -> void:
 
 func _win() -> void:
 	combat_state.battle_over = true
+	# Whatever is left of the enemy collapses
+	for enemy in enemy_units:
+		if is_instance_valid(enemy) and enemy.stats.is_alive():
+			var fall := enemy.create_tween().set_parallel(true)
+			fall.tween_property(enemy, "modulate", Color(0.4, 0.4, 0.5, 0.0), 1.4)
+			fall.tween_property(enemy, "position:y", enemy.position.y + 10.0, 1.4)
 	await _show_banner("VICTORY", Color(0.98, 0.75, 0.35))
 	var victory: Dictionary = config.get("victory", {"action": {"type": "title"}})
 	GameState.run_entry(victory)

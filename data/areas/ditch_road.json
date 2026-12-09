@@ -38,6 +38,26 @@
 	],
 	"props": [
 		{
+			"id": "brigand_a",
+			"pos": [
+				25,
+				5
+			],
+			"sprite": "brigand",
+			"flip": true,
+			"if": "!ambush_seen"
+		},
+		{
+			"id": "brigand_b",
+			"pos": [
+				26,
+				8
+			],
+			"sprite": "brigand2",
+			"flip": true,
+			"if": "!ambush_seen"
+		},
+		{
 			"pos": [
 				2,
 				7
@@ -130,6 +150,16 @@
 			"action": {
 				"type": "battle",
 				"id": "ditch_road"
+			},
+			"move": {
+				"brigand_a": [
+					20,
+					6
+				],
+				"brigand_b": [
+					21,
+					7
+				]
 			}
 		},
 		{

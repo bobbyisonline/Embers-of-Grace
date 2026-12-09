@@ -21,12 +21,7 @@
 			10
 		]
 	},
-	"on_enter": [
-		{
-			"once": "chapel_intro_seen",
-			"dialogue": "chapel_intro"
-		}
-	],
+	"on_enter": [],
 	"props": [
 		{
 			"pos": [

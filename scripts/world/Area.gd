@@ -20,6 +20,7 @@ var map_h: int = 0
 var player: Player
 var entities: Node2D
 var interactables: Array = []  # [{ "point": Vector2, "def": Dictionary }]
+var prop_nodes: Dictionary = {}  # prop "id" -> Node2D, for props that move
 var busy: bool = false
 
 var _bubble: Sprite2D
@@ -120,6 +121,8 @@ func _spawn_props() -> void:
 				body.add_child(shape)
 				node.add_child(body)
 			entities.add_child(node)
+			if def.has("id"):
+				prop_nodes[def.id] = node
 			point = node.position + Vector2(0, -6)
 
 		if def.has("talk"):
@@ -205,7 +208,19 @@ func _entry_allowed(entry: Dictionary) -> bool:
 func _run(entry: Dictionary) -> bool:
 	if entry.has("once"):
 		GameState.set_flag(entry.once)
+	if entry.has("move"):
+		await _move_props(entry.move)
 	return await GameState.run_entry(entry)
+
+## Walk props (by "id") to new tiles: {"brigand_a": [20, 6]}
+func _move_props(moves: Dictionary) -> void:
+	var tween := create_tween().set_parallel(true)
+	for id in moves:
+		var node: Node2D = prop_nodes.get(id)
+		if node:
+			var tile := Vector2(moves[id][0], moves[id][1])
+			tween.tween_property(node, "position", (tile + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2), 0.9)
+	await tween.finished
 
 func _process(_delta: float) -> void:
 	var target = _find_interactable()
