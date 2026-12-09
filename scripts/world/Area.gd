@@ -1,0 +1,268 @@
+extends Node2D
+
+## An exploration area, built entirely from data/areas/<id>.json:
+##   "name":     shown when you arrive
+##   "map":      ASCII rows, one character per 16px tile (see TileArt.LEGEND)
+##   "spawns":   {"start": [x, y], ...}  where the player can appear
+##   "props":    things to look at or talk to: {"pos", "sprite"?, "if"?, "talk": [entries]}
+##   "triggers": tile rectangles that fire when walked into: {"rect": [x,y,w,h], "if"?, "once"?, ...}
+##   "on_enter": entries that run on arrival (each may have "if" and "once")
+## An "entry" may have "dialogue", "set", "give" and "action" (see GameState.run_entry).
+
+const TILE := TileArt.TILE
+const INTERACT_RADIUS := 14.0
+
+var data: Dictionary
+var rows: Array = []
+var map_w: int = 0
+var map_h: int = 0
+
+var player: Player
+var entities: Node2D
+var interactables: Array = []  # [{ "point": Vector2, "def": Dictionary }]
+var busy: bool = false
+
+var _bubble: Sprite2D
+var _name_label: Label
+
+func _ready() -> void:
+	data = GameState.load_json("res://data/areas/%s.json" % GameState.current_area_id)
+	rows = data.get("map", ["."])
+	map_h = rows.size()
+	map_w = rows[0].length()
+
+	_build_ground()
+	_build_collision()
+
+	entities = Node2D.new()
+	entities.y_sort_enabled = true
+	add_child(entities)
+
+	_spawn_props()
+	_spawn_player()
+	_build_ui()
+
+	if data.has("tint"):
+		var tint := CanvasModulate.new()
+		tint.color = Color(data.tint)
+		add_child(tint)
+
+	# Let the fade-in start before any arrival dialogue
+	await get_tree().create_timer(0.35).timeout
+	await _run_on_enter()
+
+# --- Building --------------------------------------------------------------
+
+func _build_ground() -> void:
+	var ground := Sprite2D.new()
+	ground.texture = TileArt.build_texture(rows)
+	ground.centered = false
+	ground.z_index = -10
+	add_child(ground)
+
+func _build_collision() -> void:
+	var body := StaticBody2D.new()
+	add_child(body)
+	for y in range(map_h):
+		var row: String = rows[y]
+		var x := 0
+		while x < map_w:
+			if TileArt.is_solid(row[x]):
+				var start := x
+				while x < map_w and TileArt.is_solid(row[x]):
+					x += 1
+				_add_box(body, Rect2(start * TILE, y * TILE, (x - start) * TILE, TILE))
+			else:
+				x += 1
+	# Invisible walls around the edge of the map
+	var w := map_w * TILE
+	var h := map_h * TILE
+	_add_box(body, Rect2(-TILE, -TILE, w + TILE * 2, TILE))
+	_add_box(body, Rect2(-TILE, h, w + TILE * 2, TILE))
+	_add_box(body, Rect2(-TILE, 0, TILE, h))
+	_add_box(body, Rect2(w, 0, TILE, h))
+
+func _add_box(body: StaticBody2D, rect: Rect2) -> void:
+	var shape := CollisionShape2D.new()
+	var box := RectangleShape2D.new()
+	box.size = rect.size
+	shape.shape = box
+	shape.position = rect.position + rect.size / 2.0
+	body.add_child(shape)
+
+func _spawn_props() -> void:
+	for def in data.get("props", []):
+		if not GameState.check(def.get("if", "")):
+			continue
+		var tile := Vector2(def.pos[0], def.pos[1])
+		var point := (tile + Vector2(0.5, 0.5)) * TILE
+
+		if def.has("sprite"):
+			var node := Node2D.new()
+			node.position = (tile + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
+			var sprite := Sprite2D.new()
+			sprite.texture = PixelSprites.get_texture(def.sprite)
+			sprite.centered = false
+			sprite.scale = Vector2(0.5, 0.5)
+			sprite.position = Vector2(-12, -20)
+			sprite.flip_h = def.get("flip", false)
+			if def.get("corpse", false):
+				sprite.rotation_degrees = 90
+				sprite.position = Vector2(10, -10)
+				sprite.modulate = Color(0.7, 0.65, 0.65)
+			node.add_child(sprite)
+			if def.get("solid", true):
+				var body := StaticBody2D.new()
+				var shape := CollisionShape2D.new()
+				var circle := CircleShape2D.new()
+				circle.radius = 5.0
+				shape.shape = circle
+				body.add_child(shape)
+				node.add_child(body)
+			entities.add_child(node)
+			point = node.position + Vector2(0, -6)
+
+		if def.has("talk"):
+			interactables.append({"point": point, "def": def})
+
+func _spawn_player() -> void:
+	player = Player.new()
+	var spawns: Dictionary = data.get("spawns", {})
+	var spawn = spawns.get(GameState.current_spawn, spawns.get("start", [1, 1]))
+	player.position = (Vector2(spawn[0], spawn[1]) + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
+	entities.add_child(player)
+
+	# Keep the camera inside the map; on an axis where the map is smaller
+	# than the screen, pin the camera so the map sits centered
+	var view := get_viewport_rect().size / player.camera.zoom
+	var map_px := Vector2(map_w, map_h) * TILE
+	if map_px.x >= view.x:
+		player.camera.limit_left = 0
+		player.camera.limit_right = int(map_px.x)
+	else:
+		player.camera.limit_left = int((map_px.x - view.x) / 2.0)
+		player.camera.limit_right = player.camera.limit_left + int(ceil(view.x))
+	if map_px.y >= view.y:
+		player.camera.limit_top = 0
+		player.camera.limit_bottom = int(map_px.y)
+	else:
+		player.camera.limit_top = int((map_px.y - view.y) / 2.0)
+		player.camera.limit_bottom = player.camera.limit_top + int(ceil(view.y))
+	player.camera.reset_smoothing()
+
+func _build_ui() -> void:
+	_bubble = Sprite2D.new()
+	_bubble.texture = PixelSprites.get_texture("bubble")
+	_bubble.scale = Vector2(0.5, 0.5)
+	_bubble.z_index = 50
+	_bubble.visible = false
+	add_child(_bubble)
+
+	var ui := CanvasLayer.new()
+	add_child(ui)
+
+	_name_label = Label.new()
+	_name_label.text = data.get("name", "")
+	_name_label.position = Vector2(32, 24)
+	_name_label.add_theme_font_size_override("font_size", 30)
+	_name_label.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
+	_name_label.add_theme_constant_override("outline_size", 6)
+	_name_label.add_theme_color_override("font_outline_color", Color.BLACK)
+	ui.add_child(_name_label)
+	var tween := create_tween()
+	tween.tween_interval(2.5)
+	tween.tween_property(_name_label, "modulate:a", 0.0, 1.5)
+
+	var hint := Label.new()
+	hint.text = "WASD / Arrows: walk     E / Space: talk, examine"
+	hint.position = Vector2(32, 680)
+	hint.add_theme_font_size_override("font_size", 16)
+	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
+	hint.add_theme_constant_override("outline_size", 4)
+	hint.add_theme_color_override("font_outline_color", Color.BLACK)
+	ui.add_child(hint)
+
+# --- Running ---------------------------------------------------------------
+
+func _run_on_enter() -> void:
+	for entry in data.get("on_enter", []):
+		if not _entry_allowed(entry):
+			continue
+		busy = true
+		var left := await _run(entry)
+		if left:
+			return
+		busy = false
+
+func _entry_allowed(entry: Dictionary) -> bool:
+	if not GameState.check(entry.get("if", "")):
+		return false
+	if entry.has("once") and GameState.has_flag(entry.once):
+		return false
+	return true
+
+## Run an entry. Returns true if it left this area.
+func _run(entry: Dictionary) -> bool:
+	if entry.has("once"):
+		GameState.set_flag(entry.once)
+	return await GameState.run_entry(entry)
+
+func _process(_delta: float) -> void:
+	var target = _find_interactable()
+	_bubble.visible = target != null and player.can_move() and not busy
+	if _bubble.visible:
+		_bubble.position = target.point + Vector2(0, -18)
+
+func _physics_process(_delta: float) -> void:
+	if busy or not player or not player.can_move():
+		return
+	var tile := Vector2i(floor(player.position.x / TILE), floor((player.position.y - 2) / TILE))
+	for trig in data.get("triggers", []):
+		var r: Array = trig.rect
+		if tile.x < r[0] or tile.x >= r[0] + r[2] or tile.y < r[1] or tile.y >= r[1] + r[3]:
+			continue
+		if not _entry_allowed(trig):
+			continue
+		_fire_trigger(trig)
+		return
+
+func _fire_trigger(trig: Dictionary) -> void:
+	busy = true
+	if trig.has("push"):
+		player.position += Vector2(trig.push[0], trig.push[1]) * TILE
+	var left := await _run(trig)
+	if not left:
+		busy = false
+
+func _find_interactable():
+	if not player:
+		return null
+	var look := player.look_point()
+	var best = null
+	var best_dist := INTERACT_RADIUS
+	for item in interactables:
+		var d: float = look.distance_to(item.point)
+		if d < best_dist:
+			best_dist = d
+			best = item
+	return best
+
+func _unhandled_input(event: InputEvent) -> void:
+	if busy or not player or not player.can_move():
+		return
+	if event.is_action_pressed("interact"):
+		var target = _find_interactable()
+		if target:
+			get_viewport().set_input_as_handled()
+			_interact(target.def)
+
+func _interact(def: Dictionary) -> void:
+	busy = true
+	# Use the first "talk" entry whose condition holds
+	for entry in def.talk:
+		if _entry_allowed(entry):
+			var left := await _run(entry)
+			if left:
+				return
+			break
+	busy = false

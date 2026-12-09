@@ -1,0 +1,29 @@
+{
+	"bg": "#0b080b",
+	"embers": true,
+	"cards": [
+		{
+			"text": "Normandy.\nThe year of Our Lord 1348."
+		},
+		{
+			"text": "That spring, the sky over France began to burn at night. Lights fell from it like sparks shaken from a censer."
+		},
+		{
+			"text": "The priests said there was war in heaven. The peasants said nothing. They were busy burying their children."
+		},
+		{
+			"text": "For wherever the lights fell, the sickness followed. Whole villages shut their doors and never opened them again."
+		},
+		{
+			"text": "Aldric had been a knight once. Now he was a man with a sword and a horse, and only the horse was worth anything."
+		},
+		{
+			"text": "He did not believe in omens.\n\nBut he watched the red light fall beyond the hills all the same."
+		}
+	],
+	"next": {
+		"type": "area",
+		"id": "ditch_road",
+		"spawn": "start"
+	}
+}

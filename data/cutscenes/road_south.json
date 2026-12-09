@@ -1,0 +1,28 @@
+{
+	"bg": "#1a1310",
+	"embers": true,
+	"cards": [
+		{
+			"text": "Dawn.\n\nThey left Ashby burning behind them. Aldric's doing: he would not leave its dead to rise a second time."
+		},
+		{
+			"text": "\"I'll take you as far as the next town,\" he said. \"No farther.\"\n\nElara said nothing, which he would learn was her way of disagreeing."
+		},
+		{
+			"text": "At the crossroads she took the wooden bird from his hand, looked at it a long while, and gave it back.\n\n\"Keep it. You'll need something to hold on to.\""
+		},
+		{
+			"text": "Aldric did not know what she meant.\n\nHe would."
+		},
+		{
+			"text": "Embers of Grace",
+			"title": true
+		},
+		{
+			"text": "End of the draft's first chapter.\nThank you for playing."
+		}
+	],
+	"next": {
+		"type": "title"
+	}
+}

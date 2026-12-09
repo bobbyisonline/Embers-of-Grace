@@ -41,10 +41,13 @@ func _connect_signals() -> void:
 	died.connect(_on_died)
 
 ## Set unit's position on the grid
-func set_grid_position(new_pos: Vector2i) -> void:
+func set_grid_position(new_pos: Vector2i, update_visual: bool = true) -> void:
 	var old_pos = grid_position
 	grid_position = new_pos
-	position = Vector2(new_pos.x * Constants.GRID_CELL_SIZE, new_pos.y * Constants.GRID_CELL_SIZE)
+
+	# Only update visual position if requested (for instant placement)
+	if update_visual:
+		position = Vector2(new_pos.x * Constants.GRID_CELL_SIZE, new_pos.y * Constants.GRID_CELL_SIZE)
 
 	if old_pos != new_pos:
 		moved.emit(old_pos, new_pos)
@@ -69,25 +72,18 @@ func get_attack_range() -> Array[Vector2i]:
 
 	return cells
 
-## Move unit to target position with animation
-func move_to(target_pos: Vector2i) -> void:
+## Move unit to target position with animation.
+## If a path is given, the unit walks it step by step instead of sliding straight there.
+func move_to(target_pos: Vector2i, path: Array = []) -> void:
 	has_moved_this_turn = true
 
-	# Calculate target world position
-	var target_world_pos = Vector2(
-		target_pos.x * Constants.GRID_CELL_SIZE,
-		target_pos.y * Constants.GRID_CELL_SIZE
-	)
-
-	# Smooth movement using Tween
+	# GridManager already set our grid_position, just animate the visual
+	var steps: Array = path.slice(1) if path.size() > 1 else [target_pos]
 	var tween = create_tween()
-	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(self, "position", target_world_pos, 0.3)
+	for step in steps:
+		var world_pos = Vector2(step.x * Constants.GRID_CELL_SIZE, step.y * Constants.GRID_CELL_SIZE)
+		tween.tween_property(self, "position", world_pos, 0.09 if steps.size() > 1 else 0.3)
 	await tween.finished
-
-	# Update grid position after animation
-	grid_position = target_pos
 
 	action_completed.emit()
 
@@ -201,11 +197,40 @@ func heal(amount: int) -> void:
 	var actual_healed = stats.heal(amount)
 	EventBus.unit_healed.emit(self, actual_healed)
 	update_health_bar()
+	_show_damage_text("+%d" % actual_healed, Color(0.4, 1.0, 0.5))
+	if sprite:
+		sprite.modulate = Color(1.4, 1.6, 1.2)
+		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.5)
+
+## Spend Grace to heal an ally (Elara)
+func heal_ally(target: Unit) -> void:
+	if not stats.use_grace(Constants.GRACE_COST_HEAL):
+		return
+	if sprite:
+		var glow = create_tween()
+		glow.tween_property(sprite, "modulate", Color(1.8, 1.6, 0.9), 0.25)
+		glow.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+		await glow.finished
+	target.heal(Constants.GRACE_HEAL_BASE + stats.faith)
+	EventBus.grace_used.emit("heal", Constants.GRACE_COST_HEAL)
+	has_acted_this_turn = true
+	has_moved_this_turn = true
 
 ## Kill this unit
 func die() -> void:
+	print("[Unit] %s is dying at position %s" % [stats.unit_name, grid_position])
+
+	# Remove selection visual if selected
+	deselect()
+
 	died.emit()
 	EventBus.unit_died.emit(self)
+
+	# Remove from grid tracking immediately (before animation)
+	# This prevents dead units from blocking cells
+	var grid_manager = get_parent()
+	if grid_manager and grid_manager.has_method("remove_unit"):
+		grid_manager.remove_unit(self)
 
 	# Death animation: fade out and shrink
 	var tween = create_tween()
@@ -222,6 +247,9 @@ func die() -> void:
 func start_turn() -> void:
 	has_acted_this_turn = false
 	has_moved_this_turn = false
+
+	if Constants.DEBUG_MODE:
+		print("[Unit] %s turn reset - can_act: true, can_move: true" % stats.unit_name)
 
 	# Restore some grace points at turn start for Elara
 	if stats.has_grace:
@@ -251,6 +279,8 @@ func update_health_bar() -> void:
 
 ## Visual feedback for selection
 func select() -> void:
+	if is_selected:
+		return
 	is_selected = true
 
 	# Create selection ring
@@ -262,8 +292,8 @@ func select() -> void:
 	selection_ring.z_index = -1
 	add_child(selection_ring)
 
-	# Pulsing animation
-	var tween = create_tween()
+	# Pulsing animation (bound to the ring so it stops when the ring is freed)
+	var tween = selection_ring.create_tween()
 	tween.set_loops()
 	tween.tween_property(selection_ring, "modulate:a", 0.3, 0.5)
 	tween.tween_property(selection_ring, "modulate:a", 0.8, 0.5)

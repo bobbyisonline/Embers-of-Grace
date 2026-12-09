@@ -1,0 +1,162 @@
+{
+	"name": "The Ditch Road",
+	"map": [
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		"TT..TTT,,TT.T.TT.T..TTT.TTTTTTTTTTTTT.,T",
+		"T.T..TT...T..T,,.T.TT.TTT..TTT.TTTTT.,.T",
+		"TTT,....~~~~.........,.....TT........T.T",
+		"T.T....,~~~~...............,T.....,...TT",
+		"TT.,.....~~..,.,.,.,.,..,...,.,,...,.,TT",
+		"========================================",
+		"========================================",
+		"T.T..........,..,...,C....,.,,,,,.....TT",
+		"TT..........,,.,..,..............,...,TT",
+		"TTT........,.,TT...,.....,...,...T...TTT",
+		"TT.,TTTT,,...T.,TTT.TT.TTTTTT.TTTTTTTT.T",
+		"TTT..TTT.T..TT..TT.T.T.TT..T.T..TTT.T..T",
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+	],
+	"spawns": {
+		"start": [
+			3,
+			6
+		],
+		"after_battle": [
+			19,
+			6
+		],
+		"from_ashby": [
+			37,
+			7
+		]
+	},
+	"on_enter": [
+		{
+			"once": "road_intro_seen",
+			"dialogue": "road_intro"
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				2,
+				7
+			],
+			"sprite": "horse",
+			"talk": [
+				{
+					"dialogue": "road_horse"
+				}
+			]
+		},
+		{
+			"pos": [
+				21,
+				8
+			],
+			"talk": [
+				{
+					"dialogue": "road_cart"
+				}
+			]
+		},
+		{
+			"pos": [
+				26,
+				9
+			],
+			"sprite": "crow",
+			"solid": false,
+			"talk": [
+				{
+					"dialogue": "road_crow"
+				}
+			]
+		},
+		{
+			"pos": [
+				12,
+				9
+			],
+			"sprite": "crow",
+			"solid": false,
+			"flip": true,
+			"talk": [
+				{
+					"dialogue": "road_crow2"
+				}
+			]
+		},
+		{
+			"pos": [
+				23,
+				5
+			],
+			"sprite": "brigand",
+			"corpse": true,
+			"if": "brigands_dead",
+			"talk": [
+				{
+					"dialogue": "road_corpse"
+				}
+			]
+		},
+		{
+			"pos": [
+				24,
+				8
+			],
+			"sprite": "brigand2",
+			"corpse": true,
+			"if": "brigands_dead",
+			"talk": [
+				{
+					"dialogue": "road_corpse2"
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				18,
+				3,
+				1,
+				9
+			],
+			"if": "!ambush_seen",
+			"once": "ambush_seen",
+			"dialogue": "road_ambush",
+			"action": {
+				"type": "battle",
+				"id": "ditch_road"
+			}
+		},
+		{
+			"rect": [
+				0,
+				3,
+				1,
+				9
+			],
+			"dialogue": "road_west_blocked",
+			"push": [
+				1,
+				0
+			]
+		},
+		{
+			"rect": [
+				39,
+				3,
+				1,
+				9
+			],
+			"action": {
+				"type": "area",
+				"id": "ashby",
+				"spawn": "west"
+			}
+		}
+	]
+}

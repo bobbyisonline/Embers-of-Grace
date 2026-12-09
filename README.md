@@ -32,6 +32,26 @@ The current build includes a combat test scene with:
 - Turn management (SPACE to end turn)
 - Camera controls (WASD/Arrow keys)
 
+## Chapter 1 Draft (first ~20 minutes)
+
+The game now starts at a title screen and plays the outline in `docs/FIRST_20_MINUTES.md`:
+prologue → the Ditch Road (exploration + tutorial fight) → Ashby village → the chapel → the night battle → ending.
+
+**Most story content is plain JSON in `data/`. You can edit it without touching code:**
+
+| What | Where |
+|------|-------|
+| Dialogue (every line in the game) | `data/dialogue/chapter1.json` |
+| Exploration maps, NPCs, triggers | `data/areas/*.json` (map legend: `scripts/world/TileArt.gd`) |
+| Battles (map, units, goal, events) | `data/battles/*.json` |
+| Unit stats | `data/units.json` |
+| Text-card cutscenes | `data/cutscenes/*.json` |
+
+**Debug jumps** (when `DEBUG_MODE` is on in `scripts/core/Constants.gd`): F2 prologue · F3 road · F4 road fight ·
+F5 Ashby · F6 chapel · F7 night fight · F8 ending. Press **T** on the title screen for the old combat test.
+
+All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `scripts/world/TileArt.gd`).
+
 ## How to Run
 
 1. **Install Godot 4.3+**

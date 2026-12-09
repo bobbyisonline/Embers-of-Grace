@@ -25,7 +25,7 @@ const ARMORED_MOVE_RANGE: int = 3
 # Combat
 enum DamageType { PHYSICAL, FAITH, PLAGUE }
 enum WeaponType { SWORD, AXE, LANCE, BOW, STAFF, RELIC }
-enum TerrainType { PLAINS, FOREST, MOUNTAIN, WATER, ROAD, BUILDING, PLAGUE_ZONE }
+enum TerrainType { PLAINS, FOREST, MOUNTAIN, WATER, ROAD, BUILDING, PLAGUE_ZONE, WALL }
 enum UnitClass { KNIGHT, BRIGAND, CLERIC, PLAGUE_DOCTOR, ARCHER, CAVALIER }
 
 # Weapon Triangle Advantages
@@ -43,6 +43,7 @@ enum ActionState { IDLE, SELECTING, MOVING, ATTACKING, USING_ITEM, ANIMATING }
 const TILE_HIGHLIGHT_COLOR_MOVE: Color = Color(0.3, 0.5, 1.0, 0.4)  # Blue for movement
 const TILE_HIGHLIGHT_COLOR_ATTACK: Color = Color(1.0, 0.3, 0.3, 0.4)  # Red for attack range
 const TILE_HIGHLIGHT_COLOR_SELECTED: Color = Color(1.0, 1.0, 0.5, 0.6)  # Yellow for selected
+const TILE_HIGHLIGHT_COLOR_HEAL: Color = Color(0.3, 1.0, 0.45, 0.4)  # Green for healing range
 
 # Pathfinding
 const MOVEMENT_COST_DEFAULT: int = 1
@@ -52,6 +53,8 @@ const MOVEMENT_COST_IMPASSABLE: int = 999
 
 # Grace System (Elara's unique abilities)
 const GRACE_COST_HEAL: int = 1
+const GRACE_HEAL_BASE: int = 4  # Heal amount = this + faith
+const POULTICE_HEAL: int = 10
 const GRACE_COST_PROTECT: int = 2
 const GRACE_COST_REVEAL: int = 1
 const MAX_GRACE_POINTS: int = 10

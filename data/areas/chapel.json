@@ -1,0 +1,109 @@
+{
+	"name": "The Chapel of St. Brigid",
+	"tint": "#c9b89a",
+	"map": [
+		"wwwwwwwwwwwwwwww",
+		"wsssssaaaasssssw",
+		"wssssssssssssssw",
+		"wssssssssssssssw",
+		"wspppsssssspppsw",
+		"wssssssssssssssw",
+		"wspppsssssspppsw",
+		"wssssssssssssssw",
+		"wspppsssssspppsw",
+		"wssssssssssssssw",
+		"wssssssssssssssw",
+		"wwwwwwwsswwwwwww"
+	],
+	"spawns": {
+		"start": [
+			7,
+			10
+		]
+	},
+	"on_enter": [
+		{
+			"once": "chapel_intro_seen",
+			"dialogue": "chapel_intro"
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				7,
+				3
+			],
+			"sprite": "cleric",
+			"talk": [
+				{
+					"dialogue": "chapel_elara",
+					"set": "met_elara",
+					"action": {
+						"type": "battle",
+						"id": "nightfall"
+					}
+				}
+			]
+		},
+		{
+			"pos": [
+				9,
+				5
+			],
+			"sprite": "sick_man",
+			"talk": [
+				{
+					"dialogue": "chapel_sick_man"
+				}
+			]
+		},
+		{
+			"pos": [
+				3,
+				6
+			],
+			"talk": [
+				{
+					"dialogue": "chapel_pallet"
+				}
+			]
+		},
+		{
+			"pos": [
+				12,
+				4
+			],
+			"talk": [
+				{
+					"dialogue": "chapel_pallet2"
+				}
+			]
+		},
+		{
+			"pos": [
+				7,
+				1
+			],
+			"talk": [
+				{
+					"dialogue": "chapel_altar"
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				7,
+				11,
+				2,
+				1
+			],
+			"action": {
+				"type": "area",
+				"id": "ashby",
+				"spawn": "from_chapel"
+			}
+		}
+	]
+}
