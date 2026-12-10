@@ -4,6 +4,7 @@ extends Control
 
 func _ready() -> void:
 	set_anchors_preset(Control.PRESET_FULL_RECT)
+	Sound.play_music("embers")
 
 	var bg := ColorRect.new()
 	bg.color = Color(0.05, 0.035, 0.04)
@@ -17,7 +18,7 @@ func _ready() -> void:
 	title.add_theme_font_override("font", Fonts.serif())
 	title.add_theme_color_override("font_shadow_color", Color(0.5, 0.12, 0.02, 0.6))
 	title.add_theme_constant_override("shadow_offset_y", 4)
-	var sub := _label("France, in the year of the Great Mortality, 1348", 24, Color(0.8, 0.76, 0.7))
+	var sub := _label("England, in the year of the Great Mortality, 1349", 24, Color(0.8, 0.76, 0.7))
 	sub.position = Vector2(0, 320)
 	sub.add_theme_font_override("font", Fonts.serif_italic())
 	var start := _label("Press Enter to begin", 26, Color(0.95, 0.92, 0.85))
@@ -26,11 +27,12 @@ func _ready() -> void:
 	pulse.tween_property(start, "modulate:a", 0.35, 1.0)
 	pulse.tween_property(start, "modulate:a", 1.0, 1.0)
 
-	var extra := "T: combat test"
+	var extra := "O: sound     T: combat test"
 	if Constants.DEBUG_MODE:
-		extra += "     Debug jumps: F2 prologue · F3 road · F4 road fight · F5 Ashby · F6 chapel · F7 night fight · F8 ending"
+		extra += "\nChapter 1: F2 prologue · F3 road · F4 road fight · F5 Ashby · F6 chapel · F7 night fight · F8 ending" \
+			+ "\nChapter 2: F9 river road · F10 Staithe · F11 tollhouse · F12 bridge · F1 ending"
 	var help := _label(extra, 15, Color(1, 1, 1, 0.4))
-	help.position = Vector2(0, 670)
+	help.position = Vector2(0, 630)
 
 func _label(text: String, font_size: int, color: Color) -> Label:
 	var l := Label.new()

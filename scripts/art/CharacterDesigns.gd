@@ -6,21 +6,24 @@ extends RefCounted
 ## Coordinates are pixels relative to the feet; y is negative upward.
 
 const KINDS := ["knight", "cleric", "brigand", "brigand2", "risen", "priest",
-	"woman", "gravedigger", "boy", "sick_man", "horse", "crow"]
+	"woman", "gravedigger", "boy", "sick_man", "horse", "crow",
+	"perrin", "deserter", "deserter_axe", "deserter_bow", "held", "tollkeeper",
+	"baker", "physician", "agnes", "merchant", "sick_girl"]
 
 
 static func frame_size(kind: String) -> Vector2i:
 	match kind:
 		"horse": return Vector2i(48, 40)
-		"sick_man": return Vector2i(40, 22)
+		"sick_man", "sick_girl": return Vector2i(40, 22)
 		"crow": return Vector2i(16, 14)
 	return Vector2i(32, 36)
 
 static func build(kind: String, row: int, pose: Dictionary) -> Array:
 	match kind:
-		"horse": return _horse(pose)
+		"horse": return _horse(row, pose)
 		"crow": return _crow(pose)
 		"sick_man": return _sick_man(pose)
+		"sick_girl": return _sick_man(pose, _c("#ecd2b6"), _c("#c99a4e"), _c("#6f7f9c"))
 	return _human(_config(kind), row, pose)
 
 # --- Palettes --------------------------------------------------------------
@@ -44,9 +47,9 @@ static func _config(kind: String) -> Dictionary:
 				"weapon": "sword",
 			}
 		"cleric":
-			# Elara: a girl of about twelve. Long auburn hair, pale robe, a staff that glows.
+			# Elara: a young woman. Long auburn hair going white in streaks, pale robe, a staff that glows.
 			return {
-				"child": true,
+				"thin": true, "hair_streak": _c("#efe6d8"),
 				"skin": _c("#f2c7a5"), "eye": _c("#3f74c9"), "brow": _c("#7a3a1e"),
 				"hair": "long", "hair_c": _c("#a8461f"),
 				"top": _c("#e8dcc0"), "sleeve": _c("#e8dcc0"),
@@ -116,6 +119,101 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#4a4236"), "boots": _c("#3a2a1c"), "hands": _c("#c99878"),
 				"weapon": "spade",
+			}
+		"perrin":
+			# Perrin: a bridge guard in a quilted coat too big for her, cropped dark hair, a spear.
+			return {
+				"skin": _c("#c98f68"), "eye": _c("#2a1d1a"), "brow": _c("#2c1f1a"),
+				"hair": "messy", "hair_c": _c("#33241f"),
+				"top": _c("#b98a36"), "top_pattern": "weave", "sleeve": _c("#b98a36"),
+				"over": _c("#3d5f8e"), "belt": _c("#3a2618"), "buckle": _c("#c8ccd4"),
+				"hose": _c("#4b4a52"), "boots": _c("#3a2a1c"), "hands": _c("#c98f68"),
+				"thin": true, "weapon": "spear",
+			}
+		"deserter":
+			# A soldier who walked away from the war: mail hood, stained red coat, a sword.
+			return {
+				"skin": _c("#cf9a78"), "eye": _c("#1e1412"), "brow": _c("#3a2a20"),
+				"head": "coif", "coif": _c("#4a4850"), "stubble": true,
+				"top": _c("#6e2c24"), "top_pattern": "weave", "sleeve": _c("#4a4850"), "sleeve_kind": "metal", "sleeve_pattern": "mail",
+				"over": _c("#6e2c24"), "over_ragged": 5, "belt": _c("#3a2618"),
+				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#3a2618"),
+				"weapon": "sword",
+			}
+		"deserter_axe":
+			return {
+				"skin": _c("#b98260"), "eye": _c("#1e1412"), "brow": _c("#7a4020"),
+				"head": "hood", "hood": _c("#3a2a28"), "beard": _c("#8a4a24"),
+				"top": _c("#6e2c24"), "top_pattern": "weave", "sleeve": _c("#6e2c24"),
+				"belt": _c("#3a2618"),
+				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#b98260"),
+				"weapon": "axe",
+			}
+		"deserter_bow":
+			return {
+				"skin": _c("#d8a684"), "eye": _c("#1e1412"), "brow": _c("#5a4630"),
+				"head": "cap", "cap": _c("#3a2a28"), "hair": "short", "hair_c": _c("#5a4630"),
+				"top": _c("#7c3a2c"), "top_pattern": "weave", "sleeve": _c("#7c3a2c"),
+				"belt": _c("#3a2618"),
+				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#d8a684"),
+				"thin": true, "weapon": "crossbow",
+			}
+		"held":
+			# The people of Staithe who should have died: everyday clothes, waxen skin, lantern light in the eyes.
+			return {
+				"skin": _c("#b9b79a"), "eye": _c("#ffcf6a"), "brow": _c("#6a6450"), "candle_eyes": true,
+				"hair": "short", "hair_c": _c("#5c5646"),
+				"top": _c("#8a7f68"), "sleeve": _c("#8a7f68"),
+				"skirt": _c("#746a56"), "skirt_ragged": 3,
+				"hose": _c("#4a4a4a"), "boots": _c("#38302a"), "hands": _c("#b9b79a"),
+				"hunch": true, "thin": true,
+			}
+		"tollkeeper":
+			# Corwin: grey-bearded, a long river-green coat, a boathook.
+			return {
+				"skin": _c("#c9a080"), "eye": _c("#2a1d1a"), "brow": _c("#8c867a"),
+				"hair": "short", "hair_c": _c("#8c867a"), "beard": _c("#9a9488"),
+				"top": _c("#2f5a52"), "sleeve": _c("#2f5a52"), "skirt": _c("#2f5a52"),
+				"belt": _c("#5a3a22"), "buckle": _c("#e0c070"),
+				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#c9a080"),
+				"weapon": "spear",
+			}
+		"baker":
+			return {
+				"skin": _c("#e0a884"), "eye": _c("#2a1d1a"), "brow": _c("#7a5030"),
+				"head": "cap", "cap": _c("#efe8d8"), "hair": "short", "hair_c": _c("#7a5030"),
+				"top": _c("#b5653c"), "sleeve": _c("#e8dcc0"),
+				"apron": _c("#f0e8d6"),
+				"hose": _c("#5a4a3a"), "boots": _c("#3a2a1c"), "hands": _c("#e0a884"),
+				"weapon": "bread",
+			}
+		"physician":
+			# Master Aylward: a long oxblood gown, a black hood, the look of a man with nothing to do.
+			return {
+				"skin": _c("#e2bd9e"), "eye": _c("#2a1d1a"), "brow": _c("#b0aaa0"),
+				"head": "hood", "hood": _c("#26222a"),
+				"top": _c("#7a2430"), "sleeve": _c("#7a2430"), "skirt": _c("#7a2430"),
+				"belt": _c("#2a1c18"), "buckle": _c("#e0c070"), "collar": _c("#eeeae0"),
+				"hose": _c("#26222a"), "boots": _c("#1a1418"), "hands": _c("#e2bd9e"),
+				"thin": true, "tall": true,
+			}
+		"agnes":
+			# Agnes: brown hair down, a moss-green dress, sleeves rolled.
+			return {
+				"skin": _c("#e4b592"), "eye": _c("#3a4a2a"), "brow": _c("#4e3422"),
+				"hair": "long", "hair_c": _c("#5e3e28"),
+				"top": _c("#5f7248"), "sleeve": _c("#e2d6bc"), "skirt": _c("#5f7248"),
+				"sash": _c("#c9b070"), "apron": _c("#d8ccb0"),
+				"hose": _c("#5f7248"), "boots": _c("#3a2a22"), "hands": _c("#e4b592"),
+				"thin": true,
+			}
+		"merchant":
+			return {
+				"skin": _c("#b07a54"), "eye": _c("#1e1412"), "brow": _c("#241a18"),
+				"head": "hood", "hood": _c("#a3342c"), "beard": _c("#241a18"),
+				"top": _c("#2f4a7a"), "sleeve": _c("#2f4a7a"), "skirt": _c("#2f4a7a"),
+				"belt": _c("#c9a659"), "buckle": _c("#fff0b0"),
+				"hose": _c("#26222a"), "boots": _c("#3a2518"), "hands": _c("#b07a54"),
 			}
 		"boy":
 			# Wat: a small boy with straw hair, carrying the bread.
@@ -366,6 +464,12 @@ static func _head_wear(out: Array, cfg: Dictionary, row: int, hx: float, hy: flo
 					out.append(CharacterArt.ellipse(hx, hy - 0.6, r + 0.4, r + 0.2, hm, 7.0, {"clip": [-99, -99, 99, hy - 1.6]}))
 					out.append(CharacterArt.box(hx - r - 0.4, hy - 1.6, hx - r + 0.9, hy + 3.2, hm, 7.0))
 					out.append(CharacterArt.box(hx + r - 0.9, hy - 1.6, hx + r + 0.4, hy + 3.2, hm, 7.0))
+		if hair_style == "long" and cfg.has("hair_streak"):
+			# A lock gone white, on the side away from her staff
+			var streak := CharacterArt.mat(cfg.hair_streak, "hair")
+			var lx := hx - 0.6 if side else (hx + r - 0.8 if back else hx - r + 0.4)
+			out.append(CharacterArt.line(Vector2(lx, hy - 2.6), Vector2(lx - (1.0 if side else 0.0), hy + (3.4 if not back else 5.0)), 1.3, streak, 7.2))
+		match hair_style:
 			"tonsure":
 				# A ring of hair around a shaved crown
 				var band := [-99, hy - 2.2, 99, hy + 0.2]
@@ -396,6 +500,8 @@ static func _face(out: Array, cfg: Dictionary, side: bool, hx: float, hy: float,
 			out.append(CharacterArt.px(x, ey + 1, eye.darkened(0.35), 9))
 		if not child:
 			out.append(CharacterArt.px(x, ey - 1, brow, 9))
+		if cfg.get("candle_eyes", false):
+			out.append(CharacterArt.halo(x + 0.5, ey + 0.5, 2.0, Color(1.0, 0.8, 0.4), 0.5))
 		if cfg.get("glow_eyes", false):
 			out.append(CharacterArt.halo(x + 0.5, ey + 0.5, 2.2, Color(1.0, 0.25, 0.12), 0.55))
 
@@ -463,6 +569,10 @@ static func _weapon(out: Array, cfg: Dictionary, row: int, hand: Vector2, sw: fl
 			out.append(CharacterArt.line(top, foot, 1.5, wood, z - 0.1))
 			var dir := 1.0 if (side or not back) else -1.0
 			out.append(CharacterArt.taper(top.x + dir * 1.8, top.y - 1.5, 1.2, top.y + 3.0, 2.2, steel, z + 0.05))
+		"crossbow":
+			var y := h.y - 1.0
+			out.append(CharacterArt.line(Vector2(h.x - 1.0, y + 3.0), Vector2(h.x + (3.0 if side else 0.5), y - 4.5), 1.6, wood, z))
+			out.append(CharacterArt.line(Vector2(h.x - 4.0, y - 2.0), Vector2(h.x + 4.5, y - 3.5), 1.3, steel, z + 0.1))
 		"spade":
 			var top := Vector2(h.x + 0.3, h.y - 8.0)
 			var foot := Vector2(h.x + (1.5 if side else 0.3), -3.5)
@@ -480,8 +590,59 @@ static func _weapon(out: Array, cfg: Dictionary, row: int, hand: Vector2, sw: fl
 
 # --- Animals and set pieces -----------------------------------------------
 
-static func _horse(pose: Dictionary) -> Array:
-	# Gristle: a brown cob, drawn side-on for every facing
+## Gristle seen head-on or from behind
+static func _horse_end_on(back: bool, pose: Dictionary) -> Array:
+	var out: Array = []
+	var coat := CharacterArt.mat(_c("#7a4a2c"))
+	var dark := CharacterArt.mat(_c("#2e1e16"), "hair")
+	var hoof := CharacterArt.mat(_c("#3a2a22"), "leather")
+	var leather := CharacterArt.mat(_c("#5a3622"), "leather")
+	var blanket := CharacterArt.mat(_c("#6e2a24"))
+	var br: float = pose.breathe * 0.5
+	var y := -16.0 + float(pose.bob)
+	# Legs step by lifting; diagonal pairs move together
+	var lift_l := 2.0 if pose.frame == 2 else 0.0
+	var lift_r := 2.0 if pose.frame == 4 else 0.0
+	for leg in [[-4.6, lift_r, 0.5, -1], [4.6, lift_l, 0.5, -1], [-3.4, lift_l, 4.0, 0], [3.4, lift_r, 4.0, 0]]:
+		var x: float = leg[0]
+		var foot: float = -leg[1]
+		var z: float = leg[2]
+		out.append(CharacterArt.line(Vector2(x, y + 4.0), Vector2(x, foot - 1.5), 2.8, coat, z, {"tone": leg[3]}))
+		out.append(CharacterArt.box(x - 1.5, foot - 2.0, x + 1.5, foot, hoof, z + 0.1, {"tone": leg[3]}))
+	# Saddlebags, blanket and saddle over the barrel
+	for side in [-1.0, 1.0]:
+		out.append(CharacterArt.ellipse(side * 6.8, y + 0.5, 2.0, 3.6, leather, 1.6, {"tone": -1}))
+	out.append(CharacterArt.ellipse(0.0, y - 2.0, 7.2, 5.6, blanket, 1.5))
+	if back:
+		out.append(CharacterArt.ellipse(0.0, y - 7.2, 3.8, 2.0, leather, 1.7))
+		# Neck and head beyond the saddle, then the rump and tail nearest us
+		out.append(CharacterArt.line(Vector2(0, y - 5.0), Vector2(0, y - 12.0 + br), 5.0, coat, 1.0))
+		out.append(CharacterArt.ellipse(0.0, y - 13.0 + br, 2.9, 2.8, coat, 1.1))
+		out.append(CharacterArt.line(Vector2(0, y - 7.0), Vector2(0, y - 14.5 + br), 2.0, dark, 1.3))
+		out.append(CharacterArt.ellipse(0.0, y + 0.8, 6.4, 6.2, coat, 4.5))
+		out.append(CharacterArt.line(Vector2(0, y - 3.0), Vector2(float(pose.stride) * 0.4, y + 9.0 + br), 3.2, dark, 5.5))
+	else:
+		# Chest, then the long face hanging in front of it
+		out.append(CharacterArt.ellipse(0.0, y + 0.6, 5.8, 6.2, coat, 4.5))
+		out.append(CharacterArt.line(Vector2(0, y - 2.0), Vector2(0, y - 9.0 + br), 7.5, coat, 5.0, {"tone": -1}))
+		out.append(CharacterArt.taper(0.0, y - 13.5 + br, 4.0, y - 0.5 + br, 2.6, coat, 6.0))
+		out.append(CharacterArt.ellipse(0.0, y - 0.2 + br, 3.2, 2.4, CharacterArt.mat(_c("#5a3622")), 6.2))
+		out.append(CharacterArt.box(-3.2, y - 5.0 + br, 3.2, y - 4.0 + br, leather, 6.3, {"flat": true}))
+		out.append(CharacterArt.line(Vector2(0, y - 14.0 + br), Vector2(0, y - 10.5 + br), 2.0, dark, 6.4))
+		var eye_y := int(floor(y - 9.0 + br))
+		var nose_y := int(floor(y + 0.0 + br))
+		for x in [-3, 2]:
+			out.append(CharacterArt.px(x, eye_y, _c("#120c0c"), 9))
+		for x in [-2, 1]:
+			out.append(CharacterArt.px(x, nose_y, _c("#2a1812"), 9))
+	for side in [-1.0, 1.0]:
+		out.append(CharacterArt.taper(side * 2.4, y - 17.0 + br, 0.4, y - 13.0 + br, 1.2, coat, 1.2 if back else 5.9))
+	return out
+
+static func _horse(row: int, pose: Dictionary) -> Array:
+	# Gristle: a brown cob
+	if row != CharacterArt.ROW_SIDE:
+		return _horse_end_on(row == CharacterArt.ROW_UP, pose)
 	var out: Array = []
 	var coat := CharacterArt.mat(_c("#7a4a2c"))
 	var dark := CharacterArt.mat(_c("#2e1e16"), "hair")
@@ -545,13 +706,13 @@ static func _crow(pose: Dictionary) -> Array:
 	out.append(CharacterArt.px(1, -2 + int(hop), _c("#4a4438"), 0.5))
 	return out
 
-static func _sick_man(pose: Dictionary) -> Array:
+static func _sick_man(pose: Dictionary, skin_c: Color = Color("#cdb092"), hair_c: Color = Color("#4a3a2c"), blanket_c: Color = Color("#8e8676")) -> Array:
 	# Lying on a straw pallet under a blanket; the blanket rises as he breathes
 	var out: Array = []
 	var straw := CharacterArt.mat(_c("#a88a4a"))
-	var skin := CharacterArt.mat(_c("#cdb092"), "skin")
-	var hair := CharacterArt.mat(_c("#4a3a2c"), "hair")
-	var blanket := CharacterArt.mat(_c("#8e8676"))
+	var skin := CharacterArt.mat(skin_c, "skin")
+	var hair := CharacterArt.mat(hair_c, "hair")
+	var blanket := CharacterArt.mat(blanket_c)
 	var br: float = 0.6 if pose.frame == 1 else 0.0
 	out.append(CharacterArt.box(-18.0, -4.0, 18.0, 0.0, straw, 1.0, {"pattern": "weave"}))
 	out.append(CharacterArt.ellipse(-12.5, -5.0, 4.0, 2.0, CharacterArt.mat(_c("#d6cdb6")), 2.0))

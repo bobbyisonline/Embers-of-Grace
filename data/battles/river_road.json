@@ -1,0 +1,76 @@
+{
+	"title": "The River Road",
+	"music": "skirmish",
+	"map": [
+		"~~~~~~~~~~~~~~",
+		".,..~~~~~..,..",
+		"..,.......,..T",
+		"T....,......,.",
+		"==============",
+		"==============",
+		".,..T....,....",
+		"...,......T..,",
+		"TT...,.T....TT"
+	],
+	"party": [
+		{
+			"unit": "aldric",
+			"pos": [
+				1,
+				4
+			]
+		},
+		{
+			"unit": "elara",
+			"pos": [
+				0,
+				5
+			]
+		},
+		{
+			"unit": "perrin",
+			"pos": [
+				6,
+				4
+			],
+			"hp_now": 15
+		}
+	],
+	"enemies": [
+		{
+			"unit": "deserter",
+			"name": "Sergeant",
+			"pos": [
+				8,
+				5
+			]
+		},
+		{
+			"unit": "deserter_axe",
+			"pos": [
+				9,
+				7
+			]
+		},
+		{
+			"unit": "deserter_bow",
+			"pos": [
+				11,
+				3
+			]
+		}
+	],
+	"goal": {
+		"type": "rout"
+	},
+	"goal_text": "Drive off the deserters. Keep Perrin alive",
+	"intro": "river_battle_intro",
+	"victory": {
+		"set": "perrin_joined",
+		"action": {
+			"type": "area",
+			"id": "river_road",
+			"spawn": "after_battle"
+		}
+	}
+}

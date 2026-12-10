@@ -28,7 +28,7 @@ var _json_cache: Dictionary = {}
 var _fade_layer: CanvasLayer
 var _fade_rect: ColorRect
 
-## Debug jumps (F2-F8) so you can test a scene without replaying everything
+## Debug jumps (F1-F12) so you can test a scene without replaying everything
 const DEBUG_JUMPS := {
 	KEY_F2: {"flags": [], "action": {"type": "cutscene", "id": "prologue"}},
 	KEY_F3: {"flags": [], "action": {"type": "area", "id": "ditch_road"}},
@@ -36,7 +36,12 @@ const DEBUG_JUMPS := {
 	KEY_F5: {"flags": ["ambush_seen", "brigands_dead", "has_bird"], "action": {"type": "area", "id": "ashby", "spawn": "west"}},
 	KEY_F6: {"flags": ["ambush_seen", "brigands_dead", "has_bird", "talked_wat"], "action": {"type": "area", "id": "chapel"}},
 	KEY_F7: {"flags": ["ambush_seen", "brigands_dead", "has_bird", "talked_wat", "met_elara"], "action": {"type": "battle", "id": "nightfall"}},
-	KEY_F8: {"flags": ["night_survived"], "action": {"type": "cutscene", "id": "road_south"}},
+	KEY_F8: {"flags": ["night_survived"], "action": {"type": "cutscene", "id": "road_north"}},
+	KEY_F9: {"flags": ["night_survived"], "action": {"type": "area", "id": "river_road"}},
+	KEY_F10: {"flags": ["night_survived", "perrin_joined"], "action": {"type": "area", "id": "staithe"}},
+	KEY_F11: {"flags": ["night_survived", "perrin_joined", "tried_bridge"], "action": {"type": "area", "id": "tollhouse"}},
+	KEY_F12: {"flags": ["night_survived", "perrin_joined", "tried_bridge", "told_thornby"], "action": {"type": "battle", "id": "bridge"}},
+	KEY_F1: {"flags": ["night_survived", "perrin_joined", "told_thornby"], "action": {"type": "cutscene", "id": "far_bank"}},
 }
 
 func _ready() -> void:
@@ -65,7 +70,7 @@ func _add_keys(action: String, keys: Array) -> void:
 		InputMap.action_add_event(action, ev)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if not Constants.DEBUG_MODE:
+	if not Constants.DEBUG_MODE or get_tree().paused:
 		return
 	if event is InputEventKey and event.pressed and not event.echo and DEBUG_JUMPS.has(event.physical_keycode):
 		var jump: Dictionary = DEBUG_JUMPS[event.physical_keycode]
@@ -173,6 +178,7 @@ func run_action(action: Dictionary) -> void:
 
 func _go(scene_path: String) -> void:
 	is_transitioning = true
+	Sound.stop_voice()
 	await _fade_to(1.0, 0.45)
 	get_tree().change_scene_to_file(scene_path)
 	await get_tree().process_frame

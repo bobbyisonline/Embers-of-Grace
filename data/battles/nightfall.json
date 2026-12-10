@@ -82,7 +82,7 @@
 		"type": "survive",
 		"turns": 6
 	},
-	"goal_text": "Survive until dawn, or destroy Father Osric",
+	"goal_text": "Survive until dawn, or stop Father Osric",
 	"intro": "night_battle_intro",
 	"turn_events": {
 		"2": "night_turn2",
@@ -93,7 +93,8 @@
 		"set": "night_survived",
 		"action": {
 			"type": "cutscene",
-			"id": "road_south"
+			"id": "road_north"
 		}
-	}
+	},
+	"music": "nightfall"
 }

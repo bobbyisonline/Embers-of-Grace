@@ -44,6 +44,14 @@ static func build_image(id: String) -> Image:
 		"brigand_thin": scene = _brigand_thin(shapes)
 		"sick_man": scene = _sick_man(shapes)
 		"osric": scene = _osric(shapes)
+		"perrin": scene = _perrin(shapes)
+		"sergeant": scene = _sergeant(shapes)
+		"hobb": scene = _hobb(shapes)
+		"aylward": scene = _aylward(shapes)
+		"agnes": scene = _agnes(shapes)
+		"merchant": scene = _merchant(shapes)
+		"corwin": scene = _corwin(shapes)
+		"linnet": scene = _linnet(shapes)
 		_: scene = _stranger(shapes)
 	var fs := Vector2i(SIZE, SIZE)
 	var figure := CharacterArt.render(shapes, fs)
@@ -188,12 +196,12 @@ static func _aldric(o: Array) -> String:
 	return "road"
 
 static func _elara(o: Array) -> String:
-	# A girl of about twelve: long auburn hair, a pale robe, the staff's light beside her
+	# A young woman: long auburn hair with a lock gone white, a pale robe, the staff's light beside her
 	var hair := CharacterArt.mat(_c("#a8461f"), "hair")
-	_shoulders(o, _c("#e8dcc0"), "cloth", "", 29)
+	_shoulders(o, _c("#e8dcc0"), "cloth", "", 30)
 	o.append(CharacterArt.ellipse(0, -41, 14.5, 16.0, hair, 0.5))
 	o.append(CharacterArt.taper(0, -40, 14.5, -16, 16.5, hair, 0.6))
-	var skin := _head(o, _c("#f2c7a5"), -39.0, 11.0, 12.0)
+	var skin := _head(o, _c("#f2c7a5"), -39.0, 10.0, 13.0)
 	o.append(CharacterArt.ellipse(0, -17.5, 5.5, 3.0, skin, 1.45))                               # neckline
 	o.append(CharacterArt.line(Vector2(-6.5, -18), Vector2(6.5, -18), 1.4, CharacterArt.mat(_c("#4a6fae")), 1.5))
 	# hair over the brow and falling past the shoulders
@@ -201,11 +209,13 @@ static func _elara(o: Array) -> String:
 	o.append(CharacterArt.ellipse(-5, -46, 5.5, 3.5, hair, 2.6, {"clip": [-99, -99, 99, -44.5]}))
 	o.append(CharacterArt.line(Vector2(-11, -44), Vector2(-14, -12), 5.5, hair, 2.4))
 	o.append(CharacterArt.line(Vector2(11, -44), Vector2(13.5, -14), 5.0, hair, 2.4, {"tone": -1}))
-	_eyes(o, -40, _c("#3f74c9"), skin, 5, {"tall": 3})
-	_brows(o, -43, _c("#7a3a1e"), 5, -1)
-	_nose(o, -40, skin, 5)
-	_mouth(o, -31, 4, _c("#c9796a"), skin)
-	_dots(o, [[-8, -34], [-7, -34], [6, -34], [7, -34]], _c("#eda48e"), 8.4)             # cheeks
+	o.append(CharacterArt.line(Vector2(-6.5, -50), Vector2(-11.0, -44), 2.2, CharacterArt.mat(_c("#efe6d8"), "hair"), 2.7))
+	o.append(CharacterArt.line(Vector2(-11.0, -44), Vector2(-14.0, -13), 2.2, CharacterArt.mat(_c("#efe6d8"), "hair"), 2.7))
+	_eyes(o, -41, _c("#3f74c9"), skin, 4, {"lid": true})
+	_brows(o, -44, _c("#7a3a1e"), 4, 0)
+	_nose(o, -41, skin, 6)
+	_mouth(o, -31, 5, _c("#b8685c"), skin)
+	_dots(o, [[-6, -38], [-5, -38], [3, -38], [4, -38]], skin.ramp[1], 8.4)             # she hasn't slept
 	# the staff's glow, low on the right
 	o.append(CharacterArt.line(Vector2(25, 4), Vector2(25, -18), 2.6, CharacterArt.mat(_c("#7a5a3c"), "wood"), 1.8))
 	o.append(CharacterArt.ellipse(25, -21, 3.2, 3.2, CharacterArt.mat(_c("#ffe9a0"), "glow"), 1.9))
@@ -359,6 +369,160 @@ static func _osric(o: Array) -> String:
 	_dots(o, [[-8, -37], [-7, -36], [-7, -35], [-6, -34], [7, -37], [6, -36], [6, -35], [5, -34]], skin.ramp[0], 8.3)
 	return "infernal"
 
+static func _perrin(o: Array) -> String:
+	# Perrin: cropped dark hair sticking up, a quilted coat, wide awake and worried
+	var hair := CharacterArt.mat(_c("#33241f"), "hair")
+	var wood := CharacterArt.mat(_c("#6a4a2c"), "wood")
+	o.append(CharacterArt.line(Vector2(-20, 4), Vector2(-26, -62), 2.6, wood, 0.3))
+	o.append(CharacterArt.taper(-26.3, -72, 0.5, -61, 2.4, CharacterArt.mat(_c("#aab0ba"), "metal"), 0.35))
+	_shoulders(o, _c("#b98a36"), "cloth", "weave", 31)
+	o.append(CharacterArt.ellipse(0, -42, 13.0, 14.0, hair, 0.5))
+	var skin := _head(o, _c("#c98f68"), -39.0, 10.3, 12.5)
+	o.append(CharacterArt.taper(0, -19, 9, -13, 12, CharacterArt.mat(_c("#8c6526"), "cloth"), 1.45))       # standing collar
+	o.append(CharacterArt.ellipse(0, -49.0, 12.5, 7.5, hair, 2.5, {"clip": [-99, -99, 99, -46.0]}))
+	for p in [[-9, -50, -14, -55], [-3, -54, -5, -60], [4, -54, 7, -60], [10, -50, 14, -54]]:
+		o.append(CharacterArt.line(Vector2(p[0], p[1]), Vector2(p[2], p[3]), 3.0, hair, 2.45))
+	for p in [[-8, -47, -9, -42], [-2, -47, -1, -44], [7, -47, 9, -43]]:
+		o.append(CharacterArt.line(Vector2(p[0], p[1]), Vector2(p[2], p[3]), 2.2, hair, 2.55))
+	_eyes(o, -40, _c("#6a4426"), skin, 5, {"tall": 2})
+	_brows(o, -44, _c("#2c1f1a"), 5, -1)
+	_nose(o, -40, skin, 5)
+	_mouth(o, -31, 5, _c("#a05a48"), skin, 0, true)
+	_dots(o, [[5, -35], [6, -34], [7, -35]], _c("#8a3428"), 9)                                            # a graze on the cheek
+	return "river"
+
+static func _sergeant(o: Array) -> String:
+	# The sergeant: a mail hood, a broken nose, no colours left to fight for
+	var mail := CharacterArt.mat(_c("#4a4850"), "metal")
+	_shoulders(o, _c("#6e2c24"), "cloth", "weave", 35)
+	o.append(CharacterArt.ellipse(0, -41, 15.5, 17.5, mail, 0.5, {"pattern": "mail"}))
+	o.append(CharacterArt.taper(0, -29, 11.5, -13, 22, mail, 1.5, {"pattern": "mail"}))
+	var skin := _head(o, _c("#cf9a78"), -39.5, 10.4, 12.5, false)
+	o.append(CharacterArt.ellipse(0, -48.5, 12.5, 6.5, mail, 2.5, {"clip": [-99, -99, 99, -47.0], "pattern": "mail"}))
+	o.append(CharacterArt.ellipse(0, -30.5, 9.0, 5.0, CharacterArt.mat(_c("#9a7058"), "skin"), 2.2, {"clip": [-99, -33.0, 99, 99], "pattern": "weave"}))
+	_eyes(o, -41, _c("#2a2a1a"), skin, 4, {"lid": true, "tall": 1})
+	_brows(o, -43, _c("#3a2a20"), 4, 1, true)
+	_nose(o, -41, skin, 6)
+	_dots(o, [[-2, -38], [-2, -37], [2, -38]], skin.ramp[0], 8.8)
+	_mouth(o, -32, 6, _c("#8a5044"), skin, -1)
+	return "forest"
+
+static func _hobb(o: Array) -> String:
+	# Hobb the baker: round, floury, smiling a little too hard
+	var linen := CharacterArt.mat(_c("#efe8d8"))
+	var hair := CharacterArt.mat(_c("#7a5030"), "hair")
+	_shoulders(o, _c("#b5653c"), "cloth", "", 36)
+	o.append(CharacterArt.taper(0, -12, 11, 3, 15, linen, 1.4))
+	var skin := _head(o, _c("#e0a884"), -38.5, 12.5, 13.0)
+	for side in [-1, 1]:
+		o.append(CharacterArt.ellipse(side * 12.0, -41.0, 2.6, 4.5, hair, 2.3))
+	o.append(CharacterArt.ellipse(0, -51.5, 13.5, 7.5, linen, 2.6, {"clip": [-99, -99, 99, -46.5]}))
+	o.append(CharacterArt.box(-13.5, -48.5, 13.5, -45.5, linen, 2.7, {"tone": -1}))
+	_eyes(o, -40, _c("#4a3020"), skin, 5, {"lid": true})
+	_brows(o, -43, _c("#7a5030"), 5, -1)
+	_nose(o, -40, skin, 5)
+	_mouth(o, -32, 8, _c("#a85a48"), skin, 1)
+	_dots(o, [[-9, -35], [-8, -35], [-8, -34], [7, -35], [8, -35], [7, -34]], _c("#dd8468"), 8.4)
+	_dots(o, [[-7, -45], [8, -38], [9, -37], [-10, -38]], _c("#f8f4ea"), 9)                               # flour
+	return "village"
+
+static func _aylward(o: Array) -> String:
+	# Master Aylward: a black hood, an oxblood gown, eyebrows that have given up
+	var black := CharacterArt.mat(_c("#26222a"))
+	_shoulders(o, _c("#7a2430"), "cloth", "", 31)
+	o.append(CharacterArt.ellipse(0, -41.5, 14.0, 16.5, black, 0.5))
+	var skin := _head(o, _c("#e2bd9e"), -39.0, 9.6, 14.0, false)
+	o.append(CharacterArt.ellipse(0, -50.0, 11.5, 6.0, black, 2.5, {"clip": [-99, -99, 99, -47.5]}))
+	o.append(CharacterArt.box(-6.0, -20, 6.0, -16.5, CharacterArt.mat(_c("#eeeae0")), 1.6))
+	for side in [-1, 1]:
+		o.append(CharacterArt.line(Vector2(side * 10.5, -32), Vector2(side * 5.0, -22), 1.2, black, 2.4))
+	_eyes(o, -41, _c("#4a5a6a"), skin, 4, {"lid": true, "tall": 1})
+	_brows(o, -44, _c("#b0aaa0"), 4, -1, true)
+	_nose(o, -41, skin, 7)
+	_mouth(o, -31, 5, _c("#a07060"), skin, -1)
+	_dots(o, [[-7, -36], [-7, -35], [-6, -34], [6, -36], [6, -35], [5, -34], [-5, -39], [4, -39]], skin.ramp[1], 8.3)
+	return "chapel_dim"
+
+static func _agnes(o: Array) -> String:
+	# Agnes: brown hair coming loose, eleven nights without sleep
+	var hair := CharacterArt.mat(_c("#5e3e28"), "hair")
+	_shoulders(o, _c("#5f7248"), "cloth", "", 30)
+	o.append(CharacterArt.ellipse(0, -41, 13.8, 15.5, hair, 0.5))
+	o.append(CharacterArt.taper(0, -40, 13.5, -17, 15.0, hair, 0.6))
+	var skin := _head(o, _c("#e4b592"), -39.0, 10.2, 12.8)
+	o.append(CharacterArt.ellipse(0, -17.5, 6.0, 3.0, skin, 1.45))
+	o.append(CharacterArt.ellipse(-4.5, -49.0, 9.0, 6.5, hair, 2.5, {"clip": [-99, -99, 99, -45.0]}))
+	o.append(CharacterArt.ellipse(5.0, -49.0, 8.5, 6.5, hair, 2.5, {"clip": [-99, -99, 99, -45.5]}))
+	o.append(CharacterArt.line(Vector2(-10.5, -44), Vector2(-12.5, -20), 4.0, hair, 2.4))
+	o.append(CharacterArt.line(Vector2(10.5, -44), Vector2(11.5, -24), 4.0, hair, 2.4, {"tone": -1}))
+	o.append(CharacterArt.line(Vector2(3, -46), Vector2(7, -34), 0.9, hair, 2.6))
+	_eyes(o, -40, _c("#5a6a3a"), skin, 4, {"lid": true, "tall": 1})
+	_dots(o, [[-6, -38], [-5, -38], [-4, -38], [3, -38], [4, -38], [5, -38]], _c("#a5786a"), 8.4)
+	_brows(o, -43, _c("#4e3422"), 4, -1)
+	_nose(o, -40, skin, 5)
+	_mouth(o, -31, 4, _c("#b06a5c"), skin)
+	return "chapel_dim"
+
+static func _merchant(o: Array) -> String:
+	# The merchant: a red hood, a black beard, good blue wool, one eye on the road
+	var red := CharacterArt.mat(_c("#a3342c"))
+	var beard := CharacterArt.mat(_c("#241a18"), "hair")
+	var gold := CharacterArt.mat(_c("#d9b45a"), "metal")
+	_shoulders(o, _c("#2f4a7a"), "cloth", "", 34)
+	o.append(CharacterArt.line(Vector2(-15, -14), Vector2(0, -3), 1.8, gold, 1.7))
+	o.append(CharacterArt.line(Vector2(15, -14), Vector2(0, -3), 1.8, gold, 1.7))
+	o.append(CharacterArt.ellipse(0, -43, 15.5, 17.0, red, 0.5))
+	o.append(CharacterArt.taper(0, -28, 12, -14, 21, red, 1.5))
+	var skin := _head(o, _c("#b07a54"), -39.0, 10.2, 12.5, false)
+	o.append(CharacterArt.ellipse(0, -50.5, 14.5, 7.5, red, 2.5, {"clip": [-99, -99, 99, -46.8]}))
+	o.append(CharacterArt.ellipse(9, -57, 7.0, 5.0, red, 2.4))
+	o.append(CharacterArt.ellipse(0, -29.5, 8.8, 6.0, beard, 2.3, {"clip": [-99, -33.5, 99, 99]}))
+	o.append(CharacterArt.ellipse(0, -34.0, 5.5, 1.6, beard, 2.4))
+	_dots(o, [[-2, -32], [-1, -32], [0, -32], [1, -32]], _c("#8a4a3c"), 9)
+	_eyes(o, -41, _c("#3a2418"), skin, 4, {"lid": true})
+	_brows(o, -44, _c("#241a18"), 4, 0, true)
+	_nose(o, -41, skin, 6)
+	return "village"
+
+static func _corwin(o: Array) -> String:
+	# Corwin the tollkeeper: grey and courteous, with a light under his skin he never asked for
+	var grey := CharacterArt.mat(_c("#8c867a"), "hair")
+	var beard := CharacterArt.mat(_c("#9a9488"), "hair")
+	_shoulders(o, _c("#2f5a52"), "cloth", "", 33)
+	o.append(CharacterArt.ellipse(0, -42.5, 12.8, 14.0, grey, 0.5))
+	var skin := _head(o, _c("#c9a080"), -39.0, 10.4, 13.0)
+	o.append(CharacterArt.ellipse(0, -50.0, 12.0, 6.5, grey, 2.5, {"clip": [-99, -99, 99, -47.5]}))
+	for side in [-1, 1]:
+		o.append(CharacterArt.ellipse(side * 10.2, -41.0, 2.4, 6.0, grey, 2.3))
+	o.append(CharacterArt.ellipse(0, -28.5, 10.0, 9.0, beard, 2.3, {"clip": [-99, -34.5, 99, 99]}))
+	o.append(CharacterArt.ellipse(0, -34.2, 6.0, 1.8, beard, 2.4))
+	_dots(o, [[-2, -32], [-1, -32], [0, -32], [1, -32]], _c("#7a4a40"), 9)
+	_eyes(o, -41, _c("#c98a2c"), skin, 4, {"lid": true})
+	_dots(o, [[-6, -39], [-5, -39], [-4, -39], [3, -39], [4, -39], [5, -39], [-8, -40], [7, -40]], skin.ramp[0], 8.4)
+	_brows(o, -44, _c("#a8a296"), 4, -1, true)
+	_nose(o, -41, skin, 6)
+	o.append(CharacterArt.halo(0, -14, 13, Color(1.0, 0.78, 0.35), 0.4))
+	return "chapel_warm"
+
+static func _linnet(o: Array) -> String:
+	# Linnet: nine years old, fair, very pale, very patient
+	var hair := CharacterArt.mat(_c("#c99a4e"), "hair")
+	_shoulders(o, _c("#e6e0d0"), "cloth", "", 25)
+	o.append(CharacterArt.ellipse(0, -41, 13.8, 15.0, hair, 0.5))
+	o.append(CharacterArt.taper(0, -40, 13.5, -18, 14.5, hair, 0.6))
+	var skin := _head(o, _c("#ecd2b6"), -38.0, 11.2, 11.8)
+	o.append(CharacterArt.ellipse(0, -17.5, 5.0, 2.6, skin, 1.45))
+	o.append(CharacterArt.ellipse(0, -48.0, 12.8, 7.5, hair, 2.5, {"clip": [-99, -99, 99, -43.5]}))
+	for side in [-1, 1]:
+		o.append(CharacterArt.line(Vector2(side * 11.5, -44), Vector2(side * 12.5, -18), 4.0, hair, 2.4))
+	_eyes(o, -39, _c("#6a86a8"), skin, 5, {"tall": 3})
+	_dots(o, [[-7, -35], [-6, -35], [-5, -35], [4, -35], [5, -35], [6, -35]], _c("#b09a9a"), 8.4)
+	_brows(o, -42, _c("#a87c3c"), 5, -1)
+	_nose(o, -39, skin, 4)
+	_dots(o, [[-1, -30], [0, -30]], _c("#a87870"), 9)
+	_dots(o, [[-1, -29], [0, -29]], _c("#d0a098"), 9)
+	return "chapel_warm"
+
 static func _stranger(o: Array) -> String:
 	_shoulders(o, _c("#5a5a5a"))
 	var hair := CharacterArt.mat(_c("#4a3226"), "hair")
@@ -393,6 +557,9 @@ static func _scene(id: String) -> Dictionary:
 		"forest":
 			return {"top": _c("#30402c"), "bottom": _c("#0e120c"), "light": _c("#e08040"), "lp": Vector2(8, 60),
 				"lr": 40.0, "rim": _c("#f0a060"), "rim_side": -1, "motif": "trees", "far": _c("#141c12")}
+		"river":
+			return {"top": _c("#7a98a8"), "bottom": _c("#22343c"), "light": _c("#e8e4c8"), "lp": Vector2(60, 10),
+				"lr": 46.0, "rim": _c("#f0ecd4"), "rim_side": 1, "motif": "trees", "far": _c("#34505a")}
 		"infernal":
 			return {"top": _c("#4a0a0c"), "bottom": _c("#080204"), "light": _c("#ff4a20"), "lp": Vector2(37, 74),
 				"lr": 50.0, "rim": _c("#ff6a3a"), "rim_side": 0, "motif": "embers", "far": _c("#1a0406")}

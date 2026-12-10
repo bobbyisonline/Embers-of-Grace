@@ -3,23 +3,23 @@
 	"embers": true,
 	"cards": [
 		{
-			"heading": "Normandy",
-			"text": "In the year of Our Lord 1348"
+			"heading": "England",
+			"text": "In the year of Our Lord 1349"
 		},
 		{
-			"text": "That spring, the sky over France began to burn at night. Lights fell from it like sparks shaken from a censer."
+			"text": "The sickness came up from the ports in summer. By winter there were villages with no one left to ring the bell."
 		},
 		{
-			"text": "The priests said there was war in heaven. The peasants said nothing. They were busy burying their children."
+			"text": "Then the lights began to fall. One here, one there, burning low across the hills like sparks off a smith's wheel."
 		},
 		{
-			"text": "For wherever the lights fell, the sickness followed. Whole villages shut their doors and never opened them again."
+			"text": "Some said they carried the plague. Some said they cured it. Those who had held one would say nothing at all."
 		},
 		{
-			"text": "Aldric had been a knight once. Now he was a man with a sword and a horse, and only the horse was worth anything."
+			"text": "Aldric had been a knight once. That spring his lord set him to guard the gate of a sick village, and let nobody out. He did it for forty days."
 		},
 		{
-			"text": "He did not believe in omens.\n\nBut he watched the red light fall beyond the hills all the same."
+			"text": "On the forty-first there was no one left to guard.\n\nHe hung his spurs on the gatepost, and went wherever the horse was going."
 		}
 	],
 	"next": {
@@ -32,5 +32,6 @@
 		"#2b0f0b"
 	],
 	"glow": "#c2451c",
-	"falling": true
+	"falling": true,
+	"music": "embers"
 }

@@ -3,14 +3,19 @@ extends Node2D
 ## An exploration area, built entirely from data/areas/<id>.json:
 ##   "name":     shown when you arrive
 ##   "map":      ASCII rows, one character per 16px tile (see TileArt.LEGEND)
+##   "music":    track to play (see assets/music/README.md)
 ##   "spawns":   {"start": [x, y], ...}  where the player can appear
 ##   "props":    things to look at or talk to: {"pos", "sprite"?, "if"?, "talk": [entries]}
 ##   "triggers": tile rectangles that fire when walked into: {"rect": [x,y,w,h], "if"?, "once"?, ...}
 ##   "on_enter": entries that run on arrival (each may have "if" and "once")
+##   "followers": who walks behind Aldric: [{"sprite", "id", "if"?, "talk"?: [entries]}]
+## People with something new to say have a "!" over them until they've said it.
+## Everything else (objects, animals, bodies) shows one only when you're close enough.
 ## An "entry" may have "dialogue", "set", "give" and "action" (see GameState.run_entry).
 
 const TILE := TileArt.TILE
 const INTERACT_RADIUS := 14.0
+const ANIMALS := ["horse", "crow"]
 
 var data: Dictionary
 var rows: Array = []
@@ -24,16 +29,17 @@ var prop_nodes: Dictionary = {}  # prop "id" -> Node2D, for props that move
 var busy: bool = false
 
 var _world_objects: Array = []
-var _bubble: Sprite2D
+var _bubble: Sprite2D            # over the object you're about to examine
+var _markers: Array = []         # [{ "def", "marker" }]: the "!" over each person
 var _name_label: Label
 var _title_card: AreaTitle
-var _horse: Follower
 
 func _ready() -> void:
 	data = GameState.load_json("res://data/areas/%s.json" % GameState.current_area_id)
 	rows = data.get("map", ["."])
 	map_h = rows.size()
 	map_w = rows[0].length()
+	Sound.play_music_for(data)
 
 	_build_ground()
 	_build_collision()
@@ -45,7 +51,7 @@ func _ready() -> void:
 	_spawn_world_objects()
 	_spawn_props()
 	_spawn_player()
-	_spawn_follower()
+	_spawn_followers()
 	_build_ui()
 
 	if data.has("tint"):
@@ -153,9 +159,53 @@ func _spawn_props() -> void:
 			if def.has("id"):
 				prop_nodes[def.id] = node
 			point = node.position + Vector2(0, -6)
+			if _is_person(def):
+				_add_marker(node, def)
 
 		if def.has("talk"):
 			interactables.append({"point": point, "def": def})
+
+## Someone who can be spoken to, as opposed to an object, an animal or a body
+func _is_person(def: Dictionary) -> bool:
+	return def.has("sprite") and def.has("talk") and not def.get("corpse", false) \
+		and not ANIMALS.has(def.sprite)
+
+## Story flag remembering that this person has been spoken to
+func _spoken_flag(def: Dictionary) -> String:
+	var who: String = def.id if def.has("id") else "%d_%d" % [int(def.pos[0]), int(def.pos[1])]
+	return "spoke_%s_%s" % [GameState.current_area_id, who]
+
+## Someone has news if what they'd say now is a one-time thing. People who only ever
+## have one thing to say have news until they've been spoken to.
+func _has_news(def: Dictionary) -> bool:
+	for entry in def.talk:
+		if _entry_allowed(entry):
+			return entry.has("once") or (def.talk.all(func(e): return not e.has("once")) \
+				and not GameState.has_flag(_spoken_flag(def)))
+	return false
+
+func _refresh_markers() -> void:
+	for m in _markers:
+		m.marker.visible = _has_news(m.def)
+
+func _add_marker(node: Node2D, def: Dictionary) -> void:
+	var marker := _make_bubble()
+	marker.scale = Vector2.ONE
+	marker.position = Vector2(0, -CharacterArt.height(def.sprite) - 9)
+	node.add_child(marker)
+	marker.visible = _has_news(def)
+	_markers.append({"def": def, "marker": marker})
+	var top := marker.position.y
+	var bob := marker.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+	bob.tween_property(marker, "position:y", top - 2.0, 0.7)
+	bob.tween_property(marker, "position:y", top, 0.7)
+
+func _make_bubble() -> Sprite2D:
+	var bubble := Sprite2D.new()
+	bubble.texture = PixelSprites.get_texture("bubble")
+	bubble.scale = Vector2(0.5, 0.5)
+	bubble.z_index = 50
+	return bubble
 
 func _spawn_player() -> void:
 	player = Player.new()
@@ -182,23 +232,24 @@ func _spawn_player() -> void:
 		player.camera.limit_bottom = player.camera.limit_top + int(ceil(view.y))
 	player.camera.reset_smoothing()
 
-## Gristle trails Aldric in areas that set "follower": "horse"
-func _spawn_follower() -> void:
-	if data.get("follower", "") == "":
-		return
-	_horse = Follower.new()
-	_horse.target = player
-	_horse.sprite_kind = data.follower
-	_horse.position = player.position + Vector2(-26, -1)
-	entities.add_child(_horse)
-	if data.has("follower_talk"):
-		interactables.append({"point": _horse.position, "def": {"talk": data.follower_talk}, "node": _horse})
+func _spawn_followers() -> void:
+	var ahead: Node2D = player
+	for def in data.get("followers", []):
+		if not GameState.check(def.get("if", "")):
+			continue
+		var follower := Follower.new()
+		follower.target = ahead
+		follower.sprite_kind = def.sprite
+		follower.position = ahead.position + Vector2(-26 if def.sprite == "horse" else -18, -1)
+		entities.add_child(follower)
+		if def.has("talk"):
+			interactables.append({"point": follower.position, "def": def, "node": follower})
+			if _is_person(def):
+				_add_marker(follower, def)
+		ahead = follower
 
 func _build_ui() -> void:
-	_bubble = Sprite2D.new()
-	_bubble.texture = PixelSprites.get_texture("bubble")
-	_bubble.scale = Vector2(0.5, 0.5)
-	_bubble.z_index = 50
+	_bubble = _make_bubble()
 	_bubble.visible = false
 	add_child(_bubble)
 
@@ -228,7 +279,7 @@ func _build_ui() -> void:
 		ui.add_child(_title_card)
 
 	var hint := Label.new()
-	hint.text = "WASD / Arrows: walk     E / Space: talk, examine"
+	hint.text = "WASD / Arrows: walk     E / Space: talk, examine     O: sound"
 	hint.position = Vector2(32, 680)
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
@@ -265,11 +316,13 @@ func _entry_allowed(entry: Dictionary) -> bool:
 func _run(entry: Dictionary) -> bool:
 	if entry.has("once"):
 		GameState.set_flag(entry.once)
+	_refresh_markers()
 	player.frozen = true
 	if entry.has("move"):
 		await _move_props(entry.move)
 	var left := await GameState.run_entry(entry)
 	if not left:
+		_refresh_markers()
 		player.frozen = false
 	return left
 
@@ -285,7 +338,7 @@ func _move_props(moves: Dictionary) -> void:
 
 func _process(_delta: float) -> void:
 	var target = _find_interactable()
-	_bubble.visible = target != null and player.can_move() and not busy
+	_bubble.visible = target != null and not _is_person(target.def) and player.can_move() and not busy
 	if _bubble.visible:
 		_bubble.position = target.point + Vector2(0, -18)
 
@@ -336,6 +389,8 @@ func _unhandled_input(event: InputEvent) -> void:
 
 func _interact(def: Dictionary) -> void:
 	busy = true
+	if _is_person(def):
+		GameState.set_flag(_spoken_flag(def))
 	# Use the first "talk" entry whose condition holds
 	for entry in def.talk:
 		if _entry_allowed(entry):

@@ -60,5 +60,6 @@
 			"spawn": "after_battle"
 		}
 	},
-	"tutorial": true
+	"tutorial": true,
+	"music": "skirmish"
 }

@@ -177,10 +177,16 @@
 			}
 		}
 	],
-	"follower": "horse",
-	"follower_talk": [
+	"music": "ditch_road",
+	"followers": [
 		{
-			"dialogue": "road_horse"
+			"id": "gristle",
+			"sprite": "horse",
+			"talk": [
+				{
+					"dialogue": "road_horse"
+				}
+			]
 		}
 	]
 }

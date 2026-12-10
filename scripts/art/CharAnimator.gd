@@ -81,6 +81,10 @@ func _process(delta: float) -> void:
 	if _shadow:
 		_shadow.position = sprite.position
 		_shadow.visible = sprite.visible
+		if kind == "horse":
+			# Long from the side, narrow end-on
+			var end_on := facing == "up" or facing == "down"
+			_shadow.scale.x = sprite.scale.x * (0.6 if end_on else 1.0)
 
 func _apply_frame() -> void:
 	var row := CharacterArt.ROW_DOWN

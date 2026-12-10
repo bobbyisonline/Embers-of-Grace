@@ -5,10 +5,11 @@ extends Control
 ##   "glow":    color of the light on the horizon
 ##   "embers":  true for drifting embers
 ##   "falling": true for red lights streaking down the sky
-##   "cards":   [{"heading"?: "...", "text": "...", "title"?: true}, ...]
+##   "cards":   [{"heading"?: "...", "text": "...", "title"?: true, "if"?: "flag"}, ...]
+##   "music":   track to play (see assets/music/README.md)
 ##   "next":    action to run when it ends
 ## Space / Enter / click advances a card; cards also advance on their own after a while.
-## Esc skips the whole cutscene.
+## Esc skips the whole cutscene at once, whatever is on screen.
 
 signal _advanced
 
@@ -24,7 +25,6 @@ var _body: Label
 var _rule: ColorRect
 var _hint: Label
 var _waiting: bool = false
-var _skipping: bool = false
 var _glow: TextureRect
 var _streak_timer: float = 2.0
 
@@ -35,6 +35,7 @@ func _ready() -> void:
 	size = view
 	data = GameState.load_json("res://data/cutscenes/%s.json" % GameState.current_cutscene_id)
 
+	Sound.play_music_for(data)
 	_build_sky()
 	if data.get("embers", false):
 		add_child(Embers.create(view))
@@ -172,8 +173,8 @@ func _play() -> void:
 	await get_tree().create_timer(1.2).timeout
 
 	for card in data.get("cards", []):
-		if _skipping:
-			break
+		if not GameState.check(card.get("if", "")):
+			continue
 		_layout_card(card)
 		var rise := create_tween().set_parallel(true).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 		for node in [_heading, _body, _rule]:
@@ -181,15 +182,19 @@ func _play() -> void:
 			node.position.y = target_y + 14.0
 			rise.tween_property(node, "position:y", target_y, 1.4)
 		rise.tween_method(_set_text_alpha, 0.0, 1.0, 1.2)
+		if not card.get("title", false):
+			Sound.play_voice("Narrator", spoken_text(card))
 		await rise.finished
 
 		# Advance on a key press, or by itself once there's been time to read it
 		var reading_time: float = 3.0 + (card.get("text", "") as String).length() * 0.05
+		reading_time = maxf(reading_time, Sound.voice_seconds_left() + 0.8)
 		_waiting = true
 		var auto := get_tree().create_timer(reading_time)
 		auto.timeout.connect(func(): if _waiting: _advanced.emit())
 		await _advanced
 		_waiting = false
+		Sound.stop_voice()
 
 		var fade := create_tween()
 		fade.tween_method(_set_text_alpha, 1.0, 0.0, 0.7)
@@ -198,7 +203,15 @@ func _play() -> void:
 
 	var bars_out := create_tween().set_parallel(true).set_trans(Tween.TRANS_CUBIC).set_ease(Tween.EASE_IN)
 	bars_out.tween_property(_hint, "modulate:a", 0.0, 0.4)
+	_leave()
+
+func _leave() -> void:
+	# Does nothing if we're already on the way out
 	GameState.run_action(data.get("next", {"type": "title"}))
+
+## What the narrator reads: the heading, a pause, then the text (tools/voice/list_lines.py must match)
+static func spoken_text(card: Dictionary) -> String:
+	return "%s. ... %s" % [card.heading, card.text] if card.has("heading") else card.text
 
 func _layout_card(card: Dictionary) -> void:
 	var is_title: bool = card.get("title", false)
@@ -266,10 +279,8 @@ func _spawn_streak() -> void:
 	tween.chain().tween_callback(line.queue_free)
 
 func _unhandled_input(event: InputEvent) -> void:
-	if event.is_action_pressed("cancel") and not _skipping:
-		_skipping = true
-		if _waiting:
-			_advanced.emit()
+	if event.is_action_pressed("cancel"):
+		_leave()
 		return
 	if not _waiting:
 		return

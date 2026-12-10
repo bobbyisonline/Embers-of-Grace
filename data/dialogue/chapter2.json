@@ -1,0 +1,834 @@
+{
+	"river_intro": [
+		{
+			"speaker": "Elara",
+			"text": "You don't sleep."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I sleep."
+		},
+		{
+			"speaker": "Elara",
+			"text": "You lie still and hold the bird. I've watched you do it two nights running."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "When I shut my eyes, there's somebody knocking at a gate."
+		}
+	],
+	"river_elara": [
+		{
+			"speaker": "Aldric",
+			"text": "You came south this way. You'll have crossed the bridge."
+		},
+		{
+			"speaker": "Elara",
+			"text": "A ferry. The ferryman had the fever on him already. He wouldn't let me touch him."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Why not?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "He'd seen what it did to my hair. He told me to keep it for somebody with children."
+		}
+	],
+	"river_elara_again": [
+		{
+			"speaker": "Elara",
+			"text": "That smoke is Staithe. It's the first we've seen in two days."
+		}
+	],
+	"river_elara_after": [
+		{
+			"speaker": "Elara",
+			"text": "It's louder with every step. Like standing next to a bell after it's been struck."
+		}
+	],
+	"river_perrin": [
+		{
+			"speaker": "Perrin",
+			"text": "My mother took the fever the first night. I sat with her and waited for it to be over."
+		},
+		{
+			"speaker": "Elara",
+			"text": "And it wasn't."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "It was. I was holding her hand when it stopped. Then she opened her eyes and asked me if I'd eaten."
+		}
+	],
+	"river_perrin_again": [
+		{
+			"speaker": "Perrin",
+			"text": "It isn't far. You'll hear it before you see it. They play music all night now."
+		}
+	],
+	"river_horse": [
+		{
+			"text": "Gristle. His ears are flat. He doesn't like what's ahead."
+		}
+	],
+	"river_milestone": [
+		{
+			"text": "A milestone: STAITHE, 2. Under it, in fresh chalk: GOD LIVES THERE."
+		}
+	],
+	"river_ferry": [
+		{
+			"text": "A ferryboat, hauled out and turned over. The grass has started to climb it."
+		},
+		{
+			"speaker": "Elara",
+			"text": "That's the one that brought me across. He coughed the whole way."
+		}
+	],
+	"river_grave": [
+		{
+			"text": "A grave by the landing, dug deep and squared off neatly. There's a foot of rainwater in it, and nobody."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Somebody dug that for the ferryman. He should have been in it weeks ago."
+		}
+	],
+	"river_crow": [
+		{
+			"text": "A crow, starved down to a handful of feathers. Nothing has died along this road in weeks."
+		}
+	],
+	"river_crow_after": [
+		{
+			"text": "The crow has gone past you, to the bodies."
+		}
+	],
+	"river_west_blocked": [
+		{
+			"text": "Ashby lies back that way. There's nobody left there to go back for."
+		}
+	],
+	"river_ambush": [
+		{
+			"speaker": "Perrin",
+			"text": "Stay back! There are more of us on the road!"
+		},
+		{
+			"speaker": "Sergeant",
+			"text": "There's nobody on this road, girl. We've watched it three days."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "Please. I've nothing worth taking."
+		},
+		{
+			"speaker": "Sergeant",
+			"text": "You've a coat and a pair of boots. I've seen men killed for less this winter."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Let her go by."
+		},
+		{
+			"speaker": "Sergeant",
+			"text": "Walk on, old man. You didn't see us."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I did, though."
+		},
+		{
+			"speaker": "Sergeant",
+			"text": "Then I'm sorry for the both of you."
+		}
+	],
+	"river_battle_intro": [
+		{
+			"speaker": "Perrin",
+			"text": "I can't feel my arm. Please don't leave me here with them."
+		},
+		{
+			"hint": "You command everyone with a blue ring. Enemies have a red one. Perrin is hurt, so get Elara close enough to heal her."
+		},
+		{
+			"hint": "Perrin's lance is strong against swords and weak against axes. The crossbowman can hit from two tiles away. If anyone in your party falls, the battle is lost."
+		}
+	],
+	"river_after": [
+		{
+			"speaker": "Perrin",
+			"text": "They're not getting up."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "No."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "I'd forgotten what it looks like, when they stay down."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "That's a watchman's coat. What are you doing out here alone?"
+		},
+		{
+			"speaker": "Perrin",
+			"text": "I'm Perrin. I kept the bridge at Staithe. They gave it to me when they'd run out of men, and then there was nothing left to guard it from."
+		},
+		{
+			"speaker": "Elara",
+			"text": "What do you mean?"
+		},
+		{
+			"speaker": "Perrin",
+			"text": "Nobody dies there. Not one person, in nineteen days."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "Old Tam fell off the town wall. I heard his neck go. He lay there a while, and then he got up."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Men live through falls."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "He can't lift his head off his shoulder. He's begged us to finish it. On the third day, somebody tried."
+		},
+		{
+			"text": "Elara has stopped walking. One hand is pressed flat against her breastbone."
+		},
+		{
+			"speaker": "Elara",
+			"text": "There's an ember in that town. I can feel it from here."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "My mother's one of them. I came out to find somebody who could end it. I didn't know who you'd even ask."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Take us in."
+		}
+	],
+	"river_corpse": [
+		{
+			"text": "The sergeant. Years ago he cut the badge off his coat, and mended the hole with small, careful stitches."
+		}
+	],
+	"river_corpse2": [
+		{
+			"text": "Three pairs of boots, tied together by the laces. None of them would have fitted him."
+		}
+	],
+	"staithe_intro": [
+		{
+			"text": "The gate stands open. Inside there's a fiddle playing, bread baking, people three deep at the stalls."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "It was like this the first night. We thought we'd been spared. Now nobody dares be the one to stop."
+		},
+		{
+			"text": "Aldric leaves Gristle at the gate. The horse won't come any farther."
+		},
+		{
+			"hint": "Talk to the people of Staithe. The way north is over the bridge, at the top of the town."
+		}
+	],
+	"staithe_elara": [
+		{
+			"speaker": "Elara",
+			"text": "It's down by the water. It isn't angry, the way Osric's was. It's just holding on."
+		}
+	],
+	"staithe_elara_again": [
+		{
+			"speaker": "Elara",
+			"text": "By the water. Whoever has it, they're near the bridge."
+		}
+	],
+	"staithe_elara_wagon": [
+		{
+			"speaker": "Elara",
+			"text": "You should take the wagon. You promised me the next town, and this is it."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "You want me gone?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "I want you alive. People who stay near me don't tend to be."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "And you?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "That was settled when I picked mine up."
+		}
+	],
+	"staithe_perrin": [
+		{
+			"speaker": "Perrin",
+			"text": "There were nine of us on the bridge. The other eight took the fever. I hear them at night, through the walls."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "They gave me the keys because nobody else's hands were warm."
+		}
+	],
+	"staithe_perrin_again": [
+		{
+			"speaker": "Perrin",
+			"text": "If we pass my mother's door, don't let me go in. I won't come out again."
+		}
+	],
+	"staithe_hobb": [
+		{
+			"speaker": "Hobb",
+			"text": "Welcome to Staithe. Have some bread. There's always bread. This is a blessed town."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Blessed?"
+		},
+		{
+			"speaker": "Hobb",
+			"text": "Nineteen days without a burying. My own wife was given up for dead. She's in there now, kneading."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "She's well again?"
+		},
+		{
+			"speaker": "Hobb",
+			"text": "She's on her feet."
+		},
+		{
+			"speaker": "Hobb",
+			"text": "Her arms are black to the elbow, and she's not slept since. I've asked her to stop. She says if she stops, she can feel it."
+		},
+		{
+			"speaker": "Hobb",
+			"text": "It's a blessing. It is. Say it's a blessing."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I can't."
+		}
+	],
+	"staithe_hobb_again": [
+		{
+			"speaker": "Hobb",
+			"text": "She's singing. Can you hear? It's always the same bit."
+		}
+	],
+	"staithe_bakery": [
+		{
+			"text": "Through the door, a woman bends over the dough, arms going like a mill. She doesn't look up. She doesn't blink, either."
+		}
+	],
+	"staithe_aylward": [
+		{
+			"speaker": "Master Aylward",
+			"text": "There's no use in coming to me. I've had nothing to offer anyone for nineteen days."
+		},
+		{
+			"speaker": "Elara",
+			"text": "You've stopped treating them?"
+		},
+		{
+			"speaker": "Master Aylward",
+			"text": "There's a man in there with no blood left in him. He can still feel his hands."
+		},
+		{
+			"speaker": "Master Aylward",
+			"text": "I gave a woman poppy enough for six, because she begged me to. That was two weeks ago. She's still begging."
+		},
+		{
+			"speaker": "Elara",
+			"text": "They're all in pain."
+		},
+		{
+			"speaker": "Master Aylward",
+			"text": "All of them. All the time."
+		},
+		{
+			"speaker": "Master Aylward",
+			"text": "Take these. They only work on people who can still get better."
+		},
+		{
+			"item": "Two Poultices",
+			"give": "poultice"
+		},
+		{
+			"give": "poultice"
+		}
+	],
+	"staithe_aylward_again": [
+		{
+			"speaker": "Master Aylward",
+			"text": "I used to pray that I'd never lose another. I think about that a good deal."
+		}
+	],
+	"staithe_sickroom": [
+		{
+			"text": "Beds, close together, all full. Forty faces turn to the door at once."
+		}
+	],
+	"staithe_agnes": [
+		{
+			"speaker": "Agnes",
+			"text": "Is it about my father? Please say it's about my father."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "What's wrong with him?"
+		},
+		{
+			"speaker": "Agnes",
+			"text": "He died eleven nights ago. The priest won't bury a man who's still talking."
+		},
+		{
+			"speaker": "Agnes",
+			"text": "He can't see me any more. He only wants to know why it's taking so long."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I'll try to help him."
+		},
+		{
+			"speaker": "Agnes",
+			"text": "Help him wake?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "No."
+		},
+		{
+			"speaker": "Agnes",
+			"text": "Oh. Thank you. Nobody else would say it."
+		}
+	],
+	"staithe_agnes_again": [
+		{
+			"speaker": "Agnes",
+			"text": "I told him someone had come. He's gone quiet. I think he's listening for you."
+		}
+	],
+	"staithe_agnes_door": [
+		{
+			"text": "A dark room, a made bed, a man laid out in his good shirt. His fingers are tapping."
+		}
+	],
+	"staithe_tam": [
+		{
+			"text": "Through the alehouse shutter, a man sits by himself with his head lying on his shoulder. There are knife holes in his shirt. None of them have bled."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "That's Tam. Don't let him see you've a sword. He'll ask."
+		}
+	],
+	"staithe_mother": [
+		{
+			"speaker": "Perrin",
+			"text": "That's ours. She's in there cooking. She has been since the night she died."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "She lays a place for me every evening. She lays one for my father, too. We buried him in the spring."
+		}
+	],
+	"staithe_church": [
+		{
+			"text": "The bell ropes are looped up on their hooks, out of the way. There's dust on the loops."
+		}
+	],
+	"staithe_graves": [
+		{
+			"text": "Dug, squared off and paid for. Nobody has come to use it."
+		}
+	],
+	"staithe_spade": [
+		{
+			"text": "The gravedigger's spade, standing where he left it. The blade has gone to rust."
+		}
+	],
+	"staithe_stall": [
+		{
+			"text": "Apples, eels, a tray of pins. Everyone is buying. Nobody is eating."
+		}
+	],
+	"staithe_stall2": [
+		{
+			"text": "A linen stall. The shrouds are folded at the back, under a cloth, where nobody has to look at them."
+		}
+	],
+	"staithe_well": [
+		{
+			"text": "Someone's child has been at the well with a piece of chalk. A row of stick people, holding hands. None of them have their eyes shut."
+		}
+	],
+	"staithe_held": [
+		{
+			"text": "He's been at this stall for some time. There's dew on his shoulders. He smiles when he sees you looking."
+		}
+	],
+	"staithe_held2": [
+		{
+			"text": "She counts out her pennies, loses her place, and starts again. Her fingertips are worn through."
+		}
+	],
+	"staithe_shopper": [
+		{
+			"text": "A woman with a full basket and red eyes. \"Isn't it wonderful,\" she says, and doesn't stop walking until you're past."
+		}
+	],
+	"staithe_merchant": [
+		{
+			"speaker": "Merchant",
+			"text": "You carry that sword as if you've used it. Are you looking for work?"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "How far?"
+		},
+		{
+			"speaker": "Merchant",
+			"text": "The coast. Two wagons, leaving at dusk. A shilling a day, and meat. I won't spend another night in this town."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "What have you seen?"
+		},
+		{
+			"speaker": "Merchant",
+			"text": "Three weeks ago I sold a woman a shroud for her husband. Last night I saw him at his window. He was still wearing it."
+		},
+		{
+			"speaker": "Merchant",
+			"text": "Dusk. There's a place for you on the second wagon."
+		}
+	],
+	"staithe_merchant_again": [
+		{
+			"speaker": "Merchant",
+			"text": "Dusk. I won't wait, and I won't come looking."
+		}
+	],
+	"staithe_toll_shut": [
+		{
+			"text": "The tollhouse. Inside, a man is reading aloud, slowly, doing all the voices."
+		}
+	],
+	"staithe_toll_open": [
+		{
+			"text": "The reading stops. The door isn't locked."
+		}
+	],
+	"staithe_bridge": [
+		{
+			"text": "Forty paces out, with the far bank plain ahead of you. On the forty-first, your boot comes down on the quay."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Again."
+		},
+		{
+			"text": "Forty paces. The quay."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "It won't let you over. A family tried it, the first week. They walked all night, until the children's feet bled, and they never got past the middle."
+		},
+		{
+			"speaker": "Elara",
+			"text": "There, at the far end. Do you see that lantern? That isn't a candle in it."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "It's the toll light. You pay when you're over. Corwin has always kept it. He lives just there, by the bridge."
+		},
+		{
+			"hint": "The tollhouse stands on the quay, just east of the bridge."
+		}
+	],
+	"staithe_bridge_again": [
+		{
+			"text": "Forty paces. The quay."
+		}
+	],
+	"toll_linnet": [
+		{
+			"speaker": "Linnet",
+			"text": "Hello. I'm not allowed up."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Does it hurt?"
+		},
+		{
+			"speaker": "Linnet",
+			"text": "All the time. I tell Papa it doesn't. He gets so sad."
+		},
+		{
+			"speaker": "Linnet",
+			"text": "You won't say, will you?"
+		}
+	],
+	"toll_linnet_again": [
+		{
+			"speaker": "Linnet",
+			"text": "I do try to sleep. I shut my eyes, and they just come open again."
+		}
+	],
+	"toll_book": [
+		{
+			"text": "A child's book of beasts, open at the last page. The corners have been turned so often they've gone soft."
+		}
+	],
+	"toll_hearth": [
+		{
+			"text": "Nineteen chalk strokes over the hearth. The first few are very neat."
+		}
+	],
+	"toll_corwin": [
+		{
+			"speaker": "Corwin",
+			"text": "You've been on my bridge. I heard you turn back. I hear all of them."
+		},
+		{
+			"speaker": "Elara",
+			"text": "You're the tollkeeper."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Corwin. That's Linnet. She was nine in May."
+		},
+		{
+			"speaker": "Elara",
+			"text": "How long has she been ill?"
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Nineteen days ago she had an hour left. I'd sat up with her mother. I knew what an hour looked like."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Then a light came down on the bridge. I went out and picked it up."
+		},
+		{
+			"speaker": "Elara",
+			"text": "What did you ask for?"
+		},
+		{
+			"speaker": "Corwin",
+			"text": "I said: let nobody cross over."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "I only meant her."
+		},
+		{
+			"speaker": "Elara",
+			"text": "It hears everything. It doesn't understand any of it."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "I shut it in the toll lantern. I thought if I put it down, it might stop."
+		},
+		{
+			"speaker": "Elara",
+			"text": "You put it down. You never let go of it."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "No. I go out every night to finish it. And every night she says, Papa, will you be long?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "I carry one too. It can't turn me around, as it does the rest of you. I can walk to the far end, and take it."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "And all the people it's holding?"
+		},
+		{
+			"speaker": "Elara",
+			"text": "They'd go where they were going."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "They'll try to stop you. They can't help it. They come out of their doors if I so much as look at that lantern."
+		},
+		{
+			"text": "He has put himself between Elara and the door. He doesn't seem to know he's done it."
+		},
+		{
+			"speaker": "Aldric",
+			"choice": [
+				{
+					"text": "Tell him about the gate.",
+					"set": "told_thornby",
+					"then": "toll_told"
+				},
+				{
+					"text": "\"We're putting out that light.\"",
+					"set": "toll_refused",
+					"then": "toll_refused"
+				}
+			]
+		},
+		{
+			"speaker": "Elara",
+			"text": "It's dusk, Aldric. Your wagons are leaving.",
+			"if": "merchant_offer"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I heard them.",
+			"if": "merchant_offer"
+		},
+		{
+			"speaker": "Elara",
+			"text": "Perrin. You know what this means, for your mother."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "I've known since I walked out of the gate. Let's go, before I think about it."
+		}
+	],
+	"toll_told": [
+		{
+			"speaker": "Aldric",
+			"text": "There's a village called Thornby. I held the gate there. My lord said let nobody out, so I let nobody out."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "On the thirtieth day, a woman came to the bars. She didn't ask to leave. She asked me to take her boy."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Did you?"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I told myself I was keeping something safe."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "They're all dead, and I'm still holding that gate shut. I don't know how to put it down. I thought you might, if somebody went first."
+		},
+		{
+			"speaker": "Linnet",
+			"text": "Papa? Is that man sad?"
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Yes, love. He is."
+		},
+		{
+			"text": "Corwin steps away from the door."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "I can't do it for you. I've tried. But I'll not stand in your way. And I'll talk to the ones who'll still listen."
+		}
+	],
+	"toll_refused": [
+		{
+			"speaker": "Aldric",
+			"text": "We're putting out that light. Stand aside."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Have you any children?"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "No."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Then I hope you'll forgive me."
+		},
+		{
+			"text": "He takes the boathook down from the wall. His hands are shaking."
+		}
+	],
+	"bridge_intro": [
+		{
+			"text": "Behind you, all along the quay, the doors of Staithe are opening."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Don't stop to fight them. They'll only get up again. Keep walking."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "That's Corwin, on the quay. He's calling them by their names. Some of them have stopped.",
+			"if": "told_thornby"
+		},
+		{
+			"speaker": "Corwin",
+			"text": "Go back. Please. I don't want to hurt anybody.",
+			"if": "!told_thornby"
+		},
+		{
+			"hint": "Get Elara to the gold tiles beside the lantern. You don't have to defeat anyone."
+		},
+		{
+			"hint": "The held get up again two turns after they're struck down, and more are coming from behind. If anyone in your party falls, the battle is lost."
+		}
+	],
+	"bridge_turn3": [
+		{
+			"speaker": "Perrin",
+			"text": "That's Captain Dunn. He taught me how to hold a lance. He's saying my name."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Don't look at him. Walk."
+		}
+	],
+	"bridge_turn5": [
+		{
+			"speaker": "Elara",
+			"text": "I can hear it now. It only says one thing. Not yet, not yet, not yet."
+		}
+	],
+	"bridge_won": [
+		{
+			"text": "Elara opens the lantern, and closes her hand on the light."
+		},
+		{
+			"fx": "flash",
+			"color": "#ffe7a8",
+			"music": ""
+		},
+		{
+			"text": "All along the bridge, people stop. They look at their hands. Then they sit down, carefully, like people at the end of a long day."
+		},
+		{
+			"text": "It's so quiet that you can hear the tollhouse from here."
+		},
+		{
+			"speaker": "Linnet",
+			"text": "Papa? I'm ever so tired."
+		},
+		{
+			"speaker": "Corwin",
+			"text": "I know, love. You can sleep now. I've got you."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "My mother. I never went in to say goodbye."
+		}
+	]
+}

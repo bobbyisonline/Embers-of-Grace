@@ -100,5 +100,6 @@
 				"spawn": "from_chapel"
 			}
 		}
-	]
+	],
+	"music": "chapel"
 }

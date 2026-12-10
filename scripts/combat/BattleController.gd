@@ -2,10 +2,15 @@ extends Node2D
 
 ## Runs one battle, built from data/battles/<id>.json:
 ##   "map":          ASCII terrain rows (see GridManager._paint_cell)
-##   "party":        [{"unit": "aldric", "pos": [x, y]}]
-##   "enemies":      [{"unit": "risen", "pos": [x, y], "name"?, "wake_turn"?, "boss"?}]
-##   "goal":         {"type": "rout"} or {"type": "survive", "turns": 6}
+##   "party":        [{"unit": "aldric", "pos": [x, y], "hp_now"?: 10}]
+##   "enemies":      [{"unit": "risen", "pos": [x, y], "name"?, "wake_turn"?, "boss"?, "rises_after"?}]
+##                   "rises_after": 2 = once struck down, gets up again two turns later
+##   "reinforcements": {"3": [enemy, ...]} who arrive at the start of that player turn
+##                   Party members, enemies and reinforcements may all have "if" (see GameState.check)
+##   "goal":         {"type": "rout"} {"type": "survive", "turns": 6}, or
+##                   {"type": "reach", "unit": "elara", "cells": [[x, y], ...]}
 ##                   (a "boss" enemy dying always wins the battle)
+##   "music":        track to play (see assets/music/README.md)
 ##   "intro":        dialogue id played before the first turn
 ##   "turn_events":  {"3": "dialogue_id"} played at the start of that player turn
 ##   "victory":      entry run on victory (dialogue / set / action)
@@ -27,12 +32,14 @@ var unit_templates: Dictionary
 var player_units: Array[Unit] = []
 var enemy_units: Array[Unit] = []
 var _awaiting_retry: bool = false
+var _fallen: Array = []   # enemies who will get up again: {"entry", "pos", "turn"}
 
 func _ready() -> void:
 	var battle_id := GameState.current_battle_id if GameState.current_battle_id != "" else "test"
 	config = GameState.load_json("res://data/battles/%s.json" % battle_id)
 	unit_templates = GameState.load_json("res://data/units.json")
 	banner.hide()
+	Sound.play_music_for(config)
 
 	# Wait one frame so the grid and state machine are ready
 	await get_tree().process_frame
@@ -50,15 +57,20 @@ func _ready() -> void:
 		add_child(tint)
 
 	for entry in config.get("party", []):
-		_spawn_unit(entry, true)
+		if GameState.check(entry.get("if", "")):
+			_spawn_unit(entry, true)
 	for entry in config.get("enemies", []):
-		_spawn_unit(entry, false)
+		if GameState.check(entry.get("if", "")):
+			_spawn_unit(entry, false)
+	_mark_goal_cells()
 
 	combat_state.phase_changed.connect(_on_phase_changed)
 	combat_state.round_ended.connect(_on_round_ended)
+	combat_state.player_moved.connect(_on_player_moved)
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.cell_hovered.connect(_on_cell_hovered)
 	_update_goal_label()
+	_build_team_key()
 
 	await get_tree().create_timer(0.5).timeout
 	if config.has("intro"):
@@ -106,6 +118,7 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 	if entry.has("hp"):
 		stats.max_hp = entry.hp
 		stats.current_hp = entry.hp
+	stats.current_hp = entry.get("hp_now", stats.current_hp)
 	stats.strength = entry.get("str", stats.strength)
 	stats.defense = entry.get("def", stats.defense)
 	stats.crit_chance = entry.get("crit", stats.crit_chance)
@@ -117,6 +130,7 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 	unit.sprite_kind = template.get("sprite", "brigand")
 	if entry.has("wake_turn"):
 		unit.set_meta("wake_turn", entry.wake_turn)
+	unit.set_meta("entry", entry)
 	if entry.get("boss", false):
 		unit.set_meta("boss", true)
 	# Tutorial fights can't be lost: the party is left standing at 1 HP at worst
@@ -143,9 +157,48 @@ func _on_round_ended(turn: int) -> void:
 	if goal.get("type") == "survive" and turn >= int(goal.get("turns", 99)):
 		_win()
 		return
+	await _bring_in_arrivals(turn + 1)
 	await _play_turn_event(turn + 1)
 	combat_state.start_player_turn()
 	_update_goal_label()
+
+## Reinforcements, and the fallen getting back up
+func _bring_in_arrivals(turn: int) -> void:
+	var arriving: Array = []
+	for entry in config.get("reinforcements", {}).get(str(turn), []):
+		if GameState.check(entry.get("if", "")):
+			arriving.append({"entry": entry, "pos": Vector2i(entry.pos[0], entry.pos[1])})
+	for f in _fallen.duplicate():
+		if turn >= f.turn:
+			arriving.append(f)
+			_fallen.erase(f)
+	for a in arriving:
+		var cell := _free_cell_near(a.pos)
+		if cell == Vector2i(-1, -1):
+			continue
+		var entry: Dictionary = a.entry.duplicate()
+		entry.pos = [cell.x, cell.y]
+		entry.erase("wake_turn")
+		var unit := _spawn_unit(entry, false)
+		unit.modulate.a = 0.0
+		unit.create_tween().tween_property(unit, "modulate:a", 1.0, 0.7)
+	if not arriving.is_empty():
+		await get_tree().create_timer(0.8).timeout
+
+## The closest open cell to `pos`, going around walls and water
+func _free_cell_near(pos: Vector2i) -> Vector2i:
+	var queue: Array[Vector2i] = [pos]
+	var seen := {pos: true}
+	while not queue.is_empty():
+		var p: Vector2i = queue.pop_front()
+		if grid_manager.get_cell(p).is_passable() and grid_manager.get_unit_at(p) == null:
+			return p
+		for n in grid_manager.get_adjacent_positions(p):
+			var terrain := grid_manager.get_cell(n).terrain_type
+			if not seen.has(n) and terrain != Constants.TerrainType.WALL and terrain != Constants.TerrainType.WATER:
+				seen[n] = true
+				queue.append(n)
+	return Vector2i(-1, -1)
 
 func _play_turn_event(turn: int) -> void:
 	var events: Dictionary = config.get("turn_events", {})
@@ -171,6 +224,46 @@ func _update_goal_label() -> void:
 	else:
 		goal_label.text = config.get("goal_text", "Defeat all enemies")
 
+## Which ring is whose, at the top of the screen
+func _build_team_key() -> void:
+	var row := HBoxContainer.new()
+	row.add_theme_constant_override("separation", 24)
+	row.set_anchors_and_offsets_preset(Control.PRESET_CENTER_TOP)
+	row.grow_horizontal = Control.GROW_DIRECTION_BOTH
+	row.offset_top = 14
+	$UI.add_child(row)
+	for side in [["Your party", Unit.PARTY_COLOR], ["Enemies", Unit.ENEMY_COLOR]]:
+		var label := Label.new()
+		label.text = "\u25cf  " + side[0]
+		label.add_theme_font_size_override("font_size", 18)
+		label.add_theme_color_override("font_color", side[1])
+		label.add_theme_color_override("font_outline_color", Color.BLACK)
+		label.add_theme_constant_override("outline_size", 6)
+		row.add_child(label)
+
+## Gold tiles where the "reach" goal is
+func _mark_goal_cells() -> void:
+	for c in config.get("goal", {}).get("cells", []):
+		var mark := ColorRect.new()
+		mark.color = Color(1.0, 0.78, 0.3, 0.55)
+		mark.size = Vector2.ONE * (Constants.GRID_CELL_SIZE - 8)
+		mark.position = Vector2(c[0], c[1]) * Constants.GRID_CELL_SIZE + Vector2(4, 4)
+		mark.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		mark.z_index = -2
+		grid_manager.add_child(mark)
+		var pulse := mark.create_tween().set_loops().set_trans(Tween.TRANS_SINE)
+		pulse.tween_property(mark, "modulate:a", 0.4, 0.8)
+		pulse.tween_property(mark, "modulate:a", 1.0, 0.8)
+
+func _on_player_moved(unit: Unit) -> void:
+	var goal: Dictionary = config.get("goal", {})
+	if goal.get("type") != "reach" or combat_state.battle_over or unit.get_meta("entry").unit != goal.unit:
+		return
+	for c in goal.cells:
+		if unit.grid_position == Vector2i(c[0], c[1]):
+			_win()
+			return
+
 # --- Win / lose ------------------------------------------------------------
 
 func _on_unit_died(unit: Node) -> void:
@@ -181,6 +274,11 @@ func _on_unit_died(unit: Node) -> void:
 		return
 	if player_units.any(func(u): return not is_instance_valid(u) or not u.stats.is_alive()):
 		_lose(unit)
+		return
+	if unit.has_meta("entry") and unit.get_meta("entry").has("rises_after"):
+		var entry: Dictionary = unit.get_meta("entry")
+		_fallen.append({"entry": entry, "pos": unit.grid_position, "turn": combat_state.turn_number + int(entry.rises_after)})
+	if config.get("goal", {}).get("type") == "reach":
 		return
 	if enemy_units.all(func(u): return not is_instance_valid(u) or not u.stats.is_alive()):
 		_win()
@@ -223,7 +321,9 @@ func _on_cell_hovered(cell_pos: Vector2i) -> void:
 		info_label.text = ""
 		return
 	var s := unit.stats
-	var text := "%s\nHP %d / %d   STR %d   DEF %d   MOVE %d" % [s.unit_name, s.current_hp, s.max_hp, s.strength, s.defense, s.movement_range]
+	info_label.add_theme_color_override("font_color", unit.team_color().lightened(0.35))
+	var text := ("%s" if unit.is_player_controlled else "%s  (enemy)") % s.unit_name
+	text += "\nHP %d / %d   STR %d   DEF %d   MOVE %d" % [s.current_hp, s.max_hp, s.strength, s.defense, s.movement_range]
 	text += "\nWeapon: %s   Range: %d" % [Constants.WeaponType.keys()[s.weapon_type].capitalize(), s.attack_range]
 	if s.has_grace:
 		text += "   Grace: %d" % s.grace_points

@@ -8,6 +8,8 @@ signal state_changed(old_state: Constants.ActionState, new_state: Constants.Acti
 signal phase_changed(old_phase: Constants.TurnPhase, new_phase: Constants.TurnPhase)
 ## Emitted after the enemy phase; the battle controller decides what happens next
 signal round_ended(turn_number: int)
+## Emitted when a player unit has finished walking
+signal player_moved(unit: Unit)
 
 var current_state: Constants.ActionState = Constants.ActionState.IDLE
 var current_phase: Constants.TurnPhase = Constants.TurnPhase.PLAYER
@@ -177,6 +179,10 @@ func _initiate_movement(destination: Vector2i) -> void:
 	EventBus.ranges_cleared.emit()
 	grid_manager.move_unit(selected_unit, selected_unit.grid_position, destination)
 	await selected_unit.move_to(destination, path)
+	player_moved.emit(selected_unit)
+	if battle_over:
+		change_state(Constants.ActionState.IDLE)
+		return
 
 	# After moving, return to SELECTING so the menu (with Move disabled) works again
 	change_state(Constants.ActionState.SELECTING)

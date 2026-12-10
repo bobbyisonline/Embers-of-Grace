@@ -1,0 +1,39 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Embers of Grace: voice auditions</title>
+<style>
+	body { background: #120e0c; color: #ece4d6; font: 17px/1.5 Georgia, serif; max-width: 760px; margin: 0 auto; padding: 32px 20px 110px; }
+	h1 { color: #f5a94d; font-weight: normal; margin: 0; }
+	h2 { color: #e9c176; font-weight: normal; margin: 0 0 4px; }
+	section { border-top: 1px solid #43342a; padding: 20px 0; }
+	section p { color: #b8ab9a; font-style: italic; margin: 0 0 12px; }
+	.clip { display: flex; align-items: center; gap: 16px; margin: 8px 0; }
+	.clip label { min-width: 52px; cursor: pointer; }
+	audio { flex: 1; min-width: 0; height: 38px; }
+	footer { position: fixed; inset: auto 0 0 0; background: #1d1613; border-top: 1px solid #6b5130; padding: 14px 20px; display: flex; gap: 16px; align-items: center; justify-content: center; }
+	#picks { font-size: 14px; color: #cdbfa9; user-select: all; }
+	button { font: inherit; background: #b9772c; color: #120e0c; border: 0; border-radius: 4px; padding: 6px 16px; cursor: pointer; white-space: nowrap; }
+</style>
+</head>
+<body>
+<h1>Voice auditions</h1>
+<p>Choose A, B or C for each character, then copy your picks and paste them into the chat. If none of them suit, say what's wrong: too young, too posh, too slow.</p>
+<!--ROLES-->
+<footer><span id="picks"></span><button id="copy">Copy picks</button></footer>
+<script>
+	const picks = document.getElementById("picks"), copy = document.getElementById("copy");
+	const update = () => { picks.textContent = [...document.querySelectorAll("input:checked")].map(i => i.name + " " + i.value).join(", "); copy.textContent = "Copy picks"; };
+	document.addEventListener("change", update);
+	// One clip at a time
+	document.addEventListener("play", e => document.querySelectorAll("audio").forEach(a => { if (a !== e.target) a.pause(); }), true);
+	copy.onclick = async () => {
+		try { await navigator.clipboard.writeText(picks.textContent); copy.textContent = "Copied"; }
+		catch { getSelection().selectAllChildren(picks); copy.textContent = "Press Ctrl+C"; }
+	};
+	update();
+</script>
+</body>
+</html>

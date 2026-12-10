@@ -4,7 +4,9 @@ A tactical turn-based RPG set during the Black Plague in 14th century England, b
 
 ## Story
 
-Follow the journey of Sir Aldric, a dishonored knight turned brigand, and Elara, a mysterious girl believed to carry divine grace, as they navigate a dying land plagued by cosmic horrors and human cruelty.
+England, 1349. Six hundred years of Grace burned in a single flame at Hallowmere, until it broke. Its embers are falling across a country already dying of plague, and each gives whoever picks it up one kind of miracle, at a price. Elara, one of the women who kept the flame, means to carry them home before her own ember burns her out. Aldric, a knight who obeyed one terrible order too many, has a horse, a sword, and a wooden bird that won't go cold.
+
+The full outline is in `docs/STORY.md`.
 
 ## Current Status
 
@@ -32,23 +34,28 @@ The current build includes a combat test scene with:
 - Turn management (SPACE to end turn)
 - Camera controls (WASD/Arrow keys)
 
-## Chapter 1 Draft (first ~20 minutes)
+## The Story So Far (two chapters, ~50 minutes)
 
-The game now starts at a title screen and plays the outline in `docs/FIRST_20_MINUTES.md`:
-prologue → the Ditch Road (exploration + tutorial fight) → Ashby village → the chapel → the night battle → ending.
+The game starts at a title screen and plays straight through:
+
+- **Chapter 1, Ashby** (`docs/FIRST_20_MINUTES.md`): prologue → the Ditch Road (exploration + tutorial fight) → Ashby village → the chapel → the night battle
+- **Chapter 2, The Toll** (`docs/CHAPTER_2.md`): the River Road (exploration + fight) → Staithe → the tollhouse (a choice) → the bridge battle → ending
 
 **Most story content is plain JSON in `data/`. You can edit it without touching code:**
 
 | What | Where |
 |------|-------|
-| Dialogue (every line in the game) | `data/dialogue/chapter1.json` |
+| Dialogue (every line in the game) | `data/dialogue/chapter1.json`, `chapter2.json` (line types: `autoload/Dialogue.gd`) |
 | Exploration maps, NPCs, triggers | `data/areas/*.json` (map legend: `scripts/world/TileArt.gd`) |
 | Battles (map, units, goal, events) | `data/battles/*.json` |
 | Unit stats | `data/units.json` |
 | Text-card cutscenes | `data/cutscenes/*.json` |
+| Music, and which track plays where | `assets/music/README.md` |
+| Voice recordings | `assets/voice/README.md` |
 
 **Debug jumps** (when `DEBUG_MODE` is on in `scripts/core/Constants.gd`): F2 prologue · F3 road · F4 road fight ·
-F5 Ashby · F6 chapel · F7 night fight · F8 ending. Press **T** on the title screen for the old combat test.
+F5 Ashby · F6 chapel · F7 night fight · F8 ending of Chapter 1 ·
+F9 River Road · F10 Staithe · F11 tollhouse · F12 bridge fight · F1 ending of Chapter 2. Press **T** on the title screen for the old combat test.
 
 All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `scripts/world/TileArt.gd`).
 
@@ -73,6 +80,7 @@ All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `
 - **WASD / Arrow Keys**: Move camera
 - **SPACE**: End player turn
 - **ESC**: Deselect unit
+- **O**: Music and voice volume
 
 ## Project Structure
 

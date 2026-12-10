@@ -1,0 +1,50 @@
+{
+	"bg": "#12161a",
+	"embers": true,
+	"sky": [
+		"#182430",
+		"#c98a5a"
+	],
+	"glow": "#f4b878",
+	"music": "dawn",
+	"cards": [
+		{
+			"heading": "The Far Bank",
+			"text": "The bells of Staithe began at first light. They rang the right way round, one stroke for each.\n\nThere were a hundred and twelve."
+		},
+		{
+			"text": "Agnes buried her father before breakfast, and came to kiss Elara's hands. Hobb the baker came to spit at her feet.\n\nElara stood still for both of them."
+		},
+		{
+			"if": "told_thornby",
+			"text": "\"The boy at Thornby,\" Elara said, a mile up the road. \"What was he called?\"\n\nThey had walked a good way farther before Aldric answered. \"I never asked.\""
+		},
+		{
+			"if": "!told_thornby",
+			"text": "Corwin didn't come to his door. There was one small candle in the window.\n\nAldric left three pennies on the sill."
+		},
+		{
+			"if": "merchant_offer",
+			"text": "The wagons for the coast had left at dusk, with an empty place on the second one."
+		},
+		{
+			"text": "Perrin caught them up at the second milestone. There was earth on her hands, and under her nails.\n\n\"Which way are we going?\""
+		},
+		{
+			"text": "The wooden bird had been warm since the bridge. Aldric took it out to look at it.\n\nIt had turned its head."
+		},
+		{
+			"text": "\"North,\" he said."
+		},
+		{
+			"text": "Embers of Grace",
+			"title": true
+		},
+		{
+			"text": "End of Chapter Two.\nThank you for playing."
+		}
+	],
+	"next": {
+		"type": "title"
+	}
+}

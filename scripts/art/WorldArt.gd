@@ -93,7 +93,7 @@ class _Map:
 		for dy in range(-2, 3):
 			for dx in range(-2, 3):
 				var n := at(x + dx, y + dy)
-				if n != "" and (n in [".", ",", "=", "_"]):
+				if n != "" and (n in [".", ",", "=", "_", "s", "f"]):
 					counts[n] = counts.get(n, 0) + (3 if abs(dx) + abs(dy) <= 1 else 1)
 		var best := "."
 		var most := 0
@@ -433,6 +433,48 @@ static func _collect_objects(map: _Map, objects: Array, shadows: Array) -> void:
 					var right := map.at(x + 1, y) == "+"
 					var up := map.at(x, y - 1) == "+"
 					objects.append({"image": _render(_fence(horiz, vert, right, up), Vector2i(24, 40)), "base": base})
+				"L":
+					var base := Vector2(cx, bottom - 2.0)
+					objects.append({"image": _render(_lantern(), Vector2i(40, 54)), "base": base})
+					shadows.append({"t": "e", "c": base + Vector2(3, 0), "r": Vector2(6, 2.5)})
+				"c":
+					var base := Vector2(cx, bottom - 2.0)
+					objects.append({"image": _render(_crates(CharacterArt._h(x, y)), Vector2i(20, 24)), "base": base})
+					shadows.append({"t": "e", "c": base + Vector2(3, 0), "r": Vector2(8, 3)})
+				"o":
+					var base := Vector2(cx, bottom - 2.0)
+					objects.append({"image": _render(_open_grave(CharacterArt._h(x, y)), Vector2i(20, 22)), "base": base})
+				"i":
+					var base := Vector2(cx, bottom - 3.0)
+					objects.append({"image": _render(_milestone(), Vector2i(16, 22)), "base": base})
+					shadows.append({"t": "e", "c": base + Vector2(3, 0), "r": Vector2(6, 2.5)})
+				"P":
+					var base := Vector2(cx, bottom - 1.0)
+					objects.append({"image": _render(_parapet(map.at(x, y + 1) == "P"), Vector2i(16, 26)), "base": base})
+				"H", "m", "v", "u", "t", "h":
+					if ch == "H" and map.at(x, y + 1) == "H":
+						continue   # a thick wall is drawn once, from its front row
+					var run := 0
+					while map.at(x + run, y) == ch:
+						seen[Vector2i(x + run, y)] = true
+						run += 1
+					var mid := (x + run / 2.0) * TILE
+					var base := Vector2(mid, bottom - 2.0)
+					var shapes: Array = []
+					var tall := 40
+					match ch:
+						"H": shapes = _town_wall(run)
+						"m": shapes = _stall(run, x / 3 + y)
+						"v": shapes = _wagon(run)
+						"u": shapes = _boat(run)
+						"t": shapes = _table(run)
+						"h": shapes = _hearth(run)
+					if ch == "H":
+						base.y = bottom
+						tall = 46
+					objects.append({"image": _render(shapes, Vector2i(run * TILE + (2 if ch == "H" else 10), tall)), "base": base})
+					if ch in ["m", "v", "u", "t"]:
+						shadows.append({"t": "e", "c": base + Vector2(4, -1), "r": Vector2(run * 8.0, 4)})
 				"p", "a":
 					var run := 0
 					while map.at(x + run, y) == ch:
@@ -793,3 +835,187 @@ static func _altar(run: int) -> Array:
 		s.append(A.px(int(floor(x)), -20, Color("#fff2c0"), 3.5))
 		s.append(A.halo(x, -20.5, 4.0, Color(1.0, 0.78, 0.4), 0.45))
 	return s
+
+# --- Staithe ---------------------------------------------------------------
+
+static func _parapet(runs_on: bool) -> Array:
+	var A := CharacterArt
+	var stonem := _m("#8b857d", "cloth")
+	if runs_on:
+		# Seen from above: only the coping shows
+		return [
+			A.box(-8.0, -19.0, 8.0, 0, stonem, 1.2, {"flat": true, "tone": 1}),
+			A.box(-8.0, -11.0, 8.0, -10.3, stonem, 1.3, {"flat": true, "tone": -1}),
+		]
+	return [
+		A.box(-8.0, -12.0, 8.0, 0, stonem, 1.0, {"flat": true, "pattern": "brick"}),
+		A.box(-8.0, -2.0, 8.0, 0, stonem, 1.1, {"flat": true, "tone": -1}),
+		A.box(-8.0, -19.0, 8.0, -12.0, stonem, 1.2, {"flat": true, "tone": 1}),
+		A.box(-8.0, -12.8, 8.0, -12.0, stonem, 1.3, {"flat": true, "tone": -1}),
+	]
+
+static func _town_wall(run: int) -> Array:
+	var A := CharacterArt
+	var stonem := _m("#8f8880", "cloth")
+	var hw := run * TILE / 2.0
+	var s := [
+		A.box(-hw, -32.0, hw, 0, stonem, 1.0, {"flat": true, "pattern": "brick"}),
+		A.box(-hw, -3.0, hw, 0, stonem, 1.1, {"flat": true, "tone": -1, "pattern": "brick"}),
+		A.box(-hw, -33.0, hw, -31.0, stonem, 1.2, {"flat": true, "tone": 1}),
+		A.box(-hw, -31.0, hw, -29.5, stonem, 1.2, {"flat": true, "tone": -1}),
+	]
+	for i in run * 2:
+		if i % 2 == 0:
+			var x := -hw + i * 8.0
+			s.append(A.box(x + 1.0, -39.0, x + 8.0, -33.0, stonem, 1.3, {"flat": true}))
+			s.append(A.box(x + 1.0, -40.0, x + 8.0, -38.5, stonem, 1.4, {"flat": true, "tone": 1}))
+	return s
+
+static func _stall(run: int, seed_value: int) -> Array:
+	var A := CharacterArt
+	var wood := _m("#73553a", "wood")
+	var cloths := ["#a8402e", "#3f6a8c", "#5c7a3c"]
+	var stripe := _m(cloths[seed_value % 3], "cloth")
+	var linen := _m("#e6dcc2", "cloth")
+	var hw := run * TILE / 2.0 - 1.0
+	var s := [
+		A.box(-hw + 1.0, -26.0, -hw + 2.5, 0, wood, 1.0),
+		A.box(hw - 2.5, -26.0, hw - 1.0, 0, wood, 1.0),
+		A.box(-hw, -11.0, hw, -8.5, wood, 2.0, {"tone": 1}),
+		A.box(-hw + 1.0, -8.5, hw - 1.0, -1.0, wood, 1.9, {"pattern": "planks", "tone": -1}),
+	]
+	var goods := [["#c98a44", "#d9a860"], ["#8aa04a", "#b8453a"], ["#c9b48a", "#7c5634"]]
+	var g: Array = goods[(seed_value / 3) % 3]
+	var n := int(hw * 2.0 / 5.0)
+	for i in n:
+		var x := -hw + 3.5 + i * 5.0
+		s.append(A.ellipse(x, -12.5, 2.3, 1.9, _m(g[i % 2], "cloth"), 2.2 + i * 0.01))
+	var bands := int(hw / 2.0)
+	for i in bands:
+		var x := -hw - 2.0 + i * (hw * 2.0 + 4.0) / bands
+		var w := (hw * 2.0 + 4.0) / bands
+		s.append(A.box(x, -32.0, x + w, -23.0, stripe if i % 2 == 0 else linen, 3.0, {"flat": true}))
+		s.append(A.ellipse(x + w / 2.0, -23.0, w / 2.0, 2.0, stripe if i % 2 == 0 else linen, 3.0, {"tone": -1}))
+	s.append(A.box(-hw - 2.0, -33.0, hw + 2.0, -31.5, linen, 3.2))
+	return s
+
+static func _wagon(run: int) -> Array:
+	var A := CharacterArt
+	var wood := _m("#7a5838", "wood")
+	var dark := _m("#4e3826", "wood")
+	var canvas := _m("#d8ceb4", "cloth")
+	var hw := run * TILE / 2.0
+	var s := [
+		A.box(-hw + 1.0, -14.0, hw - 1.0, -6.0, wood, 2.0, {"pattern": "hplanks"}),
+		A.ellipse(0, -19.0, hw - 2.0, 11.0, canvas, 1.5, {"clip": [-99, -99, 99, -13.0]}),
+		A.box(-hw + 2.0, -18.0, hw - 2.0, -13.0, canvas, 1.5),
+	]
+	for x in [-hw * 0.45, 0.0, hw * 0.45]:
+		s.append(A.line(Vector2(x, -14.0), Vector2(x * 0.9, -28.5), 0.8, canvas, 1.6, {"tone": -1, "flat": true}))
+	for x in [-hw + 6.0, hw - 6.0]:
+		s.append(A.ellipse(x, -5.0, 5.0, 5.0, dark, 3.0))
+		s.append(A.ellipse(x, -5.0, 3.4, 3.4, _m(MUD, "leather"), 3.1, {"flat": true, "tone": -1}))
+		s.append(A.line(Vector2(x - 3.5, -5.0), Vector2(x + 3.5, -5.0), 1.0, dark, 3.2))
+		s.append(A.line(Vector2(x, -8.5), Vector2(x, -1.5), 1.0, dark, 3.2))
+	return s
+
+static func _boat(run: int) -> Array:
+	var A := CharacterArt
+	var hull := _m("#5f5244", "wood")
+	var hw := run * TILE / 2.0 - 1.0
+	return [
+		A.ellipse(0, -3.0, hw, 10.0, hull, 1.0, {"clip": [-99, -99, 99, 0], "pattern": "hplanks"}),
+		A.line(Vector2(-hw + 5.0, -11.0), Vector2(hw - 5.0, -11.0), 1.6, hull, 1.2, {"tone": 1}),
+		A.ellipse(-hw * 0.5, 0, 3.0, 1.8, _m(GRASS, "hair"), 2.0),
+		A.ellipse(hw * 0.4, 0, 4.0, 2.2, _m(GRASS, "hair"), 2.0),
+	]
+
+static func _lantern() -> Array:
+	var A := CharacterArt
+	var iron := _m("#3c3c46", "metal")
+	var stonem := _m("#8b857d", "cloth")
+	return [
+		A.box(-5.0, -5.0, 5.0, 0, stonem, 1.0, {"pattern": "brick"}),
+		A.box(-1.2, -30.0, 1.2, -4.0, iron, 1.5),
+		A.box(-4.5, -41.0, 4.5, -30.0, _m("#ffd57a", "glow"), 2.0),
+		A.ellipse(0, -35.5, 2.2, 3.6, _m("#fff6d0", "glow"), 2.2),
+		A.box(-5.0, -31.0, 5.0, -29.5, iron, 2.3),
+		A.box(-5.0, -42.0, 5.0, -40.5, iron, 2.3),
+		A.box(-5.0, -41.0, -4.0, -30.0, iron, 2.3),
+		A.box(4.0, -41.0, 5.0, -30.0, iron, 2.3),
+		A.taper(0, -47.0, 0.6, -42.0, 5.0, iron, 2.4),
+		A.halo(0, -35.5, 17.0, Color(1.0, 0.8, 0.4), 0.6),
+	]
+
+static func _crates(seed_value: int) -> Array:
+	var A := CharacterArt
+	var wood := _m("#80603e", "wood")
+	var sack := _m("#b8a074", "cloth")
+	if seed_value % 2 == 0:
+		return [
+			A.box(-8.0, -11.0, 3.0, 0, wood, 1.0, {"pattern": "planks"}),
+			A.box(-8.0, -12.0, 3.0, -10.5, wood, 1.1, {"tone": 1}),
+			A.box(-5.0, -20.0, 5.0, -11.0, wood, 1.2, {"pattern": "hplanks"}),
+			A.ellipse(5.0, -4.5, 4.5, 5.0, sack, 2.0, {"pattern": "weave"}),
+		]
+	return [
+		A.ellipse(-3.5, -5.0, 5.0, 5.5, sack, 1.0, {"pattern": "weave"}),
+		A.ellipse(4.0, -4.5, 4.8, 5.0, sack, 1.2, {"pattern": "weave"}),
+		A.ellipse(0, -11.5, 4.8, 5.0, sack, 1.4, {"pattern": "weave"}),
+		A.ellipse(0, -16.5, 1.6, 1.4, sack, 1.5, {"tone": -1}),
+	]
+
+static func _open_grave(seed_value: int) -> Array:
+	var A := CharacterArt
+	var earth := _m("#5c4632", "leather")
+	var s := [
+		A.ellipse(5.5, -7.0, 4.0, 6.0, earth, 1.0, {"pattern": "weave"}),
+		A.box(-7.0, -15.0, 2.5, -1.0, earth, 1.2, {"flat": true}),
+		A.box(-6.0, -14.0, 1.5, -1.5, _m("#1c1512", "cloth"), 1.3, {"flat": true}),
+		A.box(-6.0, -14.0, 1.5, -11.5, _m("#1c1512", "cloth"), 1.4, {"flat": true, "tone": -1}),
+	]
+	if seed_value % 4 == 0:
+		s.append(A.box(-6.0, -5.0, 1.5, -1.5, _m("#3e5866", "metal"), 1.5, {"flat": true}))   # rainwater
+	return s
+
+static func _milestone() -> Array:
+	var A := CharacterArt
+	var stonem := _m("#979088", "cloth")
+	return [
+		A.box(-4.5, -13.0, 4.5, 0, stonem, 1.0),
+		A.ellipse(0, -13.0, 4.5, 4.0, stonem, 1.0),
+		A.box(-2.5, -12.0, 2.5, -11.0, stonem, 1.2, {"flat": true, "tone": -2}),
+		A.box(-2.0, -9.5, 2.0, -8.5, stonem, 1.2, {"flat": true, "tone": -2}),
+		A.ellipse(-4.0, 0, 2.5, 1.6, _m(GRASS, "hair"), 2.0),
+	]
+
+static func _table(run: int) -> Array:
+	var A := CharacterArt
+	var wood := _m("#7a5638", "wood")
+	var hw := run * TILE / 2.0 - 1.0
+	return [
+		A.box(-hw + 1.0, -8.0, -hw + 3.0, 0, wood, 1.0, {"tone": -1}),
+		A.box(hw - 3.0, -8.0, hw - 1.0, 0, wood, 1.0, {"tone": -1}),
+		A.box(-hw, -15.0, hw, -8.0, wood, 2.0, {"flat": true, "pattern": "hplanks"}),
+		A.box(-hw, -8.5, hw, -7.0, wood, 2.1, {"tone": -1}),
+		A.box(-7.0, -15.0, 3.0, -10.0, _m("#ece2c8", "cloth"), 2.2),
+		A.box(-2.3, -15.0, -1.7, -10.0, _m("#8a5a3a", "cloth"), 2.3, {"flat": true}),
+		A.box(6.5, -18.0, 8.0, -12.0, _m("#efe6cf", "cloth"), 2.4),
+		A.px(7, -20, Color("#ffd27a"), 3.5),
+		A.halo(7.2, -19.5, 5.0, Color(1.0, 0.78, 0.4), 0.45),
+	]
+
+static func _hearth(run: int) -> Array:
+	var A := CharacterArt
+	var stonem := _m("#7f7870", "cloth")
+	var hw := run * TILE / 2.0
+	return [
+		A.box(-hw, -26.0, hw, 0, stonem, 1.0, {"flat": true, "pattern": "rubble"}),
+		A.box(-hw - 1.0, -28.0, hw + 1.0, -24.5, _m("#5c4232", "wood"), 1.5),
+		A.box(-hw + 5.0, -17.0, hw - 5.0, 0, _m("#1a1210", "cloth"), 1.2, {"flat": true}),
+		A.line(Vector2(-6.0, -1.5), Vector2(6.0, -2.5), 2.4, _m("#4a3224", "wood"), 2.0),
+		A.ellipse(-2.5, -5.0, 3.0, 4.0, _m("#e8642a", "glow"), 2.2),
+		A.ellipse(2.5, -5.5, 3.0, 4.5, _m("#f08a34", "glow"), 2.3),
+		A.ellipse(0, -4.5, 2.4, 3.2, _m("#ffe08a", "glow"), 2.4),
+		A.halo(0, -6.0, 15.0, Color(1.0, 0.6, 0.25), 0.5),
+	]

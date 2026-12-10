@@ -1,0 +1,444 @@
+{
+	"name": "Staithe",
+	"music": "staithe",
+	"map": [
+		"T.T..TT.T..T.T..,===..T..T.T.TT..T.T",
+		".T..,..T.....,..,===.,...T....,..T..",
+		"~~~~~~~~~~~~~~~~PsssL~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~PsssP~~~~~~~~~~~~~~~",
+		"_________RRRRR_________RRRRR________",
+		",________RRRRR_________RRRRR_______.",
+		".________##D##________b##D##_______.",
+		"T.,......,...,,.,___...............T",
+		"T.,RRRRRR........___...,....RRRRRR.T",
+		"T,.RRRRRR.,_______________..RRRRRR.T",
+		"T..###D##____mmc_____mmm______D###.T",
+		"T.b_______________W____________...bT",
+		"T.....,...._______________....,.,,.T",
+		"T.RRRRR...._______________..RRRRRR.T",
+		"T.RRRRR...,_mm________mmc_..RRRRRR.T",
+		"T,##D##...._______________..###D##.T",
+		"T,....._.......,,==......._b_____..T",
+		"TT.,rrrrrrr......==..,...c.....,.T,T",
+		"T...rrrrrrr.++++.==.........,...T..T",
+		"TT..SSSVSSS.o.o..==...vv..vv.,.T,.TT",
+		"T.T....,,,..o.o..==....,,......,,..T",
+		"HHHHHHHHHHHHHHHHH==HHHHHHHHHHHHHHHHH",
+		"HHHHHHHHHHHHHHHHH==HHHHHHHHHHHHHHHHH",
+		"T,..T.TTT.,TT.,T.==T.T..T,.T...T.,..",
+		"TT.T,,T.TT...TT..==..TTT..TT,,.T...T"
+	],
+	"spawns": {
+		"start": [
+			17,
+			25
+		],
+		"south_gate": [
+			17,
+			25
+		],
+		"from_tollhouse": [
+			25,
+			12
+		]
+	},
+	"on_enter": [
+		{
+			"once": "staithe_intro_seen",
+			"dialogue": "staithe_intro"
+		}
+	],
+	"followers": [
+		{
+			"id": "elara",
+			"sprite": "cleric",
+			"talk": [
+				{
+					"if": "merchant_offer",
+					"once": "talked_staithe_wagon",
+					"dialogue": "staithe_elara_wagon"
+				},
+				{
+					"once": "talked_staithe_elara",
+					"dialogue": "staithe_elara"
+				},
+				{
+					"dialogue": "staithe_elara_again"
+				}
+			]
+		},
+		{
+			"id": "perrin",
+			"sprite": "perrin",
+			"talk": [
+				{
+					"once": "talked_staithe_perrin",
+					"dialogue": "staithe_perrin"
+				},
+				{
+					"dialogue": "staithe_perrin_again"
+				}
+			]
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				8,
+				16
+			],
+			"sprite": "baker",
+			"talk": [
+				{
+					"once": "talked_staithe_hobb",
+					"dialogue": "staithe_hobb"
+				},
+				{
+					"dialogue": "staithe_hobb_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				6,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_bakery"
+				}
+			]
+		},
+		{
+			"pos": [
+				29,
+				16
+			],
+			"sprite": "physician",
+			"talk": [
+				{
+					"once": "talked_staithe_aylward",
+					"dialogue": "staithe_aylward"
+				},
+				{
+					"dialogue": "staithe_aylward_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				30,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_sickroom"
+				}
+			]
+		},
+		{
+			"pos": [
+				5,
+				21
+			],
+			"sprite": "agnes",
+			"talk": [
+				{
+					"once": "talked_staithe_agnes",
+					"dialogue": "staithe_agnes"
+				},
+				{
+					"dialogue": "staithe_agnes_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				4,
+				20
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_agnes_door"
+				}
+			]
+		},
+		{
+			"pos": [
+				29,
+				20
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_tam"
+				}
+			]
+		},
+		{
+			"pos": [
+				31,
+				20
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_tam"
+				}
+			]
+		},
+		{
+			"pos": [
+				11,
+				11
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_mother"
+				}
+			]
+		},
+		{
+			"pos": [
+				7,
+				24
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_church"
+				}
+			]
+		},
+		{
+			"pos": [
+				12,
+				24
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_graves"
+				}
+			]
+		},
+		{
+			"pos": [
+				14,
+				24
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_graves"
+				}
+			]
+		},
+		{
+			"pos": [
+				12,
+				25
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_graves"
+				}
+			]
+		},
+		{
+			"pos": [
+				14,
+				25
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_spade"
+				}
+			]
+		},
+		{
+			"pos": [
+				13,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_stall"
+				}
+			]
+		},
+		{
+			"pos": [
+				14,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_stall"
+				}
+			]
+		},
+		{
+			"pos": [
+				21,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_stall2"
+				}
+			]
+		},
+		{
+			"pos": [
+				22,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_stall2"
+				}
+			]
+		},
+		{
+			"pos": [
+				23,
+				15
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_stall2"
+				}
+			]
+		},
+		{
+			"pos": [
+				18,
+				16
+			],
+			"talk": [
+				{
+					"dialogue": "staithe_well"
+				}
+			]
+		},
+		{
+			"pos": [
+				23,
+				16
+			],
+			"sprite": "held",
+			"face": "up",
+			"talk": [
+				{
+					"dialogue": "staithe_held"
+				}
+			]
+		},
+		{
+			"pos": [
+				13,
+				20
+			],
+			"sprite": "held",
+			"face": "up",
+			"talk": [
+				{
+					"dialogue": "staithe_held2"
+				}
+			]
+		},
+		{
+			"pos": [
+				15,
+				17
+			],
+			"sprite": "woman",
+			"face": "right",
+			"talk": [
+				{
+					"dialogue": "staithe_shopper"
+				}
+			]
+		},
+		{
+			"pos": [
+				24,
+				25
+			],
+			"sprite": "merchant",
+			"flip": true,
+			"talk": [
+				{
+					"once": "merchant_offer",
+					"dialogue": "staithe_merchant"
+				},
+				{
+					"dialogue": "staithe_merchant_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				25,
+				11
+			],
+			"talk": [
+				{
+					"if": "!tried_bridge",
+					"dialogue": "staithe_toll_shut"
+				},
+				{
+					"dialogue": "staithe_toll_open",
+					"action": {
+						"type": "area",
+						"id": "tollhouse"
+					}
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				17,
+				6,
+				3,
+				1
+			],
+			"once": "tried_bridge",
+			"push": [
+				0,
+				4
+			],
+			"dialogue": "staithe_bridge"
+		},
+		{
+			"rect": [
+				17,
+				6,
+				3,
+				1
+			],
+			"if": "tried_bridge",
+			"push": [
+				0,
+				4
+			],
+			"dialogue": "staithe_bridge_again"
+		},
+		{
+			"rect": [
+				17,
+				29,
+				2,
+				1
+			],
+			"action": {
+				"type": "area",
+				"id": "river_road",
+				"spawn": "from_staithe"
+			}
+		}
+	]
+}

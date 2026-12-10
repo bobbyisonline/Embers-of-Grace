@@ -7,7 +7,7 @@ extends RefCounted
 const TILE := 16
 
 ## Characters that block walking
-const SOLID := "T~#RXDw+pagCbSrBWV"
+const SOLID := "T~#RXDw+pagCbSrBWVPHmLcoviuth"
 
 const LEGEND := {
 	".": "grass", ",": "dry grass", "=": "mud road", "_": "dirt path",
@@ -17,6 +17,9 @@ const LEGEND := {
 	"r": "slate roof", "S": "stone wall", "V": "chapel door",
 	"s": "stone floor", "f": "wood floor", "w": "dark wall",
 	"p": "pallet", "a": "altar",
+	"P": "bridge parapet", "H": "town wall", "m": "market stall", "L": "great lantern",
+	"c": "crates and sacks", "o": "open grave", "v": "covered wagon", "i": "milestone",
+	"u": "upturned boat", "t": "table", "h": "hearth",
 }
 
 static func is_solid(ch: String) -> bool:

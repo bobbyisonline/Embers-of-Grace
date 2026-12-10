@@ -1,63 +1,42 @@
-# Embers of Grace — First 20 Minutes (draft outline)
+# Embers of Grace — Chapter 1: Ashby
 
-Structure: top-down exploration and dialogue between scenes; fights use the existing grid combat.
-Target length: about 20 minutes on a first play.
+Structure: top-down exploration and dialogue between scenes; fights use the grid combat.
+Target length: about 20 minutes on a first play. The wider story is in `STORY.md`.
 
-| # | Scene | Type | Est. time |
-|---|-------|------|-----------|
-| 1 | Prologue: the Burning Sky | Cutscene (text over art) | 1 min |
-| 2 | The Ditch Road | Exploration + tutorial fight | 5 min |
-| 3 | Ashby village | Exploration + dialogue | 5 min |
-| 4 | The Chapel | Story scene | 3 min |
-| 5 | Nightfall at Ashby | Grid battle | 5 min |
-| 6 | The Road South | Closing scene | 1 min |
+| # | Scene | Type | Music | Est. time |
+|---|-------|------|-------|-----------|
+| 1 | Prologue: the falling lights | Cutscene | embers | 1 min |
+| 2 | The Ditch Road | Exploration + tutorial fight | ditch_road, skirmish | 5 min |
+| 3 | Ashby village | Exploration + dialogue | ashby | 5 min |
+| 4 | The Chapel | Story scene | chapel | 3 min |
+| 5 | Nightfall at Ashby | Grid battle | nightfall | 5 min |
+| 6 | The Road North | Closing scene | dawn | 1 min |
 
-## 1. Prologue: the Burning Sky
-Normandy, 1348. Text cards over a dark sky: a great host in heaven has fallen to fighting
-itself, and its embers are falling on France. The plague follows the embers.
-Ends on Aldric, alone, watching a red light fall beyond the hills.
+## 1. Prologue: the falling lights
+England, 1349. Plague, then red lights falling across the hills. Aldric kept the gate of a sick village for forty days,
+until there was no one left inside. He hangs up his spurs and rides away.
 
 ## 2. The Ditch Road
-- **Who:** Aldric, a knight stripped of his spurs after a lost battle, now living by robbery.
-- **Explore:** a muddy road, an overturned cart, crows. Teaches movement and interacting (E/Space).
-- **Fight (tutorial):** two starving brigands try to take Aldric's horse. Teaches the
-  action menu (Move / Attack / Wait) and the weapon triangle. Aldric only.
-- **Hook:** among the brigands' loot is a small carved wooden bird. Aldric pockets it without knowing why.
+- **Explore:** a muddy road, an overturned cart, crows. Teaches movement and interacting.
+- **Fight (tutorial):** two starving brigands want Aldric's horse. Teaches the action menu and the weapon triangle.
+- **Hook:** among their things is a carved wooden bird, and it's warm.
 
 ## 3. Ashby village
-- **Explore:** a village with plague marks painted on doors. Three to four talkable NPCs:
-  - a gravedigger who has stopped counting;
-  - a woman who says the priest "went strange" a week ago;
-  - a boy who sells Aldric bread and says a girl in the chapel "talks to the birds."
-- **Optional:** a locked house (loot: a healing poultice, the first item).
-- Gate: the chapel door is the only way on.
+- A gravedigger who has stopped counting.
+- Maud, who saw Father Osric pick up a fallen light and stand all night on the green naming the dead.
+- Wat, who gives Aldric bread, hides a cough, and says a woman at the chapel is expecting him.
+- **Optional:** a poultice behind the rain barrel.
 
 ## 4. The Chapel
-- Aldric finds **Elara**, about twelve, tending the dying alone. The priest is gone.
-- She already knows his name. She asks for her wooden bird back.
-- First Grace moment: she touches a dying man and his fever breaks. Aldric doesn't
-  believe what he sees; the player does.
-- Elara asks Aldric to take her south to Avignon. He refuses — until the bells ring
-  backwards at dusk.
+- **Elara** is nursing the dying alone. She has felt the bird coming all morning.
+- She heals a man, and another lock of her hair turns white. She explains the embers and asks for Aldric's sword on the road north.
+- He refuses: he's the man who held the gate. Then the bells ring backward.
 
-## 5. Nightfall at Ashby (main battle)
-- **Map:** village square, with houses as blocking terrain.
-- **Enemies:** the villagers' dead, risen and wrong (re-skinned enemy units), led by the
-  missing priest, who has become something else (a tougher "boss" unit).
-- **Goal:** survive 6 turns or defeat the priest.
-- Elara joins as a playable unit; her staff heals instead of attacking (uses existing `has_grace`).
-- Teaches: protecting a fragile unit, Elara's healing.
+## 5. Nightfall at Ashby
+- Osric asked his ember for his dead, and he got them. Wat is among them.
+- **Goal:** survive 6 turns or stop Osric. Elara joins; her staff heals.
+- When his light goes out, the dead lie down. Elara takes the ember.
 
-## 6. The Road South
-Dawn. Ashby burns behind them. Aldric says he'll take her as far as the next town, no farther.
-Elara gives him the wooden bird to keep. Title card: **Embers of Grace**.
-
----
-
-## What this means to build
-1. **Overworld:** a top-down player controller, tile maps for the road, village and chapel, and interactable objects/NPCs.
-2. **Dialogue system:** text box with speaker name, dialogue data in JSON files under `data/`.
-3. **Scene flow:** a `GameState` autoload that moves between cutscene → overworld → battle → overworld, plus story flags.
-4. **Combat changes:** load battles from data (map, units, win condition), enemy AI (right now enemy turns are skipped),
-   win/lose screens, Elara's heal action, and a "survive N turns" goal.
-5. **Art:** placeholder pixel art generated in code (as the units already are) until real sprites exist.
+## 6. The Road North
+They burn Ashby's dead and say the names. Aldric will go as far as the next town. Elara has him keep the bird:
+"It's quieter with you." It stays warm all morning.

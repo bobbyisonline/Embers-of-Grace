@@ -73,7 +73,7 @@
 			"text": "Among the brigands' things: a heel of green bread, half a rosary..."
 		},
 		{
-			"text": "...and a small bird carved from pale wood, every feather cut by hand. Far too fine for either of them to have made.",
+			"text": "...and a small bird carved from pale wood, every feather cut by hand. It's warm, as though someone had only just let go of it.",
 			"set": "has_bird"
 		}
 	],
@@ -135,11 +135,11 @@
 		},
 		{
 			"speaker": "Maud",
-			"text": "A week ago he stood out on the green all night with his face to the sky, saying names. Not saints' names. I never heard such names."
+			"text": "A week ago one of those lights came down in the churchyard. He went out to it. By the time I'd found my shoes, he'd picked it up."
 		},
 		{
 			"speaker": "Maud",
-			"text": "In the morning he walked into the wood and didn't come back. Good riddance, God forgive me."
+			"text": "He stood on the green all night, saying names. Everyone we've buried since Michaelmas, in the order we buried them. In the morning he walked into the wood."
 		},
 		{
 			"speaker": "Aldric",
@@ -147,7 +147,7 @@
 		},
 		{
 			"speaker": "Maud",
-			"text": "Grief doesn't make your shadow fall toward the lamp, sir."
+			"text": "Grief doesn't shine through a man's skin, sir. Like a lantern with the shutter closed."
 		}
 	],
 	"ashby_maud_again": [
@@ -178,16 +178,19 @@
 			"text": "Thank you, lad."
 		},
 		{
-			"speaker": "Wat",
-			"text": "There's a girl up at the chapel. Elara. She talks to the birds, and they come to her. She's been nursing the sick since the priest went."
+			"text": "He coughs into his sleeve, then looks to see whether you noticed."
 		},
 		{
 			"speaker": "Wat",
-			"text": "She's not sick. Everybody else is sick, but she's not."
+			"text": "There's a woman up at the chapel. Elara. She walked here from the north, all on her own. She's been nursing the sick since the priest went."
 		},
 		{
 			"speaker": "Wat",
-			"text": "She said a man would come down the east road today. She said to give him bread.",
+			"text": "I don't think she sleeps. There's a light in there all night, and we ran out of candles."
+		},
+		{
+			"speaker": "Wat",
+			"text": "She said somebody would come in by the west road today, with something of hers. She said to give them bread.",
 			"set": "talked_wat"
 		}
 	],
@@ -267,31 +270,30 @@
 	"chapel_elara": [
 		{
 			"speaker": "Elara",
-			"text": "You're late, Aldric."
+			"text": "You have my bird."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I don't know you, girl."
+			"text": "Two men on the road had it. They've no more use for it."
 		},
 		{
 			"speaker": "Elara",
-			"text": "No. But you have my bird."
+			"text": "I've felt it coming since morning. You stopped a long while at the cart."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "...Who told you my name?"
+			"text": "Felt it?"
 		},
 		{
 			"speaker": "Elara",
-			"text": "Nobody tells me things. I just know them, sometimes. It's very tiresome."
-		},
-		{
-			"speaker": "Elara",
-			"text": "Help me with this one. Hold his shoulders. He thrashes."
+			"text": "Later. Help me with this one. Hold his shoulders. He thrashes."
 		},
 		{
 			"fx": "flash",
 			"color": "#ffe7a8"
+		},
+		{
+			"text": "Light moves under the skin of her hands, and goes out. Another lock of her hair has turned white."
 		},
 		{
 			"speaker": "Sick Man",
@@ -299,50 +301,63 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "His fever's gone. What did you do?"
+			"text": "His fever's gone. What did that cost you?"
 		},
 		{
 			"speaker": "Elara",
-			"text": "I asked.",
+			"text": "Some of the time I had left. Nobody shows me the reckoning.",
 			"set": "saw_grace"
 		},
 		{
+			"speaker": "Aldric",
+			"text": "You're carrying one of those lights."
+		},
+		{
 			"speaker": "Elara",
-			"text": "I need to go to Avignon, to the Pope. Something is coming, and I'm meant to warn him."
+			"text": "An ember. There was a flame at Hallowmere, in the north. It burned six hundred years, and I was one of the women who kept it."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Last year it broke. Every light you've seen fall is a piece of it. Pick one up, and it gives you one kind of miracle. Then it starts to burn you."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I'm taking them home, as many as I can carry. I'd like to get there before mine is finished with me."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "Avignon is three hundred miles of plague and bandits."
+			"text": "That's two hundred miles of plague and thieves."
 		},
 		{
 			"speaker": "Elara",
-			"text": "That's why I need you."
+			"text": "I know. I walked it once. I could use a sword for the way back."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I'm a thief, girl. I rob carts on the road. Find someone else."
+			"text": "Not mine. I held a gate shut on a village until it went quiet inside. Find a better man."
 		},
 		{
 			"speaker": "Elara",
-			"text": "There isn't anyone else. That's rather the point."
+			"text": "I've looked. They're all in the churchyard."
 		},
 		{
-			"fx": "shake"
+			"fx": "shake",
+			"music": ""
 		},
 		{
-			"text": "Up in the tower, the bells begin to ring. Backward: every peal falls from high to low."
+			"text": "Up in the tower, the bells begin to ring. Backward: every peal swells out of nothing, and stops dead."
 		},
 		{
 			"speaker": "Elara",
-			"text": "It's Father Osric. He's come home."
+			"text": "That's Father Osric. He found an ember, and I got here a day too late to take it from him."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "Good. Then he can see to his own flock."
+			"text": "What did he ask it for?"
 		},
 		{
 			"speaker": "Elara",
-			"text": "He has. He's brought them with him."
+			"text": "He'd buried forty of his people. What do you think he asked for?"
 		}
 	],
 	"night_battle_intro": [
@@ -354,7 +369,7 @@
 			"hint": "Elara can't fight. Choose Heal, then click an ally within 2 tiles. Each heal costs 1 Grace, and she gets 1 back every turn."
 		},
 		{
-			"hint": "Survive until dawn, or destroy what was once Father Osric. If Aldric or Elara falls, the battle is lost."
+			"hint": "Survive until dawn, or stop Father Osric. If Aldric or Elara falls, the battle is lost."
 		},
 		{
 			"hint": "If you found the Poultice, it's in each unit's menu."
@@ -363,11 +378,11 @@
 	"night_turn2": [
 		{
 			"speaker": "Aldric",
-			"text": "I know that one. He sold me bread this morning."
+			"text": "That one gave me bread this morning."
 		},
 		{
 			"speaker": "Elara",
-			"text": "That isn't Wat anymore. Don't look at its face."
+			"text": "He had the fever under his shirt. He made me promise not to tell you. Don't look at his face."
 		}
 	],
 	"night_turn3": [
@@ -376,25 +391,39 @@
 		},
 		{
 			"speaker": "Father Osric",
-			"text": "Little sparrow. Did you think a house of God would hide you? I knew the One who built it, before He forgot us."
+			"text": "You see? They came home. I said their names, every one, and they came home."
 		},
 		{
 			"speaker": "Elara",
-			"text": "Aldric, he's the one. Stop him and the rest will lie down."
+			"text": "Father, look at them. Please. Look at what you're holding up."
+		},
+		{
+			"speaker": "Father Osric",
+			"text": "No one has to leave Ashby again. Not you, child. Not him."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Aldric, it's the ember keeping them on their feet. Stop him, and they can lie down."
 		}
 	],
 	"night_battle_won": [
+		{
+			"text": "The light goes out of Osric all at once. Across the green, his people lie down where they stand."
+		},
+		{
+			"text": "Elara kneels and closes her hand on what's left: a coal no bigger than a hazelnut. She doesn't cry out, but it's a near thing."
+		},
 		{
 			"speaker": "Aldric",
 			"text": "Is it over?"
 		},
 		{
 			"speaker": "Elara",
-			"text": "Here. For tonight."
+			"text": "For Ashby."
 		},
 		{
 			"speaker": "Elara",
-			"text": "They'll know where I am now. All of them. We need to be gone by sunrise."
+			"text": "That light will have been seen for miles, and not everyone who comes to look will want to help. We should be gone by sunrise."
 		},
 		{
 			"speaker": "Aldric",

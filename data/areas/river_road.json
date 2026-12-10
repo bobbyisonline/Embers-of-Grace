@@ -1,0 +1,264 @@
+{
+	"name": "The River Road",
+	"music": "river_road",
+	"map": [
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
+		".........~~~~~~~....,......~~~~~........",
+		"T...................................,.TT",
+		"...,..,....,uu.o..,...,..,.,...........T",
+		".....,i.............................,...",
+		"========================================",
+		"========================================",
+		"T,,.,,.T..TT....,...................,.,.",
+		"TTTTTT,.,...T,....T.TTTTT.TT..TTTT..,TTT",
+		"TT.,.T.T.T..TT..TT....,T.TT.T.,.TTTT.T.T",
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT"
+	],
+	"spawns": {
+		"start": [
+			3,
+			7
+		],
+		"after_battle": [
+			26,
+			7
+		],
+		"from_staithe": [
+			37,
+			7
+		]
+	},
+	"on_enter": [
+		{
+			"once": "river_intro_seen",
+			"dialogue": "river_intro"
+		},
+		{
+			"if": "perrin_joined",
+			"once": "river_after_seen",
+			"dialogue": "river_after"
+		}
+	],
+	"followers": [
+		{
+			"id": "elara",
+			"sprite": "cleric",
+			"talk": [
+				{
+					"if": "!perrin_joined",
+					"once": "talked_river_elara",
+					"dialogue": "river_elara"
+				},
+				{
+					"if": "!perrin_joined",
+					"dialogue": "river_elara_again"
+				},
+				{
+					"dialogue": "river_elara_after"
+				}
+			]
+		},
+		{
+			"id": "perrin",
+			"sprite": "perrin",
+			"if": "perrin_joined",
+			"talk": [
+				{
+					"once": "talked_river_perrin",
+					"dialogue": "river_perrin"
+				},
+				{
+					"dialogue": "river_perrin_again"
+				}
+			]
+		},
+		{
+			"id": "gristle",
+			"sprite": "horse",
+			"talk": [
+				{
+					"dialogue": "river_horse"
+				}
+			]
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				6,
+				6
+			],
+			"talk": [
+				{
+					"dialogue": "river_milestone"
+				}
+			]
+		},
+		{
+			"pos": [
+				12,
+				5
+			],
+			"talk": [
+				{
+					"dialogue": "river_ferry"
+				}
+			]
+		},
+		{
+			"pos": [
+				13,
+				5
+			],
+			"talk": [
+				{
+					"dialogue": "river_ferry"
+				}
+			]
+		},
+		{
+			"pos": [
+				15,
+				5
+			],
+			"talk": [
+				{
+					"dialogue": "river_grave"
+				}
+			]
+		},
+		{
+			"pos": [
+				18,
+				5
+			],
+			"sprite": "crow",
+			"talk": [
+				{
+					"if": "perrin_joined",
+					"dialogue": "river_crow_after"
+				},
+				{
+					"dialogue": "river_crow"
+				}
+			]
+		},
+		{
+			"id": "perrin_cornered",
+			"pos": [
+				29,
+				7
+			],
+			"sprite": "perrin",
+			"face": "right",
+			"if": "!perrin_joined"
+		},
+		{
+			"id": "dsergeant",
+			"pos": [
+				32,
+				7
+			],
+			"sprite": "deserter",
+			"flip": true,
+			"if": "!perrin_joined"
+		},
+		{
+			"id": "daxe",
+			"pos": [
+				31,
+				9
+			],
+			"sprite": "deserter_axe",
+			"flip": true,
+			"if": "!perrin_joined"
+		},
+		{
+			"id": "dbow",
+			"pos": [
+				34,
+				6
+			],
+			"sprite": "deserter_bow",
+			"flip": true,
+			"if": "!perrin_joined"
+		},
+		{
+			"pos": [
+				30,
+				6
+			],
+			"sprite": "deserter",
+			"corpse": true,
+			"solid": false,
+			"if": "perrin_joined",
+			"talk": [
+				{
+					"dialogue": "river_corpse"
+				}
+			]
+		},
+		{
+			"pos": [
+				32,
+				9
+			],
+			"sprite": "deserter_axe",
+			"corpse": true,
+			"solid": false,
+			"if": "perrin_joined",
+			"talk": [
+				{
+					"dialogue": "river_corpse2"
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				0,
+				6,
+				1,
+				4
+			],
+			"dialogue": "river_west_blocked",
+			"push": [
+				1,
+				0
+			]
+		},
+		{
+			"rect": [
+				25,
+				3,
+				1,
+				9
+			],
+			"if": "!perrin_joined",
+			"once": "river_ambush_seen",
+			"dialogue": "river_ambush",
+			"action": {
+				"type": "battle",
+				"id": "river_road"
+			}
+		},
+		{
+			"rect": [
+				39,
+				6,
+				1,
+				4
+			],
+			"if": "perrin_joined",
+			"action": {
+				"type": "area",
+				"id": "staithe",
+				"spawn": "south_gate"
+			}
+		}
+	]
+}

@@ -9,9 +9,15 @@ extends CanvasLayer
 ##   {"hint": "..."}                       tutorial tip, styled apart from the story
 ##   {"item": "Poultice", "give": "poultice"}  item received: small gold banner
 ##   {"fx": "flash", "color": "#ffe7a8"}   screen flash;  {"fx": "shake"}  camera shake
+##   {"music": "nightfall"}               change the music ("" fades it out)
+##   {"speaker": "Aldric", "choice": [{"text": "...", "set"?: "flag", "then"?: "dialogue_id"}, ...]}
+##                                         the player picks one; "then" plays, and these lines carry on
+## Any line may have "if": a condition (see GameState.check); it's skipped when that doesn't hold.
+## Speech and captions play a voice recording if there is one (see Sound.play_voice).
 ## Any line may also carry "set": "flag" or "give": "item".
 
 signal _advanced
+signal _chosen(index: int)
 
 const DIALOGUE_DIR := "res://data/dialogue/"
 const CHARS_PER_SECOND := 50.0
@@ -37,6 +43,9 @@ var _arrow: Label
 var _typing: bool = false
 var _chars: float = 0.0
 var _accept_after_msec: int = 0
+var _options_box: VBoxContainer
+var _options: Array[Label] = []   # empty unless a choice is being made
+var _option: int = 0
 
 func _ready() -> void:
 	layer = 50
@@ -106,6 +115,11 @@ func _build_ui() -> void:
 	_text_label.anchor_bottom = 1.0
 	_text_label.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	_panel.add_child(_text_label)
+
+	_options_box = VBoxContainer.new()
+	_options_box.add_theme_constant_override("separation", 10)
+	_options_box.visible = false
+	_panel.add_child(_options_box)
 
 	_arrow = Label.new()
 	_arrow.text = "▼"
@@ -223,11 +237,29 @@ func play_lines(lines: Array) -> void:
 	_panel.visible = false
 	EventBus.dialogue_started.emit("")
 
+	await _play_sequence(lines)
+
+	_blocker.visible = false
+	await get_tree().process_frame
+	is_active = false
+	EventBus.dialogue_ended.emit()
+
+func _play_sequence(lines: Array) -> void:
 	for line in lines:
+		if not GameState.check(line.get("if", "")):
+			continue
+		if line.has("choice"):
+			var picked: Dictionary = await _ask(line)
+			if picked.has("set"):
+				GameState.set_flag(picked.set)
+			if picked.has("then"):
+				await _play_sequence(get_lines(picked.then))
+			continue
 		if line.has("set"):
 			GameState.set_flag(line.set)
 		if line.has("give"):
 			GameState.give_item(line.give)
+		Sound.play_music_for(line)
 		if line.has("fx"):
 			_panel.visible = false
 			await _play_fx(line)
@@ -252,12 +284,61 @@ func play_lines(lines: Array) -> void:
 		_arrow.visible = false
 		_panel.visible = true
 		_accept_after_msec = Time.get_ticks_msec() + 150
+		if line.has("text"):
+			Sound.play_voice(line.get("speaker", "Narrator"), line.text)
 		await _advanced
+		Sound.stop_voice()
 
-	_blocker.visible = false
-	await get_tree().process_frame
-	is_active = false
-	EventBus.dialogue_ended.emit()
+## Show the options under the speaker's name and wait for one to be picked
+func _ask(line: Dictionary) -> Dictionary:
+	_apply_style("speech", line.get("speaker", "Aldric"))
+	_typing = false
+	_text_label.visible = false
+	_arrow.visible = false
+	_options_box.position = Vector2(PORTRAIT_SIZE + 44, 60)
+	for i in line.choice.size():
+		var label := Label.new()
+		label.text = line.choice[i].text
+		label.add_theme_font_override("font", Fonts.serif())
+		label.add_theme_font_size_override("font_size", 25)
+		label.mouse_filter = Control.MOUSE_FILTER_STOP
+		label.mouse_entered.connect(_highlight_option.bind(i))
+		_options_box.add_child(label)
+		_options.append(label)
+	_highlight_option(0)
+	_options_box.visible = true
+	_panel.visible = true
+	_accept_after_msec = Time.get_ticks_msec() + 350   # don't pick one by mashing through the talk before it
+
+	var index: int = await _chosen
+
+	for label in _options:
+		label.queue_free()
+	_options.clear()
+	_options_box.visible = false
+	_text_label.visible = true
+	return line.choice[index]
+
+func _highlight_option(index: int) -> void:
+	_option = index
+	for i in _options.size():
+		var on := i == index
+		_options[i].add_theme_color_override("font_color", Color(1.0, 0.8, 0.42) if on else Color(0.72, 0.68, 0.62))
+		_options[i].text = ("\u25b8  " if on else "    ") + _options[i].text.substr(_options[i].text.find("\u25b8") + 1).strip_edges()
+
+func _choice_input(event: InputEvent) -> void:
+	if event.is_action_pressed("move_up") or event.is_action_pressed("move_down"):
+		var step := -1 if event.is_action_pressed("move_up") else 1
+		_highlight_option(posmod(_option + step, _options.size()))
+		get_viewport().set_input_as_handled()
+		return
+	var clicked: bool = event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT \
+		and _options[_option].get_global_rect().has_point(event.position)
+	if not (clicked or event.is_action_pressed("interact")):
+		return
+	get_viewport().set_input_as_handled()
+	if Time.get_ticks_msec() >= _accept_after_msec:
+		_chosen.emit(_option)
 
 func _play_fx(line: Dictionary) -> void:
 	match line.fx:
@@ -280,7 +361,7 @@ func _play_fx(line: Dictionary) -> void:
 
 func _process(delta: float) -> void:
 	if not _typing:
-		if is_active:
+		if is_active and _options.is_empty():
 			_arrow.modulate.a = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 150.0)
 		return
 	_chars += delta * CHARS_PER_SECOND
@@ -294,7 +375,10 @@ func _finish_typing() -> void:
 	_arrow.visible = true
 
 func _input(event: InputEvent) -> void:
-	if not is_active or not _blocker.visible or not _panel.visible:
+	if not is_active or not _blocker.visible or not _panel.visible or get_tree().paused:
+		return
+	if not _options.is_empty():
+		_choice_input(event)
 		return
 	var pressed: bool = event.is_action_pressed("interact") \
 		or (event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT)

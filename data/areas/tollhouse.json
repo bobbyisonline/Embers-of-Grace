@@ -1,0 +1,127 @@
+{
+	"name": "The Tollhouse",
+	"music": "tollhouse",
+	"map": [
+		"wwwwwwwwwwwww",
+		"wffhhffffffbw",
+		"wfffffffffffw",
+		"wfffffffffffw",
+		"wffttfffffffw",
+		"wfffffffffffw",
+		"wfffffffffffw",
+		"wwwwwwffwwwww"
+	],
+	"tint": "#d8c4ac",
+	"spawns": {
+		"start": [
+			6,
+			6
+		]
+	},
+	"followers": [
+		{
+			"id": "elara",
+			"sprite": "cleric"
+		},
+		{
+			"id": "perrin",
+			"sprite": "perrin"
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				9,
+				3
+			],
+			"sprite": "sick_girl",
+			"id": "linnet",
+			"talk": [
+				{
+					"once": "talked_toll_linnet",
+					"dialogue": "toll_linnet"
+				},
+				{
+					"dialogue": "toll_linnet_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				7,
+				3
+			],
+			"sprite": "tollkeeper",
+			"face": "right",
+			"talk": [
+				{
+					"once": "talked_corwin",
+					"dialogue": "toll_corwin",
+					"action": {
+						"type": "battle",
+						"id": "bridge"
+					}
+				}
+			]
+		},
+		{
+			"pos": [
+				3,
+				4
+			],
+			"talk": [
+				{
+					"dialogue": "toll_book"
+				}
+			]
+		},
+		{
+			"pos": [
+				4,
+				4
+			],
+			"talk": [
+				{
+					"dialogue": "toll_book"
+				}
+			]
+		},
+		{
+			"pos": [
+				3,
+				1
+			],
+			"talk": [
+				{
+					"dialogue": "toll_hearth"
+				}
+			]
+		},
+		{
+			"pos": [
+				4,
+				1
+			],
+			"talk": [
+				{
+					"dialogue": "toll_hearth"
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				6,
+				7,
+				2,
+				1
+			],
+			"action": {
+				"type": "area",
+				"id": "staithe",
+				"spawn": "from_tollhouse"
+			}
+		}
+	]
+}

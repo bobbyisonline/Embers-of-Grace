@@ -22,6 +22,9 @@ var has_acted_this_turn: bool = false
 var has_moved_this_turn: bool = false
 var is_selected: bool = false
 
+const PARTY_COLOR := Color(0.36, 0.72, 1.0)
+const ENEMY_COLOR := Color(1.0, 0.3, 0.24)
+
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health_bar: ProgressBar = $HealthBar
 @onready var animation_player: AnimationPlayer = $AnimationPlayer
@@ -44,6 +47,39 @@ func _initialize_visuals() -> void:
 	if health_bar:
 		health_bar.max_value = stats.max_hp
 		health_bar.value = stats.current_hp
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.05, 0.04, 0.05)
+		back.border_color = Color(0.05, 0.04, 0.05)
+		back.set_border_width_all(1)
+		health_bar.add_theme_stylebox_override("background", back)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = team_color()
+		fill.border_color = Color(0.05, 0.04, 0.05)
+		fill.set_border_width_all(1)
+		health_bar.add_theme_stylebox_override("fill", fill)
+
+	# Night battles darken everything; these stay bright
+	var unlit := CanvasItemMaterial.new()
+	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var ring := Node2D.new()
+	ring.material = unlit
+	ring.draw.connect(_draw_team_ring.bind(ring))
+	add_child(ring)
+	move_child(ring, 0)
+	if health_bar:
+		health_bar.material = unlit
+
+func team_color() -> Color:
+	return PARTY_COLOR if is_player_controlled else ENEMY_COLOR
+
+## A ring on the ground says whose side a unit is on: blue for the party, red for enemies
+func _draw_team_ring(ring: Node2D) -> void:
+	var center := Vector2(Constants.GRID_CELL_SIZE / 2.0, Constants.GRID_CELL_SIZE - 10.0)
+	ring.draw_set_transform(center, 0.0, Vector2(1.0, 0.42))
+	ring.draw_circle(Vector2.ZERO, 25.0, Color(team_color(), 0.4))
+	ring.draw_arc(Vector2.ZERO, 25.0, 0.0, TAU, 40, Color(0.04, 0.03, 0.04, 0.85), 7.0)
+	ring.draw_arc(Vector2.ZERO, 25.0, 0.0, TAU, 40, team_color(), 4.0)
+	ring.draw_set_transform(Vector2.ZERO)
 
 ## Connect to event bus signals
 func _connect_signals() -> void:
@@ -278,15 +314,6 @@ func can_move() -> bool:
 func update_health_bar() -> void:
 	if health_bar:
 		health_bar.value = stats.current_hp
-
-		# Color code based on HP percentage
-		var hp_percent = float(stats.current_hp) / float(stats.max_hp)
-		if hp_percent > 0.5:
-			health_bar.modulate = Color.GREEN
-		elif hp_percent > 0.25:
-			health_bar.modulate = Color.YELLOW
-		else:
-			health_bar.modulate = Color.RED
 
 ## Visual feedback for selection
 func select() -> void:

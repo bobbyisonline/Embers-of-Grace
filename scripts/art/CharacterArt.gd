@@ -39,6 +39,11 @@ static func frame_size(kind: String) -> Vector2i:
 static func feet_y(kind: String) -> int:
 	return frame_size(kind).y - FEET_GAP
 
+## How tall the figure itself stands, from its feet to the top of its head
+static func height(kind: String) -> int:
+	var frame := get_sheet(kind).get_image().get_region(Rect2i(Vector2i.ZERO, frame_size(kind)))
+	return feet_y(kind) - frame.get_used_rect().position.y
+
 static func get_sheet(kind: String) -> Texture2D:
 	if _cache.has(kind):
 		return _cache[kind]

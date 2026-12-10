@@ -1,10 +1,12 @@
 extends Node2D
 class_name Follower
 
-## Walks the path the player walked, a few steps behind (Gristle the horse).
+## Walks the path its target walked, a few steps behind (Elara, Perrin, Gristle the horse).
+## Followers can form a line, each with the one ahead as its target.
 ## It has no collision, so it never blocks Aldric in narrow places.
 
-const GAP := 18.0  # how far behind the player it stops
+const GAP := 18.0        # how far behind the player it stops
+const GAP_BELOW := 30.0  # the same when it's below him on screen, so its head doesn't cover him
 
 var target: Node2D
 var sprite_kind: String = "horse"
@@ -24,11 +26,14 @@ func _physics_process(delta: float) -> void:
 		_trail.append(target.position)
 
 	var gap := position.distance_to(target.position)
-	if gap <= GAP or _trail.is_empty():
+	# How directly below the player it is: 0 beside or above, 1 straight below
+	var below := clampf((position.y - target.position.y) / maxf(gap, 0.01), 0.0, 1.0)
+	var keep := lerpf(GAP, GAP_BELOW if sprite_kind == "horse" else GAP + 4.0, below)
+	if gap <= keep or _trail.is_empty():
 		return
 
 	# Catch up a little faster if it has fallen well behind
-	var speed := Player.SPEED * (1.35 if gap > GAP * 2.0 else 1.0)
+	var speed := Player.SPEED * (1.35 if gap > keep * 2.0 else 1.0)
 	var step := speed * delta
 	while step > 0.0 and not _trail.is_empty():
 		var d := position.distance_to(_trail[0])
