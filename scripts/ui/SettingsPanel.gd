@@ -16,11 +16,11 @@ func _ready() -> void:
 		func(v): GameState.set_text_speed(v), func(v): return "%.2fx" % v)
 
 	var row := _row("Fullscreen")
-	var check := CheckButton.new()
-	check.button_pressed = GameState.fullscreen
-	check.focus_mode = Control.FOCUS_ALL
-	check.toggled.connect(func(on): GameState.set_fullscreen(on))
-	row.add_child(check)
+	var toggle := MenuStyle.button("Yes" if GameState.fullscreen else "No", 21)
+	toggle.pressed.connect(func():
+		GameState.set_fullscreen(not GameState.fullscreen)
+		toggle.text = "Yes" if GameState.fullscreen else "No")
+	row.add_child(toggle)
 
 ## Remember volumes (called when the panel closes)
 static func commit() -> void:

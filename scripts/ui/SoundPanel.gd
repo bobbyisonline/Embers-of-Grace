@@ -22,37 +22,23 @@ func _build() -> void:
 	center.set_anchors_preset(Control.PRESET_FULL_RECT)
 	_root.add_child(center)
 
-	var style := StyleBoxFlat.new()
-	style.bg_color = Color(0.07, 0.055, 0.05, 0.97)
-	style.border_color = Color(0.72, 0.55, 0.28)
-	style.set_border_width_all(2)
-	style.set_corner_radius_all(6)
-	style.set_content_margin_all(32)
-	var panel := PanelContainer.new()
-	panel.add_theme_stylebox_override("panel", style)
+	var panel := MenuStyle.panel(40)
+	panel.custom_minimum_size.x = 620
 	center.add_child(panel)
 
 	var rows := VBoxContainer.new()
 	rows.add_theme_constant_override("separation", 20)
 	panel.add_child(rows)
 
-	var title := Label.new()
-	title.text = "Settings"
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	title.add_theme_font_override("font", Fonts.serif())
-	title.add_theme_font_size_override("font_size", 34)
-	title.add_theme_color_override("font_color", Color(0.95, 0.78, 0.45))
-	rows.add_child(title)
+	rows.add_child(MenuStyle.heading("Settings"))
+	rows.add_child(MenuStyle.rule())
 
 	var settings := SettingsPanel.new()
 	rows.add_child(settings)
 	_settings = settings
 
-	var hint := Label.new()
-	hint.text = "O or Esc to close"
+	var hint := MenuStyle.label("O or Esc to close", 15, MenuStyle.MUTED)
 	hint.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
-	hint.add_theme_font_size_override("font_size", 15)
-	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.5))
 	rows.add_child(hint)
 
 func _toggle() -> void:

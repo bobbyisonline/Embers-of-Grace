@@ -1,128 +1,205 @@
 class_name MenuStyle
 extends RefCounted
 
-## Shared look for the title screen and the in-game menu: dark panels edged in old
-## gold, serif headings, and buttons that light up like a coal when chosen.
+## Shared look for the menus: a book. Pages are stained vellum (PaperArt) written in brown-black
+## ink, headings are rubricated in red like a manuscript's, and the choice under your hand is
+## marked by the scribe's pointing hand. The menu's page list sits on a leather spine with
+## dull gilt lettering. Everything is set in the book serif; no rounded boxes, no glows.
 
-const GOLD := Color(0.95, 0.78, 0.45)
-const GOLD_DIM := Color(0.72, 0.55, 0.28)
-const EMBER := Color(0.98, 0.58, 0.25)
-const INK := Color(0.07, 0.055, 0.05, 0.97)
-const TEXT := Color(0.93, 0.89, 0.82)
-const MUTED := Color(0.93, 0.89, 0.82, 0.55)
-const GOOD := Color(0.55, 0.9, 0.55)
-const BAD := Color(0.95, 0.45, 0.4)
+const INK := Color("#2a2018")
+const FADED := Color("#6a5b46")
+const RUBRIC := Color("#8c2a1a")
+const RULE := Color("#5a4733")
+const GILT := Color("#c2ad78")
+const GILT_DIM := Color("#8d7b55")
+const GILT_LIT := Color("#ecdcaa")
 
-static func panel_style(bg: Color = INK, border: Color = GOLD_DIM, margin: int = 24) -> StyleBoxFlat:
-	var s := StyleBoxFlat.new()
-	s.bg_color = bg
-	s.border_color = border
-	s.set_border_width_all(2)
-	s.set_corner_radius_all(6)
-	s.set_content_margin_all(margin)
-	s.shadow_color = Color(0, 0, 0, 0.5)
-	s.shadow_size = 10
-	return s
+# Older names, still used by the pages
+const TEXT := INK
+const MUTED := FADED
+const GOLD := RUBRIC
+const GOOD := Color("#2f5a27")
+const BAD := Color("#8c2a1a")
 
-static func panel(margin: int = 24, bg: Color = INK) -> PanelContainer:
+static var _theme: Theme
+
+## Theme for anything built inside a menu: serif ink text, ink sliders and scrollbars
+static func theme() -> Theme:
+	if _theme:
+		return _theme
+	var t := Theme.new()
+	t.default_font = Fonts.serif()
+	t.default_font_size = 19
+	t.set_color("font_color", "Label", INK)
+
+	var line := StyleBoxFlat.new()
+	line.bg_color = Color(RULE, 0.55)
+	line.content_margin_top = 2
+	line.content_margin_bottom = 2
+	t.set_stylebox("slider", "HSlider", line)
+	var filled := line.duplicate() as StyleBoxFlat
+	filled.bg_color = RUBRIC
+	t.set_stylebox("grabber_area", "HSlider", filled)
+	t.set_stylebox("grabber_area_highlight", "HSlider", filled)
+	t.set_icon("grabber", "HSlider", PaperArt.lozenge(INK))
+	t.set_icon("grabber_highlight", "HSlider", PaperArt.lozenge(RUBRIC))
+	var focus_line := StyleBoxFlat.new()
+	focus_line.bg_color = Color(0, 0, 0, 0)
+	focus_line.border_color = Color(RUBRIC, 0.6)
+	focus_line.border_width_bottom = 2
+	t.set_stylebox("focus", "HSlider", focus_line)
+
+	var track := StyleBoxFlat.new()
+	track.bg_color = Color(RULE, 0.15)
+	track.content_margin_left = 3
+	track.content_margin_right = 3
+	t.set_stylebox("scroll", "VScrollBar", track)
+	for state in ["grabber", "grabber_highlight", "grabber_pressed"]:
+		var g := StyleBoxFlat.new()
+		g.bg_color = Color(RULE, 0.55 if state == "grabber" else 0.85)
+		t.set_stylebox(state, "VScrollBar", g)
+	_theme = t
+	return t
+
+## A vellum page
+static func panel(margin: int = 28, _unused = null) -> PanelContainer:
 	var p := PanelContainer.new()
-	p.add_theme_stylebox_override("panel", panel_style(bg, GOLD_DIM, margin))
+	p.add_theme_stylebox_override("panel", PaperArt.vellum(margin))
+	p.theme = theme()
 	return p
 
-static func label(text: String, font_size: int = 18, color: Color = TEXT, serif: bool = false) -> Label:
+## The leather spine
+static func spine(margin: int = 26) -> PanelContainer:
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", PaperArt.leather(margin))
+	p.theme = theme()
+	return p
+
+## A box ruled in ink on the page, no fill: for portraits and descriptions
+static func inset(margin: int = 12) -> PanelContainer:
+	var s := StyleBoxFlat.new()
+	s.bg_color = Color(0.35, 0.25, 0.12, 0.06)
+	s.border_color = Color(RULE, 0.7)
+	s.set_border_width_all(1)
+	s.set_content_margin_all(margin)
+	var p := PanelContainer.new()
+	p.add_theme_stylebox_override("panel", s)
+	return p
+
+static func label(text: String, font_size: int = 18, color: Color = INK, _serif: bool = true) -> Label:
 	var l := Label.new()
 	l.text = text
+	l.add_theme_font_override("font", Fonts.serif())
 	l.add_theme_font_size_override("font_size", font_size)
 	l.add_theme_color_override("font_color", color)
-	if serif:
-		l.add_theme_font_override("font", Fonts.serif())
 	return l
 
-static func heading(text: String, font_size: int = 30) -> Label:
-	var l := label(text, font_size, GOLD, true)
-	l.add_theme_color_override("font_shadow_color", Color(0.4, 0.1, 0.02, 0.6))
-	l.add_theme_constant_override("shadow_offset_y", 2)
+static var _heading_font: FontVariation
+
+## A rubricated heading: red, in spaced capitals
+static func heading(text: String, font_size: int = 26) -> Label:
+	if _heading_font == null:
+		_heading_font = FontVariation.new()
+		_heading_font.base_font = Fonts.serif()
+		_heading_font.spacing_glyph = 3
+	var l := label(text.to_upper(), font_size, RUBRIC)
+	l.add_theme_font_override("font", _heading_font)
 	return l
 
-static func wrapped(text: String, font_size: int = 18, color: Color = TEXT) -> Label:
+static func wrapped(text: String, font_size: int = 18, color: Color = INK) -> Label:
 	var l := label(text, font_size, color)
 	l.autowrap_mode = TextServer.AUTOWRAP_WORD_SMART
 	return l
 
-## A thin gold rule with a diamond in the middle
-static func rule(width: float = 0.0) -> Control:
+## A double rule in ink, as a scribe ruled under a heading
+static func rule(width: float = 0.0, color: Color = RULE) -> Control:
 	var c := Control.new()
-	c.custom_minimum_size = Vector2(width, 12)
+	c.custom_minimum_size = Vector2(width, 9)
 	c.size_flags_horizontal = Control.SIZE_EXPAND_FILL if width == 0.0 else Control.SIZE_SHRINK_CENTER
 	c.draw.connect(func():
-		var w := c.size.x
-		var y := c.size.y / 2.0
-		c.draw_line(Vector2(0, y), Vector2(w / 2.0 - 8, y), Color(GOLD_DIM, 0.7), 1.0)
-		c.draw_line(Vector2(w / 2.0 + 8, y), Vector2(w, y), Color(GOLD_DIM, 0.7), 1.0)
-		var d := PackedVector2Array([Vector2(w / 2.0, y - 4), Vector2(w / 2.0 + 4, y), Vector2(w / 2.0, y + 4), Vector2(w / 2.0 - 4, y)])
-		c.draw_colored_polygon(d, GOLD))
+		c.draw_rect(Rect2(0, 2, c.size.x, 2), Color(color, 0.75))
+		c.draw_rect(Rect2(0, 6, c.size.x, 1), Color(color, 0.45)))
 	return c
 
-## A menu button: plain text that warms to ember-gold with a glowing bar when hovered or chosen
-static func button(text: String, font_size: int = 22, serif: bool = true) -> Button:
+static func _plain_box() -> StyleBoxEmpty:
+	var s := StyleBoxEmpty.new()
+	s.content_margin_left = 4
+	s.content_margin_right = 10
+	s.content_margin_top = 3
+	s.content_margin_bottom = 3
+	return s
+
+## A choice on the page: ink text; under your hand it turns red and the pointing hand appears.
+## hover_focus: hovering moves the keyboard focus too, so only one thing is marked. Off for buttons
+## whose focus does something (the menu's page list switches page on focus).
+static func button(text: String, font_size: int = 22, _serif: bool = true, hover_focus: bool = true) -> Button:
+	return _make_button(text, font_size, hover_focus, INK, RUBRIC, RUBRIC, Color(INK, 0.3))
+
+## A choice on the leather spine, in dull gilt
+static func spine_button(text: String, font_size: int = 22) -> Button:
+	var b := _make_button(text, font_size, false, GILT, GILT_LIT, GILT_LIT, Color(GILT, 0.3))
+	b.set_meta("spine", true)
+	return b
+
+static func _make_button(text: String, font_size: int, hover_focus: bool, normal: Color, hover: Color, hand: Color, disabled: Color) -> Button:
 	var b := Button.new()
 	b.text = text
 	b.alignment = HORIZONTAL_ALIGNMENT_LEFT
 	b.focus_mode = Control.FOCUS_ALL
+	b.add_theme_font_override("font", Fonts.serif())
 	b.add_theme_font_size_override("font_size", font_size)
-	if serif:
-		b.add_theme_font_override("font", Fonts.serif())
-	b.add_theme_color_override("font_color", TEXT)
-	b.add_theme_color_override("font_hover_color", GOLD)
-	b.add_theme_color_override("font_focus_color", GOLD)
-	b.add_theme_color_override("font_pressed_color", EMBER)
-	b.add_theme_color_override("font_hover_pressed_color", EMBER)
-	b.add_theme_color_override("font_disabled_color", Color(TEXT, 0.3))
-	var normal := StyleBoxFlat.new()
-	normal.bg_color = Color(0, 0, 0, 0)
-	normal.content_margin_left = 18
-	normal.content_margin_right = 14
-	normal.content_margin_top = 6
-	normal.content_margin_bottom = 6
-	var lit := normal.duplicate() as StyleBoxFlat
-	lit.bg_color = Color(0.55, 0.25, 0.08, 0.28)
-	lit.border_color = EMBER
-	lit.border_width_left = 3
-	lit.set_corner_radius_all(3)
-	b.add_theme_stylebox_override("normal", normal)
-	b.add_theme_stylebox_override("disabled", normal)
-	b.add_theme_stylebox_override("hover", lit)
-	b.add_theme_stylebox_override("focus", lit)
-	b.add_theme_stylebox_override("pressed", lit)
-	b.add_theme_stylebox_override("hover_pressed", lit)
-	# Hovering with the mouse moves the keyboard focus too, so only one thing is lit
-	b.mouse_entered.connect(func():
-		if not b.disabled:
-			b.grab_focus())
+	b.add_theme_color_override("font_color", normal)
+	b.add_theme_color_override("font_hover_color", hover)
+	b.add_theme_color_override("font_focus_color", hover)
+	b.add_theme_color_override("font_pressed_color", hover)
+	b.add_theme_color_override("font_hover_pressed_color", hover)
+	b.add_theme_color_override("font_disabled_color", disabled)
+	b.add_theme_constant_override("h_separation", 8)
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled", "focus"]:
+		b.add_theme_stylebox_override(state, _plain_box() if state != "focus" else StyleBoxEmpty.new())
+	# The hand shows on the focused choice; an empty icon of the same size keeps the text still
+	var blank := PaperArt.manicule(hand, true)
+	var hand_tex := PaperArt.manicule(hand)
+	b.icon = blank
+	b.add_theme_color_override("icon_normal_color", Color.WHITE)
+	b.add_theme_color_override("icon_focus_color", Color.WHITE)
+	b.add_theme_color_override("icon_hover_color", Color.WHITE)
+	b.add_theme_color_override("icon_pressed_color", Color.WHITE)
+	b.focus_entered.connect(func(): b.icon = hand_tex)
+	b.focus_exited.connect(func(): b.icon = blank)
+	if hover_focus:
+		b.mouse_entered.connect(func():
+			if not b.disabled:
+				b.grab_focus())
 	return b
 
-## Mark a button as the current page (a steady glow that stays when focus moves on)
+## Mark a button as the open page or tab: it stays red (gilt on the spine) and underlined
 static func set_current(b: Button, on: bool) -> void:
-	var s := StyleBoxFlat.new()
-	s.content_margin_left = 18
-	s.content_margin_right = 14
-	s.content_margin_top = 6
-	s.content_margin_bottom = 6
+	var spine_b: bool = b.get_meta("spine", false)
+	var s := _plain_box()
 	if on:
-		s.bg_color = Color(0.45, 0.2, 0.06, 0.22)
-		s.border_color = GOLD_DIM
-		s.border_width_left = 3
+		var u := StyleBoxFlat.new()
+		u.bg_color = Color(0, 0, 0, 0)
+		u.border_color = Color(GILT if spine_b else RUBRIC, 0.7)
+		u.border_width_bottom = 2
+		u.content_margin_left = 4
+		u.content_margin_right = 10
+		u.content_margin_top = 3
+		u.content_margin_bottom = 3
+		b.add_theme_stylebox_override("normal", u)
+		b.add_theme_stylebox_override("hover", u)
 	else:
-		s.bg_color = Color(0, 0, 0, 0)
-	b.add_theme_stylebox_override("normal", s)
-	b.add_theme_color_override("font_color", GOLD if on else TEXT)
+		b.add_theme_stylebox_override("normal", s)
+		b.add_theme_stylebox_override("hover", _plain_box())
+	var base: Color = (GILT_LIT if on else GILT) if spine_b else (RUBRIC if on else INK)
+	b.add_theme_color_override("font_color", base)
 
 ## Stat text with a + or - change, colored
 static func delta_text(d: int) -> String:
 	return ("+%d" % d) if d > 0 else str(d)
 
 static func delta_color(d: int) -> Color:
-	return GOOD if d > 0 else (BAD if d < 0 else MUTED)
+	return GOOD if d > 0 else (BAD if d < 0 else FADED)
 
 ## Remove all children of a container
 static func clear(node: Node) -> void:

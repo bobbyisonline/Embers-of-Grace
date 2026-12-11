@@ -41,7 +41,7 @@ func _ready() -> void:
 	scroll.add_child(_list)
 
 	# The open entry, like a page in a book
-	var page := MenuStyle.panel(22, Color(0.11, 0.085, 0.065, 0.95))
+	var page := MenuStyle.inset(22)
 	page.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(page)
 	var text_col := VBoxContainer.new()
@@ -50,14 +50,14 @@ func _ready() -> void:
 	var title_row := HBoxContainer.new()
 	title_row.add_theme_constant_override("separation", 16)
 	text_col.add_child(title_row)
-	_portrait_frame = MenuStyle.panel(3)
+	_portrait_frame = MenuStyle.inset(3)
 	title_row.add_child(_portrait_frame)
 	_portrait = TextureRect.new()
 	_portrait.custom_minimum_size = Vector2(96, 96)
 	_portrait.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
 	_portrait.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
 	_portrait_frame.add_child(_portrait)
-	_title = MenuStyle.label("", 30, MenuStyle.GOLD, true)
+	_title = MenuStyle.label("", 30, MenuStyle.RUBRIC)
 	_title.size_flags_vertical = Control.SIZE_SHRINK_CENTER
 	title_row.add_child(_title)
 	text_col.add_child(MenuStyle.rule())

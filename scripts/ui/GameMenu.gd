@@ -19,6 +19,8 @@ var _page: Control
 var _page_id: String = ""
 var _confirm_title: bool = false
 
+const GILT_RAMP := ["#eedda6", "#dcc68c", "#c6ad72", "#ad935c", "#937a49", "#7c663c", "#6a5633"]
+
 var _toasts: VBoxContainer
 var _known_entries = null   # compendium ids already unlocked, to notice new ones
 
@@ -112,6 +114,7 @@ func _back() -> void:
 func _build() -> void:
 	_root = Control.new()
 	_root.set_anchors_preset(Control.PRESET_FULL_RECT)
+	_root.theme = MenuStyle.theme()
 	add_child(_root)
 
 	var dim := ColorRect.new()
@@ -131,42 +134,51 @@ func _build() -> void:
 	margin.add_child(row)
 
 	# Left: the menu
-	var side := MenuStyle.panel(20)
-	side.custom_minimum_size.x = 260
+	var side := MenuStyle.spine(26)
+	side.custom_minimum_size.x = 290
 	row.add_child(side)
 	_sidebar = VBoxContainer.new()
 	_sidebar.add_theme_constant_override("separation", 4)
 	side.add_child(_sidebar)
 
-	var title := MenuStyle.heading("Embers of Grace", 28)
-	title.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	# The book's name, stamped on the spine in the same letters as the title screen
+	var img := TitleArt.title_image(GILT_RAMP, Color("#120a06"), Color(0, 0, 0, 0))
+	var title := TextureRect.new()
+	title.texture = ImageTexture.create_from_image(img)
+	title.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	title.expand_mode = TextureRect.EXPAND_IGNORE_SIZE
+	title.stretch_mode = TextureRect.STRETCH_KEEP_ASPECT_CENTERED
+	title.custom_minimum_size = Vector2(img.get_width() * 2, img.get_height() * 2)
+	title.size_flags_horizontal = Control.SIZE_SHRINK_CENTER
 	_sidebar.add_child(title)
-	_status = MenuStyle.label("", 15, MenuStyle.MUTED)
+	_status = MenuStyle.label("", 15, MenuStyle.GILT_DIM)
 	_status.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sidebar.add_child(_status)
-	_sidebar.add_child(MenuStyle.rule())
+	_sidebar.add_child(MenuStyle.rule(0, MenuStyle.GILT_DIM))
 
 	for item in [["resume", "Resume"], ["party", "Party"], ["items", "Items"], ["compendium", "Compendium"],
 			["save", "Save Game"], ["load", "Load Game"], ["settings", "Settings"], ["title", "Return to Title"]]:
 		var id: String = item[0]
-		var b := MenuStyle.button(item[1], 23)
+		# Hovering a page's name only lights it: the page changes on a click or the keyboard,
+		# so passing over the list on the way to the page doesn't swap it out
+		var b := MenuStyle.spine_button(item[1], 22)
 		_sidebar.add_child(b)
 		_buttons[id] = b
 		b.pressed.connect(_on_sidebar_pressed.bind(id))
 		if id not in ["resume", "title"]:
 			b.focus_entered.connect(_show_page.bind(id))
 		if id == "settings":
-			_sidebar.add_child(MenuStyle.rule())
+			_sidebar.add_child(MenuStyle.rule(0, MenuStyle.GILT_DIM))
 
 	var spacer := Control.new()
 	spacer.size_flags_vertical = Control.SIZE_EXPAND_FILL
 	_sidebar.add_child(spacer)
-	var keys := MenuStyle.wrapped("Arrows / mouse: choose\nEnter: select    Esc: back\nTab / M: close", 14, MenuStyle.MUTED)
+	var keys := MenuStyle.wrapped("Arrows / mouse: choose\nEnter: select    Esc: back\nTab / M: close", 14, MenuStyle.GILT_DIM)
 	keys.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	_sidebar.add_child(keys)
 
 	# Right: the open page
-	_content = MenuStyle.panel(28)
+	_content = MenuStyle.panel(40)
 	_content.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	row.add_child(_content)
 
@@ -283,7 +295,7 @@ func _build_toasts() -> void:
 
 ## A small notice in the top-right corner that fades away
 func toast(title: String, detail: String) -> void:
-	var p := MenuStyle.panel(12, Color(0.07, 0.055, 0.05, 0.9))
+	var p := MenuStyle.panel(16)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)

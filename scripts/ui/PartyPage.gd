@@ -89,7 +89,7 @@ func _show_member(i: int) -> void:
 	var top := HBoxContainer.new()
 	top.add_theme_constant_override("separation", 14)
 	left.add_child(top)
-	var frame := MenuStyle.panel(3)
+	var frame := MenuStyle.inset(3)
 	top.add_child(frame)
 	var pic := TextureRect.new()
 	pic.texture = PortraitArt.get_portrait(m.portrait)
@@ -117,7 +117,7 @@ func _show_member(i: int) -> void:
 		var nm := MenuStyle.label("Grace" if stat == "grace" else GameState.STAT_NAMES[stat], 18, MenuStyle.TEXT)
 		nm.custom_minimum_size.x = 110
 		grid.add_child(nm)
-		var val := MenuStyle.label("", 18, MenuStyle.GOLD)
+		var val := MenuStyle.label("", 18, MenuStyle.INK)
 		val.custom_minimum_size.x = 50
 		val.horizontal_alignment = HORIZONTAL_ALIGNMENT_RIGHT
 		grid.add_child(val)
@@ -150,7 +150,7 @@ func _show_member(i: int) -> void:
 	_options = VBoxContainer.new()
 	_options.size_flags_horizontal = Control.SIZE_EXPAND_FILL
 	scroll.add_child(_options)
-	var desc_panel := MenuStyle.panel(12, Color(0.12, 0.09, 0.07, 0.9))
+	var desc_panel := MenuStyle.inset(12)
 	desc_panel.custom_minimum_size.y = 96
 	right.add_child(desc_panel)
 	_desc = MenuStyle.wrapped("", 16, MenuStyle.TEXT)
@@ -182,7 +182,7 @@ func _show_stats(preview) -> void:
 		var new := int(then.get(stat, 0))
 		var labels: Array = _stat_values[stat]
 		labels[0].text = str(new)
-		labels[0].add_theme_color_override("font_color", MenuStyle.GOLD if new == cur else MenuStyle.delta_color(new - cur))
+		labels[0].add_theme_color_override("font_color", MenuStyle.INK if new == cur else MenuStyle.delta_color(new - cur))
 		labels[1].text = "" if new == cur else "(%s)" % MenuStyle.delta_text(new - cur)
 		labels[1].add_theme_color_override("font_color", MenuStyle.delta_color(new - cur))
 
