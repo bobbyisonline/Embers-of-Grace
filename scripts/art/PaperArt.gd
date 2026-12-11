@@ -99,6 +99,168 @@ static func leather(margin: int = 26) -> StyleBoxTexture:
 		_cache.leather = img
 	return _box(_cache.leather, margin)
 
+## A dithered pick between tones for a value in 0..1
+static func _tone(tones: Array, v: float, x: int, y: int) -> Color:
+	var t := clampf(v, 0.0, 0.999) * (tones.size() - 1)
+	var band := int(t)
+	return Color(tones[mini(band + 1, tones.size() - 1)] if (t - band) > _threshold(x, y) else tones[band])
+
+## Inside a rectangle with corners rounded by r
+static func _in_round(x: int, y: int, x0: int, y0: int, x1: int, y1: int, r: int) -> bool:
+	if x < x0 or x > x1 or y < y0 or y > y1:
+		return false
+	var cx := clampi(x, x0 + r, x1 - r)
+	var cy := clampi(y, y0 + r, y1 - r)
+	return Vector2(x - cx, y - cy).length() <= r + 0.25
+
+## Dark every filled pixel that touches an empty one
+static func _outline_mask(img: Image, mask: Dictionary, c: Color) -> void:
+	for p in mask:
+		for d in [Vector2i(1, 0), Vector2i(-1, 0), Vector2i(0, 1), Vector2i(0, -1)]:
+			if not mask.has(p + d):
+				img.set_pixelv(p, c)
+				break
+
+const SATCHEL := ["#2e1b10", "#3d2415", "#4b2e1b", "#5a3822", "#6a432a"]
+const SATCHEL_DARK := Color("#170d07")
+const STITCH := Color("#a3845a")
+const BRASS := ["#5c4520", "#a88a45", "#e0c27a"]
+
+## A leather satchel, w x h art pixels: two strap ends at the top, a flap (`flap` deep at its
+## middle) closed with a brass buckle.
+static func satchel(w: int, h: int, flap: int) -> Texture2D:
+	var key := "satchel_%d_%d_%d" % [w, h, flap]
+	if _cache.has(key):
+		return _cache[key]
+	var n := FastNoiseLite.new()
+	n.seed = 77
+	n.frequency = 0.08
+	n.fractal_octaves = 3
+	var img := Image.create(w, h, false, Image.FORMAT_RGBA8)
+	img.fill(Color(0, 0, 0, 0))
+	var top := 6
+	var cx := (w - 1) / 2.0
+	var leather := func(x: int, y: int, shift: float) -> Color:
+		var v := (n.get_noise_2d(x, y) + 1.0) * 0.5 * 0.7 + 0.25 + shift
+		return _tone(SATCHEL, v, x, y)
+
+	# Strap ends, running up off the top
+	for s in [12, w - 18]:
+		var mask := {}
+		for y in range(0, top + 3):
+			for x in range(s, s + 6):
+				mask[Vector2i(x, y)] = true
+				img.set_pixel(x, y, leather.call(x, y, 0.05))
+			if y % 2 == 0 and y < top:
+				img.set_pixel(s + 2, y, STITCH.darkened(0.2))
+		_outline_mask(img, mask, SATCHEL_DARK)
+
+	# The body: rounded, its sides and foot falling into shadow
+	var body := {}
+	for y in range(top, h):
+		for x in range(1, w - 1):
+			if _in_round(x, y, 1, top, w - 2, h - 1, 6):
+				body[Vector2i(x, y)] = true
+				var edge: float = mini(x - 1, w - 2 - x)
+				var shade := clampf((7.0 - edge) / 7.0, 0.0, 1.0) * 0.3 + clampf((y - (h - 12.0)) / 12.0, 0.0, 1.0) * 0.25
+				img.set_pixel(x, y, leather.call(x, y, -shade))
+	_outline_mask(img, body, SATCHEL_DARK)
+	for p in body:
+		var inner := _in_round(p.x, p.y, 4, top + 3, w - 5, h - 4, 4)
+		var deeper := _in_round(p.x, p.y, 5, top + 4, w - 6, h - 5, 3)
+		if inner and not deeper and (p.x + p.y) % 3 != 0:
+			img.set_pixelv(p, STITCH.darkened(0.15))
+
+	# The flap: a shallow arc at its foot, darker leather, stitched along the edge
+	var foot := func(x: int) -> int:
+		return top + flap - 5 + int(round(5.0 * sin(PI * x / float(w - 1))))
+	var flap_mask := {}
+	for x in w:
+		for y in range(top - 1, foot.call(x) + 1):
+			if _in_round(x, y, 0, top - 1, w - 1, h, 3):
+				flap_mask[Vector2i(x, y)] = true
+				img.set_pixel(x, y, leather.call(x, y, -0.12 if y > top else 0.25))
+	# Its shadow on the body
+	for x in range(1, w - 1):
+		for y in [foot.call(x) + 1, foot.call(x) + 2]:
+			if body.has(Vector2i(x, y)):
+				img.set_pixel(x, y, img.get_pixel(x, y).darkened(0.4 if y == foot.call(x) + 1 else 0.2))
+	_outline_mask(img, flap_mask, SATCHEL_DARK)
+	for x in range(3, w - 3):
+		if x % 3 != 0:
+			img.set_pixel(x, foot.call(x) - 2, STITCH)
+	for y in range(top + 2, foot.call(3) - 1):
+		if y % 3 != 0:
+			img.set_pixel(3, y, STITCH)
+			img.set_pixel(w - 4, y, STITCH)
+	# Rivets where the straps meet the flap
+	for s in [12, w - 18]:
+		for rx in [s + 1, s + 4]:
+			img.set_pixel(rx, top + 1, Color(BRASS[2]))
+			img.set_pixel(rx, top + 2, Color(BRASS[0]))
+
+	# The buckle: a tongue of strap from under the flap, through a brass frame
+	var bx := int(cx) - 3
+	var by: int = foot.call(int(cx)) - 3
+	var tongue := {}
+	for y in range(by, by + 10):
+		for x in range(bx, bx + 7):
+			tongue[Vector2i(x, y)] = true
+			img.set_pixel(x, y, leather.call(x, y, -0.05))
+	_outline_mask(img, tongue, SATCHEL_DARK)
+	for y in range(by + 1, by + 8, 2):
+		img.set_pixel(bx + 3, y + 1, SATCHEL_DARK)   # holes in the strap
+	var fy := by + 4
+	for x in range(bx - 2, bx + 9):
+		for y in range(fy, fy + 6):
+			var ring := x == bx - 2 or x == bx + 8 or y == fy or y == fy + 5
+			if ring:
+				img.set_pixel(x, y, Color(BRASS[2] if (y == fy or x == bx - 2) else BRASS[1]))
+	for x in range(bx - 3, bx + 10):
+		for y in range(fy - 1, fy + 7):
+			var on_ring := (x >= bx - 2 and x <= bx + 8 and y >= fy and y <= fy + 5) and (x == bx - 2 or x == bx + 8 or y == fy or y == fy + 5)
+			var near := x >= bx - 3 and x <= bx + 9 and y >= fy - 1 and y <= fy + 6
+			if near and not on_ring and (x == bx - 3 or x == bx + 9 or y == fy - 1 or y == fy + 6):
+				img.set_pixel(x, y, SATCHEL_DARK)
+	for y in range(fy, fy + 6):
+		img.set_pixel(bx + 3, y, Color(BRASS[1]))   # the prong
+
+	var out := _upscale(img)
+	_cache[key] = ImageTexture.create_from_image(out)
+	return _cache[key]
+
+## The lowest art row of the satchel's flap and buckle, so the pockets can start under it
+static func satchel_clear_row(flap: int) -> int:
+	return 6 + flap + 8
+
+## A pocket sewn into the satchel: a dark recess with a lighter lip at its mouth
+static func pocket() -> StyleBoxTexture:
+	if not _cache.has("pocket"):
+		var s := 18
+		var img := Image.create(s, s, false, Image.FORMAT_RGBA8)
+		# Lined with undyed canvas, so dark iron and wood still show against it
+		var lining := ["#4f3e2b", "#6b5a40", "#7d6b4f", "#8a785b"]
+		for y in s:
+			for x in s:
+				var v := 0.1 if y <= 2 else (0.4 if y <= 4 else 0.62 + 0.3 * float(y) / s)
+				img.set_pixel(x, y, _tone(lining, v, x, y))
+		for x in s:
+			img.set_pixel(x, 0, Color(SATCHEL[4]))
+			img.set_pixel(x, 1, Color(SATCHEL[3]))
+			img.set_pixel(x, s - 1, Color(SATCHEL[2]))
+		for y in s:
+			img.set_pixel(0, y, Color(SATCHEL[2]))
+			img.set_pixel(s - 1, y, Color(SATCHEL[1]))
+		for y in range(3, s - 2):
+			if y % 3 != 0:
+				img.set_pixel(1, y, STITCH.darkened(0.35))
+				img.set_pixel(s - 2, y, STITCH.darkened(0.35))
+		_cache.pocket = img
+	var box := StyleBoxTexture.new()
+	box.texture = ImageTexture.create_from_image(_upscale(_cache.pocket))
+	box.set_content_margin_all(3)
+	return box
+
 ## The scribe's pointing hand, in one ink color. `blank` gives a same-size empty icon,
 ## so text doesn't shift when the hand comes and goes.
 const HAND := [

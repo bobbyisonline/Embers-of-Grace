@@ -201,6 +201,54 @@ static func delta_text(d: int) -> String:
 static func delta_color(d: int) -> Color:
 	return GOOD if d > 0 else (BAD if d < 0 else FADED)
 
+## A pocket of the satchel (Party and Items pages): a leather recess holding one item's
+## picture, a quality strip along its foot for gear, a count in the corner. A gilt edge
+## shows under the hand, a brighter one on the chosen pocket. Fill it with set_pocket.
+static func pocket_button(size: int) -> Button:
+	var b := Button.new()
+	b.custom_minimum_size = Vector2(size, size)
+	b.expand_icon = true
+	b.icon_alignment = HORIZONTAL_ALIGNMENT_CENTER
+	b.vertical_icon_alignment = VERTICAL_ALIGNMENT_CENTER
+	b.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	var box := PaperArt.pocket()
+	for state in ["normal", "hover", "pressed", "hover_pressed", "disabled"]:
+		b.add_theme_stylebox_override(state, box)
+	b.add_theme_stylebox_override("focus", StyleBoxEmpty.new())
+	b.draw.connect(_draw_pocket.bind(b))
+	set_pocket(b, "")
+	return b
+
+## Put an item in a pocket ("" empties it). fade dims the picture, not the pocket, so a
+## faded pocket still reads as full.
+static func set_pocket(b: Button, id: String, count: int = 1, fade: float = 1.0) -> void:
+	b.set_meta("item", id)
+	b.set_meta("count", count)
+	b.set_meta("fade", fade)
+	b.icon = ItemIcons.icon(id) if id != "" else null
+	for c in ["icon_normal_color", "icon_hover_color", "icon_focus_color", "icon_pressed_color", "icon_hover_pressed_color", "icon_disabled_color"]:
+		b.add_theme_color_override(c, Color(1, 1, 1, fade))
+	b.mouse_default_cursor_shape = Control.CURSOR_POINTING_HAND if id != "" else Control.CURSOR_ARROW
+	b.queue_redraw()
+
+static func _draw_pocket(b: Button) -> void:
+	var id: String = b.get_meta("item", "")
+	if id == "":
+		return
+	if GameState.slot_of(id) != "":
+		var q: Color = GameState.item_quality(id)[1]
+		q.a = b.get_meta("fade", 1.0)
+		b.draw_rect(Rect2(3, b.size.y - 6, b.size.x - 6, 3), q)
+	var count: int = b.get_meta("count", 1)
+	if count > 1:
+		# On a small dark tab in the corner, so it reads over the picture
+		b.draw_rect(Rect2(b.size.x - 22, 2, 20, 15), Color("#1d120a", 0.85))
+		b.draw_string(Fonts.serif(), Vector2(b.size.x - 22, 14), "x%d" % count, HORIZONTAL_ALIGNMENT_CENTER, 20, 13, GILT_LIT)
+	if b.has_focus():
+		b.draw_rect(Rect2(1.5, 1.5, b.size.x - 3, b.size.y - 3), GILT_LIT, false, 3.0)
+	elif b.is_hovered():
+		b.draw_rect(Rect2(1, 1, b.size.x - 2, b.size.y - 2), GILT, false, 2.0)
+
 ## Remove all children of a container
 static func clear(node: Node) -> void:
 	for c in node.get_children():
