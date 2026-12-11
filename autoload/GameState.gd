@@ -29,7 +29,17 @@ const SLOTS := ["weapon", "armor", "charm"]
 ## Stats an item's "bonus" can change, in the order the menus show them
 const STAT_KEYS := ["hp", "str", "def", "spd", "faith", "move", "crit", "dodge"]
 const STAT_NAMES := {"hp": "HP", "str": "Strength", "def": "Defense", "spd": "Speed", "faith": "Faith",
-	"move": "Move", "range": "Range", "crit": "Critical", "dodge": "Dodge"}
+	"move": "Move", "range": "Range", "crit": "Critical", "dodge": "Dodge", "might": "Might"}
+## Item quality, worst to best: the name shown and the ink it's written in
+const QUALITIES := {
+	"rusted": ["Rusted", Color("#6a4630")],
+	"plain": ["Plain", Color("#4a3d2e")],
+	"fine": ["Fine", Color("#2e5a3c")],
+	"masterwork": ["Masterwork", Color("#2c4a7c")],
+	"hallowed": ["Hallowed", Color("#8a6414")],
+}
+## Each point of gear weight costs this much dodge
+const DODGE_PER_WEIGHT := 2
 
 var flags: Dictionary = {}
 var inventory: Dictionary = {}
@@ -65,12 +75,12 @@ const DEBUG_JUMPS := {
 	KEY_F5: {"flags": ["ambush_seen", "brigands_dead", "has_bird"], "action": {"type": "area", "id": "ashby", "spawn": "west"}},
 	KEY_F6: {"flags": ["ambush_seen", "brigands_dead", "has_bird", "talked_wat"], "action": {"type": "area", "id": "chapel"}},
 	KEY_F7: {"flags": ["ambush_seen", "brigands_dead", "has_bird", "talked_wat", "met_elara"], "action": {"type": "battle", "id": "nightfall"}},
-	KEY_F8: {"flags": ["night_survived"], "action": {"type": "cutscene", "id": "road_north"}},
-	KEY_F9: {"flags": ["night_survived"], "action": {"type": "area", "id": "river_road"}},
-	KEY_F10: {"flags": ["night_survived", "perrin_joined"], "action": {"type": "area", "id": "staithe"}},
-	KEY_F11: {"flags": ["night_survived", "perrin_joined", "tried_bridge"], "action": {"type": "area", "id": "tollhouse"}},
-	KEY_F12: {"flags": ["night_survived", "perrin_joined", "tried_bridge", "told_thornby"], "action": {"type": "battle", "id": "bridge"}},
-	KEY_F1: {"flags": ["night_survived", "perrin_joined", "told_thornby"], "action": {"type": "cutscene", "id": "far_bank"}},
+	KEY_F8: {"flags": ["met_elara", "night_survived"], "action": {"type": "cutscene", "id": "road_north"}},
+	KEY_F9: {"flags": ["met_elara", "night_survived"], "action": {"type": "area", "id": "river_road"}},
+	KEY_F10: {"flags": ["met_elara", "night_survived", "perrin_joined"], "action": {"type": "area", "id": "staithe"}},
+	KEY_F11: {"flags": ["met_elara", "night_survived", "perrin_joined", "tried_bridge"], "action": {"type": "area", "id": "tollhouse"}},
+	KEY_F12: {"flags": ["met_elara", "night_survived", "perrin_joined", "tried_bridge", "told_thornby"], "action": {"type": "battle", "id": "bridge"}},
+	KEY_F1: {"flags": ["met_elara", "night_survived", "perrin_joined", "told_thornby"], "action": {"type": "cutscene", "id": "far_bank"}},
 }
 
 func _ready() -> void:
@@ -114,6 +124,7 @@ func _unhandled_input(event: InputEvent) -> void:
 		_reset()
 		for f in jump.flags:
 			flags[f] = true
+		_stock_armory()
 		print("[GameState] Debug jump: ", jump.action)
 		is_transitioning = false
 		in_game = true
@@ -177,6 +188,7 @@ func use_item(item: String) -> bool:
 
 func start_new_game() -> void:
 	_reset()
+	_stock_armory()
 	in_game = true
 	run_action({"type": "cutscene", "id": "prologue"})
 
@@ -188,6 +200,24 @@ func _reset() -> void:
 	play_seconds = 0.0
 	pending_position = null
 	GameMenu.reset_known()
+
+## Debug builds start with one of every piece of gear in the pack, so it can all be tried on.
+## Anything already carried or worn isn't added again.
+func _stock_armory() -> void:
+	if not Constants.DEBUG_MODE:
+		return
+	var worn := {}
+	for unit_id in equipment:
+		for slot in SLOTS:
+			worn[equipment[unit_id].get(slot, "")] = true
+	for m in load_json(PARTY_PATH).get("members", []):
+		if not equipment.has(m.unit):
+			for slot in m.get("equip", {}):
+				worn[m.equip[slot]] = true
+	var items: Dictionary = load_json(ITEMS_PATH)
+	for id in items:
+		if not id.begins_with("_") and SLOTS.has(items[id].get("kind", "")) and not worn.has(id) and not inventory.has(id):
+			inventory[id] = 1
 
 func return_to_title() -> void:
 	get_tree().paused = false
@@ -202,6 +232,39 @@ func item_def(id: String) -> Dictionary:
 
 func item_name(id: String) -> String:
 	return item_def(id).get("name", id.capitalize())
+
+## [name, ink color] of an item's quality; plain when it has none
+func item_quality(id: String) -> Array:
+	return QUALITIES.get(item_def(id).get("quality", "plain"), QUALITIES.plain)
+
+## What an item does, as short phrases: "Might 4", "Weight 2", "Faith +1"...
+func item_stat_bits(id: String) -> Array:
+	var def := item_def(id)
+	var bits: Array = []
+	match def.get("kind", ""):
+		"weapon":
+			bits.append("Might %d" % int(def.get("might", 0)))
+			bits.append("Range %d" % int(def.get("range", 1)))
+			if int(def.get("crit", 0)) != 0:
+				bits.append("Critical %+d" % int(def.crit))
+		"armor":
+			bits.append("Guard %d" % int(def.get("guard", 0)))
+	if int(def.get("weight", 0)) > 0:
+		bits.append("Weight %d" % int(def.weight))
+	var bonus: Dictionary = def.get("bonus", {})
+	for stat in STAT_KEYS:
+		if bonus.has(stat):
+			bits.append("%s %+d" % [STAT_NAMES[stat], int(bonus[stat])])
+	return bits
+
+## How a party member looks in this gear: CharacterDesigns config changes from each item's "look"
+func gear_look(gear: Dictionary) -> Dictionary:
+	var look := {}
+	for slot in ["armor", "charm", "weapon"]:
+		var id: String = gear.get(slot, "")
+		if id != "":
+			look.merge(item_def(id).get("look", {}), true)
+	return look
 
 ## Everyone travelling with Aldric right now: entries from data/party.json
 func party() -> Array:
@@ -274,6 +337,7 @@ func unit_template(unit_id: String, gear = null) -> Dictionary:
 		return t
 	if gear == null:
 		gear = equipped(unit_id)
+	var weight := 0
 	for slot in SLOTS:
 		var id: String = gear.get(slot, "")
 		if id == "":
@@ -281,14 +345,22 @@ func unit_template(unit_id: String, gear = null) -> Dictionary:
 		var def := item_def(id)
 		for stat in def.get("bonus", {}):
 			t[stat] = int(t.get(stat, 0)) + int(def.bonus[stat])
+		weight += int(def.get("weight", 0))
 		if slot == "weapon":
 			if def.has("type"):
 				t["weapon"] = def.type
 			if def.has("range"):
 				t["range"] = def.range
+			t["weapon_name"] = def.get("name", id)
+			t["might"] = int(def.get("might", 0))
+			t["crit"] = int(t.get("crit", 0)) + int(def.get("crit", 0))
+		elif slot == "armor":
+			t["def"] = int(t.get("def", 0)) + int(def.get("guard", 0))
+	t["weight"] = weight
+	t["dodge"] = int(t.get("dodge", 0)) - weight * DODGE_PER_WEIGHT
 	for stat in ["hp", "move"]:
 		t[stat] = max(1, int(t.get(stat, 1)))
-	for stat in ["str", "def", "spd", "faith", "crit", "dodge"]:
+	for stat in ["str", "def", "spd", "faith", "crit", "dodge", "might"]:
 		t[stat] = max(0, int(t.get(stat, 0)))
 	return t
 
@@ -417,6 +489,7 @@ func load_game(slot: int) -> bool:
 		inventory[id] = int(data.inventory[id])
 	equipment = data.get("equipment", {})
 	compendium_seen = data.get("compendium_seen", {})
+	_stock_armory()
 	play_seconds = float(data.get("play_seconds", 0.0))
 	var p: Array = data.get("position", [])
 	pending_position = Vector2(p[0], p[1]) if p.size() == 2 else null

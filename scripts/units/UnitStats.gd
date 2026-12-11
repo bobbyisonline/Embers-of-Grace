@@ -29,6 +29,8 @@ class_name UnitStats
 @export_group("Combat")
 @export var attack_range: int = 1  # Melee = 1, Ranged = 2+
 @export var weapon_type: int = 0  # Constants.WeaponType.SWORD
+@export var weapon_name: String = ""
+@export var might: int = 0  # The weapon's power, added to strength when striking
 @export var crit_chance: int = 5  # Base critical hit chance percentage
 @export var dodge_chance: int = 5  # Base dodge chance percentage
 
@@ -74,6 +76,8 @@ func duplicate_stats() -> UnitStats:
 	# Combat
 	new_stats.attack_range = attack_range
 	new_stats.weapon_type = weapon_type
+	new_stats.weapon_name = weapon_name
+	new_stats.might = might
 	new_stats.crit_chance = crit_chance
 	new_stats.dodge_chance = dodge_chance
 

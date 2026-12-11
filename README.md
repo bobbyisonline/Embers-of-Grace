@@ -18,7 +18,7 @@ The full outline is in `docs/STORY.md`.
 - Unit movement with pathfinding (A* algorithm)
 - Turn-based combat flow (player/enemy phases)
 - Basic unit stats system (HP, Strength, Defense, Speed, Faith, Luck)
-- Weapon triangle advantage system (Sword > Axe > Lance > Sword)
+- Weapons with might, weight, critical chance and quality (no weapon triangle)
 - Movement range calculation with terrain costs
 - Attack range display and targeting
 - State machine for combat actions
@@ -128,7 +128,7 @@ See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for detailed organization.
 ### Unit System
 - Stats-based combat (Strength vs Defense)
 - Movement range calculation via BFS
-- Weapon types and advantage system
+- Weapon might, weight and quality
 - Critical hits and dodge mechanics
 - Level-up system with growth rates
 - Grace system for Elara (unique abilities)

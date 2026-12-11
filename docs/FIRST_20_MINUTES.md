@@ -18,7 +18,7 @@ until there was no one left inside. He hangs up his spurs and rides away.
 
 ## 2. The Ditch Road
 - **Explore:** a muddy road, an overturned cart, crows. Teaches movement and interacting.
-- **Fight (tutorial):** two starving brigands want Aldric's horse. Teaches the action menu and the weapon triangle.
+- **Fight (tutorial):** two starving brigands want Aldric's horse. Teaches the action menu and how damage works.
 - **Hook:** among their things is a carved wooden bird, and it's warm.
 
 ## 3. Ashby village

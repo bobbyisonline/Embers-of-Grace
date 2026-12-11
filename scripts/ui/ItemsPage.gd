@@ -78,6 +78,8 @@ func _fill() -> void:
 			if e.has("who"):
 				text += "  (%s)" % e.who
 			var b := MenuStyle.button(text, 19, false)
+			if GameState.SLOTS.has(GameState.item_def(e.id).get("kind", "")):
+				b.add_theme_color_override("font_color", GameState.item_quality(e.id)[1])
 			_list.add_child(b)
 			b.focus_entered.connect(_describe.bind(e))
 			if _first == null:
@@ -90,15 +92,12 @@ func _describe(e: Dictionary) -> void:
 	var def := GameState.item_def(e.id)
 	_title.text = def.get("name", e.id)
 	var lines: Array = [def.get("text", "")]
-	var bonus: Dictionary = def.get("bonus", {})
-	var bits: Array = []
-	if def.has("type"):
-		bits.append("%s weapon, range %d" % [str(def.type).capitalize(), int(def.get("range", 1))])
-	for stat in GameState.STAT_KEYS:
-		if bonus.has(stat):
-			bits.append("%s %s" % [GameState.STAT_NAMES[stat], MenuStyle.delta_text(int(bonus[stat]))])
+	var bits: Array = GameState.item_stat_bits(e.id)
+	if GameState.SLOTS.has(def.get("kind", "")):
+		var q: Array = GameState.item_quality(e.id)
+		bits.push_front("%s %s" % [q[0], def.get("kind", "")])
 	if not bits.is_empty():
-		lines.append(",  ".join(bits))
+		lines.append("  ·  ".join(bits))
 	if def.has("users"):
 		var names: Array = def.users.map(func(u): return GameState.unit_template(u).get("name", u))
 		lines.append("Can be used by: " + ", ".join(names) + ". Equip it from the Party page.")

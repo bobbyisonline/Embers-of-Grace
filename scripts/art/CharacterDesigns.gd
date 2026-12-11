@@ -26,6 +26,30 @@ static func build(kind: String, row: int, pose: Dictionary) -> Array:
 		"sick_girl": return _sick_man(pose, _c("#ecd2b6"), _c("#c99a4e"), _c("#6f7f9c"))
 	return _human(_config(kind), row, pose)
 
+## A party member in particular gear: their usual design with each item's "look" laid over it
+## (see data/items.json). Hex strings become colors; null removes that part.
+static func build_dressed(kind: String, look: Dictionary, row: int, pose: Dictionary) -> Array:
+	return _human(dressed_config(kind, look), row, pose)
+
+static func dressed_config(kind: String, look: Dictionary) -> Dictionary:
+	var cfg := _config(kind)
+	for key in look:
+		var v = look[key]
+		if v == null:
+			cfg.erase(key)
+		elif v is String and v.begins_with("#"):
+			cfg[key] = Color(v)
+		elif v is float and key != "over_ragged":
+			cfg[key] = v
+		else:
+			cfg[key] = int(v) if v is float else v
+	# A hood or coif covers the hair; with neither, the hair the design started with comes back
+	if not cfg.has("hair") and not ["hood", "coif", "wimple"].has(cfg.get("head", "")):
+		var base := _config(kind)
+		if base.has("hair"):
+			cfg["hair"] = base.hair
+	return cfg
+
 # --- Palettes --------------------------------------------------------------
 
 static func _c(hex: String) -> Color:
@@ -541,23 +565,40 @@ static func _weapon(out: Array, cfg: Dictionary, row: int, hand: Vector2, sw: fl
 	if back:
 		h.x = -hand.x
 		z = 0.3
-	var steel := CharacterArt.mat(_c("#c3c9d6"), "metal")
-	var wood := CharacterArt.mat(_c("#7a5434"), "wood")
-	var dark_wood := CharacterArt.mat(_c("#4f3622"), "wood")
+	var steel := CharacterArt.mat(cfg.get("steel", _c("#c3c9d6")), "metal")
+	var wood := CharacterArt.mat(cfg.get("wood", _c("#7a5434")), "wood")
+	var dark_wood := CharacterArt.mat(cfg.get("wood", _c("#4f3622")), "wood")
+	var guard := CharacterArt.mat(_c("#c9a659"), "metal")
+	var grip := CharacterArt.mat(cfg.get("hilt", _c("#5a3a22")), "leather")
 	match w:
 		"sword":
 			var tip := Vector2(h.x + (2.5 if side else 0.6), -1.0)
 			out.append(CharacterArt.line(Vector2(h.x, h.y + 1.2), tip, 1.6, steel, z - 0.05))
-			out.append(CharacterArt.line(Vector2(h.x - 1.8, h.y + 0.9), Vector2(h.x + 1.8, h.y + 0.9), 1.0, CharacterArt.mat(_c("#c9a659"), "metal"), z + 0.1))
-			out.append(CharacterArt.line(Vector2(h.x, h.y - 2.0), Vector2(h.x, h.y - 0.5), 1.2, CharacterArt.mat(_c("#5a3a22"), "leather"), z - 0.1))
+			out.append(CharacterArt.line(Vector2(h.x - 1.8, h.y + 0.9), Vector2(h.x + 1.8, h.y + 0.9), 1.0, guard, z + 0.1))
+			out.append(CharacterArt.line(Vector2(h.x, h.y - 2.0), Vector2(h.x, h.y - 0.5), 1.2, grip, z - 0.1))
 			out.append(CharacterArt.px(int(floor(h.x)), int(floor(h.y - 2.6)), _c("#e0c070"), z + 0.2))
+		"greatsword":
+			# Held point-down and leaned on: a broad blade to the ground, a long grip above the hand
+			var foot := Vector2(h.x + (1.5 if side else 0.4), -0.5)
+			out.append(CharacterArt.line(Vector2(h.x, h.y + 1.5), foot, 2.4, steel, z - 0.05))
+			out.append(CharacterArt.line(Vector2(h.x - 2.6, h.y + 1.0), Vector2(h.x + 2.6, h.y + 1.0), 1.1, CharacterArt.mat(_c("#5a5650"), "metal"), z + 0.1))
+			out.append(CharacterArt.line(Vector2(h.x, h.y - 4.0), Vector2(h.x, h.y + 0.4), 1.2, grip, z - 0.1))
+			out.append(CharacterArt.ellipse(h.x, h.y - 4.6, 1.0, 1.0, CharacterArt.mat(_c("#5a5650"), "metal"), z + 0.15))
+		"mace":
+			var top := Vector2(h.x + (1.4 if side else 0.3), h.y - 8.0)
+			var foot := Vector2(h.x, h.y + 2.5)
+			out.append(CharacterArt.line(top, foot, 1.3, CharacterArt.mat(_c("#4a4a50"), "metal"), z - 0.1))
+			out.append(CharacterArt.ellipse(top.x, top.y - 0.5, 2.0, 2.6, steel, z + 0.05))
+			for fy in [-2.0, 0.0, 2.0]:
+				out.append(CharacterArt.px(int(floor(top.x)) - 2, int(floor(top.y + fy - 0.5)), cfg.get("steel", _c("#c3c9d6")).darkened(0.45), z + 0.2))
 		"staff":
 			var top := Vector2(h.x + (0.8 if side else 0.3), h.y - 17.0)
 			var foot := Vector2(h.x + (0.2 if side else 0.3), -0.5)
 			out.append(CharacterArt.line(top, foot, 1.6, wood, z - 0.1))
-			var orb := CharacterArt.mat(_c("#ffe9a0"), "glow")
+			var glow: Color = cfg.get("orb", _c("#ffe9a0"))
+			var orb := CharacterArt.mat(glow, "glow")
 			out.append(CharacterArt.ellipse(top.x, top.y - 1.0, 1.6, 1.6, orb, z + 0.2))
-			out.append(CharacterArt.halo(top.x, top.y - 1.0, 5.5, Color(1.0, 0.85, 0.45), 0.5))
+			out.append(CharacterArt.halo(top.x, top.y - 1.0, 5.5, glow.lerp(Color(1.0, 0.85, 0.45), 0.35), 0.5))
 		"spear":
 			var top := Vector2(h.x + (1.2 if side else 0.2), h.y - 19.0)
 			var foot := Vector2(h.x + (0.1 if side else 0.2), -0.5)

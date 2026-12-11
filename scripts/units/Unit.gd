@@ -168,17 +168,9 @@ func attack(target: Unit) -> void:
 	has_acted_this_turn = true
 	action_completed.emit()
 
-## Calculate damage dealt to target
+## Calculate damage dealt to target: strength plus the weapon's might, less the target's defense
 func calculate_damage(target: Unit) -> int:
-	var base_damage = stats.strength
-	var defense = target.stats.defense
-
-	# Weapon triangle advantage/disadvantage
-	var advantage = get_weapon_advantage(target)
-	base_damage += advantage
-
-	# Apply defense
-	var final_damage = max(0, base_damage - defense)
+	var final_damage: int = max(0, stats.strength + stats.might - target.stats.defense)
 
 	# Critical hit check
 	var crit_roll = randf() * 100
@@ -188,29 +180,6 @@ func calculate_damage(target: Unit) -> int:
 			print("[Combat] Critical hit! Damage tripled.")
 
 	return final_damage
-
-## Get weapon triangle advantage against target
-func get_weapon_advantage(target: Unit) -> int:
-	var my_weapon = stats.weapon_type
-	var their_weapon = target.stats.weapon_type
-
-	# Sword > Axe > Lance > Sword
-	if my_weapon == Constants.WeaponType.SWORD and their_weapon == Constants.WeaponType.AXE:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-	elif my_weapon == Constants.WeaponType.AXE and their_weapon == Constants.WeaponType.LANCE:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-	elif my_weapon == Constants.WeaponType.LANCE and their_weapon == Constants.WeaponType.SWORD:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-
-	# Check disadvantage
-	if my_weapon == Constants.WeaponType.AXE and their_weapon == Constants.WeaponType.SWORD:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-	elif my_weapon == Constants.WeaponType.LANCE and their_weapon == Constants.WeaponType.AXE:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-	elif my_weapon == Constants.WeaponType.SWORD and their_weapon == Constants.WeaponType.LANCE:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-
-	return 0
 
 ## Take damage from attack
 func take_damage(amount: int) -> void:

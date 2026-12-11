@@ -62,6 +62,10 @@ static func build_sheet_image(kind: String) -> Image:
 			sheet.blit_rect(img, Rect2i(Vector2i.ZERO, fs), Vector2i(col * fs.x, row * fs.y))
 	return sheet
 
+## One frame of a party member in the given gear look (see CharacterDesigns.build_dressed)
+static func dressed_frame(kind: String, look: Dictionary, row: int = ROW_DOWN, col: int = 0) -> Image:
+	return render(CharacterDesigns.build_dressed(kind, look, row, pose(col)), frame_size(kind))
+
 ## Body offsets for each column of the sheet
 static func pose(col: int) -> Dictionary:
 	match col:

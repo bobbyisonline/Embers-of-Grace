@@ -154,6 +154,8 @@ func _apply_template(stats: UnitStats, template: Dictionary) -> void:
 	stats.crit_chance = template.get("crit", 5)
 	stats.dodge_chance = template.get("dodge", 5)
 	stats.weapon_type = Constants.WeaponType.get(template.get("weapon", "SWORD"), 0)
+	stats.weapon_name = template.get("weapon_name", str(template.get("weapon", "")).capitalize())
+	stats.might = template.get("might", 0)
 
 ## Equipment changed from the menu mid-battle: the unit's stats change at once.
 ## Wounds carry over: a unit 5 HP down stays 5 HP down.
@@ -343,7 +345,10 @@ func _on_cell_hovered(cell_pos: Vector2i) -> void:
 	info_label.add_theme_color_override("font_color", unit.team_color().lightened(0.35))
 	var text := ("%s" if unit.is_player_controlled else "%s  (enemy)") % s.unit_name
 	text += "\nHP %d / %d   STR %d   DEF %d   MOVE %d" % [s.current_hp, s.max_hp, s.strength, s.defense, s.movement_range]
-	text += "\nWeapon: %s   Range: %d" % [Constants.WeaponType.keys()[s.weapon_type].capitalize(), s.attack_range]
+	text += "\n%s" % s.weapon_name
+	if s.might > 0:
+		text += "  (might %d)" % s.might
+	text += "   Range: %d" % s.attack_range
 	if s.has_grace:
 		text += "   Grace: %d" % s.grace_points
 	if unit.has_meta("wake_turn") and combat_state.turn_number < int(unit.get_meta("wake_turn")):

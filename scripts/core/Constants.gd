@@ -24,13 +24,9 @@ const ARMORED_MOVE_RANGE: int = 3
 
 # Combat
 enum DamageType { PHYSICAL, FAITH, PLAGUE }
-enum WeaponType { SWORD, AXE, LANCE, BOW, STAFF, RELIC }
+enum WeaponType { SWORD, AXE, LANCE, BOW, STAFF, RELIC, MACE }
 enum TerrainType { PLAINS, FOREST, MOUNTAIN, WATER, ROAD, BUILDING, PLAGUE_ZONE, WALL }
 enum UnitClass { KNIGHT, BRIGAND, CLERIC, PLAGUE_DOCTOR, ARCHER, CAVALIER }
-
-# Weapon Triangle Advantages
-const WEAPON_ADVANTAGE_BONUS: int = 2
-const WEAPON_DISADVANTAGE_PENALTY: int = -2
 
 # Equipment Slots
 enum EquipSlot { WEAPON, ARMOR, ACCESSORY, RELIC }

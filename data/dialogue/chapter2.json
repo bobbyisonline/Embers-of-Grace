@@ -107,7 +107,7 @@
 			"hint": "You command everyone with a blue ring. Enemies have a red one. Perrin is hurt, so get Elara close enough to heal her."
 		},
 		{
-			"hint": "Perrin's lance is strong against swords and weak against axes. The crossbowman can hit from two tiles away. If anyone in your party falls, the battle is lost."
+			"hint": "The crossbowman can hit from two tiles away. If anyone in your party falls, the battle is lost."
 		}
 	],
 	"river_after": [

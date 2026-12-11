@@ -67,7 +67,7 @@
 			"hint": "After moving, choose Attack and click an enemy on a red tile, or choose Wait."
 		},
 		{
-			"hint": "Sword beats axe, axe beats lance, lance beats sword. The winning side of a matchup deals 2 extra damage."
+			"hint": "A blow does the attacker's strength plus their weapon's might, less the target's defense. Heavy gear is harder to dodge in."
 		},
 		{
 			"hint": "Hover over any unit to see its stats. Space ends your turn early."

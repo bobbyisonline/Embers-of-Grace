@@ -58,6 +58,9 @@ func open(page: String = "party") -> void:
 		return
 	_root.visible = true
 	get_tree().paused = true
+	# Notices from before the menu opened would sit on top of it
+	for t in _toasts.get_children():
+		t.queue_free()
 	_refresh_status()
 	_root.modulate.a = 0.0
 	create_tween().tween_property(_root, "modulate:a", 1.0, 0.15)
@@ -287,7 +290,7 @@ func _build_toasts() -> void:
 	_toasts = VBoxContainer.new()
 	_toasts.add_theme_constant_override("separation", 8)
 	_toasts.set_anchors_and_offsets_preset(Control.PRESET_TOP_RIGHT)
-	_toasts.offset_left = -360
+	_toasts.offset_left = -400
 	_toasts.offset_right = -24
 	_toasts.offset_top = 24
 	_toasts.mouse_filter = Control.MOUSE_FILTER_IGNORE
@@ -295,7 +298,7 @@ func _build_toasts() -> void:
 
 ## A small notice in the top-right corner that fades away
 func toast(title: String, detail: String) -> void:
-	var p := MenuStyle.panel(16)
+	var p := MenuStyle.panel(30)
 	p.mouse_filter = Control.MOUSE_FILTER_IGNORE
 	var box := VBoxContainer.new()
 	box.add_theme_constant_override("separation", 0)
