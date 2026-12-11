@@ -1,0 +1,27 @@
+{
+	"_about": "Every item in the game. 'kind': weapon, armor, charm (worn in a slot), consumable or key. Worn items list 'users' (party ids, see data/party.json) and 'bonus': added to that unit's stats in data/units.json (hp, str, def, spd, faith, move, crit, dodge). A weapon's 'type' (SWORD, AXE, LANCE, BOW, STAFF, RELIC) decides the weapon triangle, and its 'range' replaces the unit's. A key item may have 'if': it shows while that condition holds (see GameState.check).",
+
+	"knights_sword": {"name": "Knight's Sword", "kind": "weapon", "type": "SWORD", "range": 1, "users": ["aldric", "perrin"], "bonus": {},
+		"text": "His own. The edge is better kept than he is."},
+	"hatchet": {"name": "Brigand's Hatchet", "kind": "weapon", "type": "AXE", "range": 1, "users": ["aldric", "perrin"], "bonus": {"str": 2, "spd": -1, "crit": -5},
+		"text": "Notched and short. Meant for firewood, until the firewood ran out. Strong against lances, weak against swords."},
+	"arming_sword": {"name": "Arming Sword", "kind": "weapon", "type": "SWORD", "range": 1, "users": ["aldric", "perrin"], "bonus": {"str": 1, "crit": 5},
+		"text": "Taken from a deserter on the river road. Somebody's lord paid for it."},
+	"ash_staff": {"name": "Ash Staff", "kind": "weapon", "type": "STAFF", "range": 2, "users": ["elara"], "bonus": {},
+		"text": "Worn pale where her hands go. She leans on it more than she lets on."},
+	"bridge_lance": {"name": "Bridge Guard's Lance", "kind": "weapon", "type": "LANCE", "range": 1, "users": ["perrin"], "bonus": {},
+		"text": "Issued at Staithe to keep people off the bridge. Strong against swords, weak against axes."},
+
+	"brigandine": {"name": "Deserter's Brigandine", "kind": "armor", "users": ["aldric", "perrin"], "bonus": {"def": 2, "spd": -1, "dodge": -5},
+		"text": "Iron plates riveted inside canvas. Heavy, and it smells of the last man."},
+	"waxed_cloak": {"name": "Waxed Cloak", "kind": "armor", "users": ["aldric", "elara", "perrin"], "bonus": {"def": 1, "dodge": 5},
+		"text": "Sheds the rain and most of a blade's weight."},
+
+	"osric_beads": {"name": "Osric's Beads", "kind": "charm", "users": ["aldric", "elara", "perrin"], "bonus": {"faith": 2, "spd": -1},
+		"text": "Each bead is worn smooth by one name. Elara's healing grows stronger with faith."},
+
+	"poultice": {"name": "Poultice", "kind": "consumable",
+		"text": "Herbs and honey bound in linen. Heals 10 HP when used in battle."},
+	"wooden_bird": {"name": "Wooden Bird", "kind": "key", "if": "has_bird",
+		"text": "Carved from pale wood, every feather cut by hand. It stays warm."}
+}

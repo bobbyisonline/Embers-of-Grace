@@ -51,13 +51,6 @@
 					"if": "!perrin_joined",
 					"once": "talked_river_elara",
 					"dialogue": "river_elara"
-				},
-				{
-					"if": "!perrin_joined",
-					"dialogue": "river_elara_again"
-				},
-				{
-					"dialogue": "river_elara_after"
 				}
 			]
 		},
@@ -69,9 +62,6 @@
 				{
 					"once": "talked_river_perrin",
 					"dialogue": "river_perrin"
-				},
-				{
-					"dialogue": "river_perrin_again"
 				}
 			]
 		},
@@ -135,16 +125,7 @@
 				18,
 				5
 			],
-			"sprite": "crow",
-			"talk": [
-				{
-					"if": "perrin_joined",
-					"dialogue": "river_crow_after"
-				},
-				{
-					"dialogue": "river_crow"
-				}
-			]
+			"sprite": "crow"
 		},
 		{
 			"id": "perrin_cornered",
@@ -209,12 +190,7 @@
 			"sprite": "deserter_axe",
 			"corpse": true,
 			"solid": false,
-			"if": "perrin_joined",
-			"talk": [
-				{
-					"dialogue": "river_corpse2"
-				}
-			]
+			"if": "perrin_joined"
 		}
 	],
 	"triggers": [

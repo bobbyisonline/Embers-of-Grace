@@ -21,8 +21,9 @@ thing is to let people go.
 - **Perrin** joins: a bridge guard who walked off the job. Carries a lance. Her mother is one of those who can't die.
 
 ## 2. Staithe
-- A busy market town that gets worse the longer you look: Hobb the baker, Master Aylward the physician
-  (gives 2 Poultices), Agnes and her father, Old Tam, the empty graves.
+- A busy market town that gets worse the longer you look. Almost nobody speaks. The baker, the physician (gives
+  2 Poultices), the man in the alehouse and Perrin's mother are only seen. Agnes, whose father is still talking, and
+  the merchant are the only townspeople with lines.
 - **Aldric's way out:** a merchant offers him work to the coast, leaving at dusk. Talking to him adds lines with Elara,
   in the tollhouse and at the end.
 - **Gate:** walk onto the bridge and you come back off it. After that, the tollhouse opens.
@@ -30,6 +31,7 @@ thing is to let people go.
 ## 3. The Tollhouse
 - Corwin's daughter Linnet was dying. He picked up an ember and said: let nobody cross over. He only meant her.
 - He shut it in the toll lantern at the far end of the bridge. Elara carries an ember, so the bridge can't turn her back.
+- He asks what happens to Linnet then. Nobody answers.
 - **Choice:**
   - *Tell him about the gate* (`told_thornby`): Aldric tells the story of Thornby. Corwin stands aside, and the bridge
     is easier to cross.

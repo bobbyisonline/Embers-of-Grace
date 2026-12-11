@@ -1,0 +1,11 @@
+{
+	"_about": "Who travels with Aldric, in menu order. 'unit' is the stat template in data/units.json; 'if' is when they're in the party (see GameState.check); 'equip' is what they start with (ids from data/items.json).",
+	"members": [
+		{"unit": "aldric", "portrait": "aldric", "title": "Once a knight", "if": "",
+			"equip": {"weapon": "knights_sword"}},
+		{"unit": "elara", "portrait": "elara", "title": "Keeper of the flame", "if": "met_elara",
+			"equip": {"weapon": "ash_staff"}},
+		{"unit": "perrin", "portrait": "perrin", "title": "Bridge guard", "if": "perrin_joined",
+			"equip": {"weapon": "bridge_lance"}}
+	]
+}

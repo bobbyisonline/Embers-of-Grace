@@ -69,6 +69,7 @@ func _ready() -> void:
 	combat_state.player_moved.connect(_on_player_moved)
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.cell_hovered.connect(_on_cell_hovered)
+	GameState.equipment_changed.connect(_on_equipment_changed)
 	_update_goal_label()
 	_build_team_key()
 
@@ -93,24 +94,16 @@ func _frame_camera(width: int, height: int) -> void:
 # --- Units -----------------------------------------------------------------
 
 func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
-	var template: Dictionary = unit_templates.get(entry.unit, {})
+	# Party members carry their equipment (see data/party.json and data/items.json)
+	var template: Dictionary = GameState.unit_template(entry.unit) if is_player else unit_templates.get(entry.unit, {})
 	if template.is_empty():
 		push_error("[Battle] Unknown unit template '%s'" % entry.unit)
 		return null
 
 	var stats := UnitStats.new()
 	stats.unit_name = entry.get("name", template.get("name", entry.unit))
-	stats.max_hp = template.get("hp", 20)
+	_apply_template(stats, template)
 	stats.current_hp = stats.max_hp
-	stats.strength = template.get("str", 5)
-	stats.defense = template.get("def", 3)
-	stats.speed = template.get("spd", 5)
-	stats.faith = template.get("faith", 0)
-	stats.movement_range = template.get("move", 4)
-	stats.attack_range = template.get("range", 1)
-	stats.crit_chance = template.get("crit", 5)
-	stats.dodge_chance = template.get("dodge", 5)
-	stats.weapon_type = Constants.WeaponType.get(template.get("weapon", "SWORD"), 0)
 	if template.has("grace"):
 		stats.has_grace = true
 		stats.grace_points = template.grace
@@ -149,6 +142,32 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 	else:
 		enemy_units.append(unit)
 	return unit
+
+func _apply_template(stats: UnitStats, template: Dictionary) -> void:
+	stats.max_hp = template.get("hp", 20)
+	stats.strength = template.get("str", 5)
+	stats.defense = template.get("def", 3)
+	stats.speed = template.get("spd", 5)
+	stats.faith = template.get("faith", 0)
+	stats.movement_range = template.get("move", 4)
+	stats.attack_range = template.get("range", 1)
+	stats.crit_chance = template.get("crit", 5)
+	stats.dodge_chance = template.get("dodge", 5)
+	stats.weapon_type = Constants.WeaponType.get(template.get("weapon", "SWORD"), 0)
+
+## Equipment changed from the menu mid-battle: the unit's stats change at once.
+## Wounds carry over: a unit 5 HP down stays 5 HP down.
+func _on_equipment_changed(unit_id: String) -> void:
+	for unit in player_units:
+		if not is_instance_valid(unit) or not unit.stats.is_alive() or unit.get_meta("entry").unit != unit_id:
+			continue
+		var entry: Dictionary = unit.get_meta("entry")
+		var missing := unit.stats.max_hp - unit.stats.current_hp
+		_apply_template(unit.stats, GameState.unit_template(unit_id))
+		unit.stats.strength = entry.get("str", unit.stats.strength)
+		unit.stats.defense = entry.get("def", unit.stats.defense)
+		unit.stats.current_hp = clampi(unit.stats.max_hp - missing, 1, unit.stats.max_hp)
+		unit.update_health_bar()
 
 # --- Turn flow -------------------------------------------------------------
 

@@ -1,74 +1,46 @@
 {
-	"Narrator": {"pick": "C", "options": {
-		"A": {"voice": "bm_george", "speed": 0.9},
-		"B": {"voice": "bf_emma", "speed": 0.9},
-		"C": {"voice": "bm_daniel", "speed": 0.9, "pitch": 0.95}}},
-	"Aldric": {"pick": "A", "options": {
-		"A": {"voice": "bm_lewis", "speed": 0.92},
-		"B": {"voice": "bm_daniel", "speed": 0.92, "pitch": 0.92},
-		"C": {"voice": "bm_george:0.5+bm_lewis:0.5", "speed": 0.92, "pitch": 0.95}}},
-	"Elara": {"pick": "B", "options": {
-		"A": {"voice": "bf_emma", "speed": 0.95},
-		"B": {"voice": "bf_isabella", "speed": 0.95},
-		"C": {"voice": "bf_emma:0.5+bf_alice:0.5", "speed": 0.95}}},
-	"Maud": {"pick": "C", "options": {
-		"A": {"voice": "bf_alice", "speed": 0.88, "pitch": 0.9},
-		"B": {"voice": "bf_isabella", "speed": 0.9, "pitch": 0.88},
-		"C": {"voice": "bf_lily", "speed": 0.88, "pitch": 0.86}}},
-	"Wat": {"pick": "A", "options": {
-		"A": {"voice": "bf_lily", "speed": 1.0, "pitch": 1.14},
-		"B": {"voice": "bf_alice", "speed": 1.0, "pitch": 1.16},
-		"C": {"voice": "bm_fable", "speed": 1.0, "pitch": 1.4}}},
-	"Gravedigger": {"pick": "B", "options": {
-		"A": {"voice": "bm_george", "speed": 0.88, "pitch": 0.86},
-		"B": {"voice": "bm_lewis", "speed": 0.88, "pitch": 0.9},
-		"C": {"voice": "bm_fable", "speed": 0.88, "pitch": 0.86}}},
-	"Father Osric": {"pick": "C", "options": {
-		"A": {"voice": "bm_fable", "speed": 0.82, "pitch": 0.94},
-		"B": {"voice": "bm_george:0.5+bm_fable:0.5", "speed": 0.82, "pitch": 0.9},
-		"C": {"voice": "bm_daniel", "speed": 0.8, "pitch": 0.88}}},
-	"Hungry Brigand": {"pick": "C", "options": {
-		"A": {"voice": "bm_daniel:0.5+bm_lewis:0.5", "speed": 1.0, "pitch": 0.93},
-		"B": {"voice": "bm_fable", "speed": 1.0, "pitch": 0.9},
-		"C": {"voice": "bm_lewis", "speed": 1.05, "pitch": 0.95}}},
-	"Thin Brigand": {"pick": "B", "options": {
-		"A": {"voice": "bm_fable", "speed": 1.05, "pitch": 1.1},
-		"B": {"voice": "bm_daniel", "speed": 1.05, "pitch": 1.1},
-		"C": {"voice": "bm_george", "speed": 1.05, "pitch": 1.12}}},
-	"Sick Man": {"pick": "C", "options": {
-		"A": {"voice": "bm_daniel", "speed": 0.78},
-		"B": {"voice": "bm_fable", "speed": 0.78},
-		"C": {"voice": "bm_lewis", "speed": 0.78, "pitch": 1.05, "pause": 0.9, "rest": 0.8, "volume": 0.75}}},
-	"Perrin": {"pick": "A", "options": {
-		"A": {"voice": "bf_alice", "speed": 0.93},
-		"B": {"voice": "bf_lily", "speed": 0.93},
-		"C": {"voice": "bf_emma", "speed": 0.95, "pitch": 1.05}}},
-	"Sergeant": {"pick": "A", "options": {
-		"A": {"voice": "bm_lewis:0.5+bm_george:0.5", "speed": 1.0, "pitch": 0.92},
-		"B": {"voice": "bm_fable", "speed": 0.98, "pitch": 0.88},
-		"C": {"voice": "bm_daniel", "speed": 1.0, "pitch": 0.88}}},
-	"Hobb": {"pick": "A", "options": {
-		"A": {"voice": "bm_fable", "speed": 0.94, "pitch": 0.95},
-		"B": {"voice": "bm_george", "speed": 0.95},
-		"C": {"voice": "bm_daniel", "speed": 0.94}}},
-	"Master Aylward": {"pick": "A", "options": {
-		"A": {"voice": "bm_george", "speed": 0.94},
-		"B": {"voice": "bm_fable", "speed": 0.9, "pitch": 0.95},
-		"C": {"voice": "bm_daniel", "speed": 0.9}}},
-	"Agnes": {"pick": "A", "options": {
-		"A": {"voice": "bf_emma", "speed": 0.9, "pitch": 0.98},
-		"B": {"voice": "bf_alice", "speed": 0.9},
-		"C": {"voice": "bf_lily", "speed": 0.9, "pitch": 0.95}}},
-	"Merchant": {"pick": "A", "options": {
-		"A": {"voice": "bm_daniel", "speed": 1.05, "pitch": 0.97},
-		"B": {"voice": "bm_lewis", "speed": 1.08},
-		"C": {"voice": "bm_george", "speed": 1.06, "pitch": 0.95}}},
-	"Corwin": {"pick": "A", "options": {
-		"A": {"voice": "bm_george:0.5+bm_fable:0.5", "speed": 0.86, "pitch": 0.93, "rest": 0.45},
-		"B": {"voice": "bm_fable", "speed": 0.86, "pitch": 0.9, "rest": 0.45},
-		"C": {"voice": "bm_lewis:0.5+bm_fable:0.5", "speed": 0.86, "pitch": 0.95, "rest": 0.45}}},
-	"Linnet": {"pick": "A", "options": {
-		"A": {"voice": "bf_lily", "speed": 0.9, "pitch": 1.2, "volume": 0.85},
-		"B": {"voice": "bf_alice", "speed": 0.9, "pitch": 1.2, "volume": 0.85},
-		"C": {"voice": "bf_emma", "speed": 0.9, "pitch": 1.24, "volume": 0.85}}}
+	"Perrin": {
+		"voice": "A young Englishwoman of about twenty with a plain northern English accent. Light, slightly husky voice. Natural, unpolished, like a real person talking, not a narrator."
+	},
+	"Elara": {
+		"voice": "An Englishwoman of about twenty-eight, clear and low-pitched voice, gentle British accent, worn out but steady. Speaks plainly, never theatrical."
+	},
+	"Corwin": {
+		"voice": "An English man in his late forties with a rural British accent. Deep, worn, gentle voice, rough from lack of sleep. Realistic film acting, not theatrical."
+	},
+	"Linnet": {
+		"voice": "A nine-year-old English girl with a British accent. Small, soft, sleepy voice. Natural and quiet, like a real child, not a cartoon."
+	},
+	"Aldric": {
+		"voice": "An English man of forty-five. Deep, rough, gravelly baritone with a plain northern British accent. Slow, blunt and tired. Natural, realistic film acting, not a narrator. Low, dry and weary.",
+		"steady": "I had a horse, and a sword, and a lord who told me what to do with them. I don't have the lord any more. I sleep better without him."
+	},
+	"Sergeant": {
+		"voice": "A middle-aged northern Englishman, an old soldier turned robber. Gravelly, flat, unhurried British voice. Natural and matter-of-fact, realistic film acting, not a villain."
+	},
+	"Agnes": {
+		"voice": "An Englishwoman of about thirty-five from a small country town. Soft, polite, worn-thin voice, rural British accent. Natural and hesitant, realistic film acting."
+	},
+	"Merchant": {
+		"voice": "An English tradesman of about fifty. Brisk, slightly nasal British voice, practical and on edge. Natural, realistic film acting, not theatrical."
+	},
+	"Hungry Brigand": {
+		"voice": "A rough young Englishman of about twenty-five, half starved. Hoarse working-class British voice. Natural, realistic film acting, not a narrator, never theatrical."
+	},
+	"Thin Brigand": {
+		"voice": "An English lad of about eighteen. Thin, reedy, nervous voice, rural British accent. Natural, realistic film acting, not a narrator, never theatrical."
+	},
+	"Gravedigger": {
+		"voice": "An old English labourer of about sixty-five. Dry, cracked, gravelly voice, broad country accent. Natural, realistic film acting, not a narrator, never theatrical."
+	},
+	"Maud": {
+		"voice": "An English village woman of about sixty. Sharp, tired, plain-spoken voice, rural British accent. Natural, realistic film acting, not a narrator, never theatrical."
+	},
+	"Wat": {
+		"voice": "An English village boy of about eleven. Small, hoarse, earnest voice, rural British accent. Like a real child, not a cartoon."
+	},
+	"Father Osric": {
+		"voice": "A frail old Englishman of eighty-five, a village priest. Rough, low, breathy male voice, thin and quavering with great age, slow, short of breath. Rural British accent. Kindly, hollow, worn out by grief. Natural, realistic film acting, not a narrator. Soft and loving, frighteningly calm.",
+		"steady": "Come in out of the cold, my son. I have kept a candle for every one of them. I know all of their names."
+	}
 }

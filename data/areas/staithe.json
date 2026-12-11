@@ -66,24 +66,12 @@
 				{
 					"once": "talked_staithe_elara",
 					"dialogue": "staithe_elara"
-				},
-				{
-					"dialogue": "staithe_elara_again"
 				}
 			]
 		},
 		{
 			"id": "perrin",
-			"sprite": "perrin",
-			"talk": [
-				{
-					"once": "talked_staithe_perrin",
-					"dialogue": "staithe_perrin"
-				},
-				{
-					"dialogue": "staithe_perrin_again"
-				}
-			]
+			"sprite": "perrin"
 		}
 	],
 	"props": [
@@ -92,16 +80,7 @@
 				8,
 				16
 			],
-			"sprite": "baker",
-			"talk": [
-				{
-					"once": "talked_staithe_hobb",
-					"dialogue": "staithe_hobb"
-				},
-				{
-					"dialogue": "staithe_hobb_again"
-				}
-			]
+			"sprite": "baker"
 		},
 		{
 			"pos": [
@@ -122,11 +101,8 @@
 			"sprite": "physician",
 			"talk": [
 				{
-					"once": "talked_staithe_aylward",
-					"dialogue": "staithe_aylward"
-				},
-				{
-					"dialogue": "staithe_aylward_again"
+					"once": "talked_staithe_physician",
+					"dialogue": "staithe_physician"
 				}
 			]
 		},
@@ -151,9 +127,6 @@
 				{
 					"once": "talked_staithe_agnes",
 					"dialogue": "staithe_agnes"
-				},
-				{
-					"dialogue": "staithe_agnes_again"
 				}
 			]
 		},
@@ -247,17 +220,6 @@
 		},
 		{
 			"pos": [
-				14,
-				25
-			],
-			"talk": [
-				{
-					"dialogue": "staithe_spade"
-				}
-			]
-		},
-		{
-			"pos": [
 				13,
 				15
 			],
@@ -275,50 +237,6 @@
 			"talk": [
 				{
 					"dialogue": "staithe_stall"
-				}
-			]
-		},
-		{
-			"pos": [
-				21,
-				15
-			],
-			"talk": [
-				{
-					"dialogue": "staithe_stall2"
-				}
-			]
-		},
-		{
-			"pos": [
-				22,
-				15
-			],
-			"talk": [
-				{
-					"dialogue": "staithe_stall2"
-				}
-			]
-		},
-		{
-			"pos": [
-				23,
-				15
-			],
-			"talk": [
-				{
-					"dialogue": "staithe_stall2"
-				}
-			]
-		},
-		{
-			"pos": [
-				18,
-				16
-			],
-			"talk": [
-				{
-					"dialogue": "staithe_well"
 				}
 			]
 		},
@@ -341,12 +259,7 @@
 				20
 			],
 			"sprite": "held",
-			"face": "up",
-			"talk": [
-				{
-					"dialogue": "staithe_held2"
-				}
-			]
+			"face": "up"
 		},
 		{
 			"pos": [
@@ -354,12 +267,7 @@
 				17
 			],
 			"sprite": "woman",
-			"face": "right",
-			"talk": [
-				{
-					"dialogue": "staithe_shopper"
-				}
-			]
+			"face": "right"
 		},
 		{
 			"pos": [
@@ -372,9 +280,6 @@
 				{
 					"once": "merchant_offer",
 					"dialogue": "staithe_merchant"
-				},
-				{
-					"dialogue": "staithe_merchant_again"
 				}
 			]
 		},

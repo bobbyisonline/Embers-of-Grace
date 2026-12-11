@@ -128,9 +128,6 @@ func stop_voice() -> void:
 		_voice.stop()
 		_set_ducked(false)
 
-func voice_seconds_left() -> float:
-	return _voice.stream.get_length() - _voice.get_playback_position() if _voice.playing else 0.0
-
 func _set_ducked(ducked: bool) -> void:
 	var bus := AudioServer.get_bus_index("MusicDuck")
 	if _duck:

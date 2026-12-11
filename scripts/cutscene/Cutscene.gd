@@ -182,19 +182,15 @@ func _play() -> void:
 			node.position.y = target_y + 14.0
 			rise.tween_property(node, "position:y", target_y, 1.4)
 		rise.tween_method(_set_text_alpha, 0.0, 1.0, 1.2)
-		if not card.get("title", false):
-			Sound.play_voice("Narrator", spoken_text(card))
 		await rise.finished
 
 		# Advance on a key press, or by itself once there's been time to read it
 		var reading_time: float = 3.0 + (card.get("text", "") as String).length() * 0.05
-		reading_time = maxf(reading_time, Sound.voice_seconds_left() + 0.8)
 		_waiting = true
 		var auto := get_tree().create_timer(reading_time)
 		auto.timeout.connect(func(): if _waiting: _advanced.emit())
 		await _advanced
 		_waiting = false
-		Sound.stop_voice()
 
 		var fade := create_tween()
 		fade.tween_method(_set_text_alpha, 1.0, 0.0, 0.7)
@@ -208,10 +204,6 @@ func _play() -> void:
 func _leave() -> void:
 	# Does nothing if we're already on the way out
 	GameState.run_action(data.get("next", {"type": "title"}))
-
-## What the narrator reads: the heading, a pause, then the text (tools/voice/list_lines.py must match)
-static func spoken_text(card: Dictionary) -> String:
-	return "%s. ... %s" % [card.heading, card.text] if card.has("heading") else card.text
 
 func _layout_card(card: Dictionary) -> void:
 	var is_title: bool = card.get("title", false)

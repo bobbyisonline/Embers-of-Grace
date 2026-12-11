@@ -40,6 +40,12 @@ Each chapter is a place changed by one person's ember, on the road north to Hall
 Dark and spare. No jokes, banter or comic relief: people are frightened, grieving or worn out, and they say little.
 Horror is stated plainly and left alone. Chapter 1 sets the standard.
 
+**Dialogue.** The model is the sick man in the chapel: "...Water. Is there... water?"
+- People say what they want or fear right now. They don't sum up their lives or explain the theme.
+- Most people say nothing. Show them in a caption, or leave them in the background.
+- No polished closing lines. Let a question go unanswered.
+- Three or four lines is a conversation. Once it's had, they don't need a second thing to say.
+
 ## Keeping it our own
 Christopher Buehlman's *Between Two Fires* also follows a fallen knight and a holy girl through the plague. To stay clear
 of it, avoid: France, Avignon and the Pope; a war in heaven, devils or angels; Aldric as a brigand; Elara as a child,

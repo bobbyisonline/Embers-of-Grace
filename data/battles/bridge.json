@@ -203,8 +203,7 @@
 	"goal_text": "Get Elara to the lantern",
 	"intro": "bridge_intro",
 	"turn_events": {
-		"3": "bridge_turn3",
-		"5": "bridge_turn5"
+		"3": "bridge_turn3"
 	},
 	"victory": {
 		"dialogue": "bridge_won",

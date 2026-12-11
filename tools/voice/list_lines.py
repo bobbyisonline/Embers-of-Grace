@@ -18,26 +18,21 @@ def voice_key(speaker, text):
     return f"{speaker.lower().replace(' ', '_')}_{hashlib.md5(text.encode('utf-8')).hexdigest()[:8]}"
 
 
-def all_lines():
-    """Yields (file name, speaker, text, where it's used), each recording once"""
+def all_lines(chapter=None):
+    """Yields (file name, speaker, text, where it's used, how to say it), each recording once.
+    With a chapter, such as "chapter2", only that file's lines."""
     seen = set()
     found = []
-    for path in sorted((ROOT / "data" / "cutscenes").glob("*.json")):
-        for card in json.loads(path.read_text(encoding="utf-8"))["cards"]:
-            if not card.get("title"):
-                # The heading is read first; must match spoken_text() in scripts/cutscene/Cutscene.gd
-                text = f"{card['heading']}. ... {card['text']}" if "heading" in card else card["text"]
-                found.append(("Narrator", text, path.stem))
-    for path in sorted((ROOT / "data" / "dialogue").glob("*.json")):
+    for path in sorted((ROOT / "data" / "dialogue").glob(f"{chapter or '*'}.json")):
         for scene, lines in json.loads(path.read_text(encoding="utf-8")).items():
             for line in lines:
-                if "text" in line:
-                    found.append((line.get("speaker", "Narrator"), line["text"], scene))
-    for speaker, text, where in found:
+                if "text" in line and "speaker" in line:   # captions aren't voiced
+                    found.append((line["speaker"], line["text"], scene, line.get("voice", "")))
+    for speaker, text, where, direction in found:
         key = voice_key(speaker, text)
         if key not in seen and any(c.isalpha() for c in text):   # nothing to say in "..."
             seen.add(key)
-            yield key, speaker, text, where
+            yield key, speaker, text, where, direction
 
 
 def has_recording(key):
@@ -50,5 +45,5 @@ if __name__ == "__main__":
         with open(sys.argv[1], "w", newline="", encoding="utf-8-sig") as f:
             out = csv.writer(f)
             out.writerow(["file", "speaker", "line", "scene", "recorded"])
-            out.writerows([*row, "yes" if has_recording(row[0]) else ""] for row in rows)
+            out.writerows([*row[:4], "yes" if has_recording(row[0]) else ""] for row in rows)
     print(f"{len(rows)} lines, {sum(has_recording(r[0]) for r in rows)} recorded")

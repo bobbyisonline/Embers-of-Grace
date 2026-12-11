@@ -22,6 +22,7 @@ EventBus="*res://autoload/EventBus.gd"
 GameState="*res://autoload/GameState.gd"
 Dialogue="*res://autoload/Dialogue.gd"
 Sound="*res://autoload/Sound.gd"
+GameMenu="*res://scripts/ui/GameMenu.gd"
 
 [display]
 

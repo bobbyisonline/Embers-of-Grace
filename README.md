@@ -49,6 +49,9 @@ The game starts at a title screen and plays straight through:
 | Exploration maps, NPCs, triggers | `data/areas/*.json` (map legend: `scripts/world/TileArt.gd`) |
 | Battles (map, units, goal, events) | `data/battles/*.json` |
 | Unit stats | `data/units.json` |
+| Party members and their starting gear | `data/party.json` |
+| Items and equipment (stat bonuses, who can use them) | `data/items.json` |
+| Compendium entries (unlocked by story flags) | `data/compendium.json` |
 | Text-card cutscenes | `data/cutscenes/*.json` |
 | Music, and which track plays where | `assets/music/README.md` |
 | Voice recordings | `assets/voice/README.md` |
@@ -80,7 +83,16 @@ All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `
 - **WASD / Arrow Keys**: Move camera
 - **SPACE**: End player turn
 - **ESC**: Deselect unit
-- **O**: Music and voice volume
+- **Tab / M** (or **Esc** while exploring): open the menu: Party (equipment), Items, Compendium, Save, Load, Settings
+- **Q / E** in the menu: switch companion or compendium section
+- **O**: Settings (volume, text speed, fullscreen)
+
+## Menus and saving
+
+The game opens on a painted title screen (`scripts/art/TitleArt.gd`) with Continue, New Game, Load Game,
+Settings and Quit. In game, the menu (`scripts/ui/GameMenu.gd`) pauses play. Equipment can be changed at any time,
+including on your turn in battle, where it takes effect at once. You can save in three slots while exploring. The
+game also autosaves each time you arrive in an area. Saves are JSON files in `user://saves/`.
 
 ## Project Structure
 

@@ -13,7 +13,8 @@ extends CanvasLayer
 ##   {"speaker": "Aldric", "choice": [{"text": "...", "set"?: "flag", "then"?: "dialogue_id"}, ...]}
 ##                                         the player picks one; "then" plays, and these lines carry on
 ## Any line may have "if": a condition (see GameState.check); it's skipped when that doesn't hold.
-## Speech and captions play a voice recording if there is one (see Sound.play_voice).
+## Speech plays a voice recording if there is one (see Sound.play_voice). Captions are never voiced.
+## A spoken line may have "voice": how the generated recording should say it (see tools/voice/generate.py).
 ## Any line may also carry "set": "flag" or "give": "item".
 
 signal _advanced
@@ -284,8 +285,8 @@ func _play_sequence(lines: Array) -> void:
 		_arrow.visible = false
 		_panel.visible = true
 		_accept_after_msec = Time.get_ticks_msec() + 150
-		if line.has("text"):
-			Sound.play_voice(line.get("speaker", "Narrator"), line.text)
+		if style == "speech":
+			Sound.play_voice(line.speaker, line.text)
 		await _advanced
 		Sound.stop_voice()
 
@@ -364,7 +365,7 @@ func _process(delta: float) -> void:
 		if is_active and _options.is_empty():
 			_arrow.modulate.a = 0.5 + 0.5 * sin(Time.get_ticks_msec() / 150.0)
 		return
-	_chars += delta * CHARS_PER_SECOND
+	_chars += delta * CHARS_PER_SECOND * GameState.text_speed
 	_text_label.visible_characters = int(_chars)
 	if _text_label.visible_characters >= _text_label.get_total_character_count():
 		_finish_typing()

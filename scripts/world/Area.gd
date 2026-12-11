@@ -63,6 +63,9 @@ func _ready() -> void:
 	# pops up mid-walk. The title card plays at the same time, above the box.
 	player.frozen = _has_on_enter()
 	await get_tree().create_timer(0.35).timeout
+	# Autosave on arrival, before anything that happens here
+	if not GameState.is_transitioning:
+		GameState.autosave()
 	await _run_on_enter()
 	player.frozen = false
 
@@ -212,6 +215,10 @@ func _spawn_player() -> void:
 	var spawns: Dictionary = data.get("spawns", {})
 	var spawn = spawns.get(GameState.current_spawn, spawns.get("start", [1, 1]))
 	player.position = (Vector2(spawn[0], spawn[1]) + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
+	# Loading a save puts Aldric back exactly where he stood
+	if GameState.pending_position != null:
+		player.position = GameState.pending_position
+		GameState.pending_position = null
 	entities.add_child(player)
 
 	# Keep the camera inside the map; on an axis where the map is smaller
@@ -279,13 +286,17 @@ func _build_ui() -> void:
 		ui.add_child(_title_card)
 
 	var hint := Label.new()
-	hint.text = "WASD / Arrows: walk     E / Space: talk, examine     O: sound"
+	hint.text = "WASD / Arrows: walk     E / Space: talk, examine     Tab / Esc: menu"
 	hint.position = Vector2(32, 680)
 	hint.add_theme_font_size_override("font_size", 16)
 	hint.add_theme_color_override("font_color", Color(1, 1, 1, 0.55))
 	hint.add_theme_constant_override("outline_size", 4)
 	hint.add_theme_color_override("font_outline_color", Color.BLACK)
 	ui.add_child(hint)
+
+## Where Aldric stands, for a save
+func save_position() -> Vector2:
+	return player.position
 
 # --- Running ---------------------------------------------------------------
 

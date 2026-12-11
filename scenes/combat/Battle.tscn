@@ -102,7 +102,7 @@ theme_override_colors/font_color = Color(1, 1, 1, 0.6)
 theme_override_colors/font_outline_color = Color(0, 0, 0, 1)
 theme_override_constants/outline_size = 4
 theme_override_font_sizes/font_size = 15
-text = "Click a unit to act  ·  Hover a unit for stats  ·  Space/Enter: end turn  ·  Esc: back  ·  WASD/Arrows: pan camera"
+text = "Click a unit to act  ·  Hover a unit for stats  ·  Space/Enter: end turn  ·  Esc: back  ·  Tab: menu  ·  WASD/Arrows: pan camera"
 
 [node name="Banner" type="Label" parent="UI"]
 anchors_preset = 15

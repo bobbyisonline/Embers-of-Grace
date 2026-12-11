@@ -40,9 +40,6 @@
 				{
 					"once": "talked_toll_linnet",
 					"dialogue": "toll_linnet"
-				},
-				{
-					"dialogue": "toll_linnet_again"
 				}
 			]
 		},
