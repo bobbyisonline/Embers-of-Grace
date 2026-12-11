@@ -1,0 +1,16 @@
+{
+	"aldric": {"name": "Aldric", "sprite": "knight", "weapon": "SWORD", "hp": 28, "str": 6, "def": 5, "spd": 7, "move": 5, "range": 1, "crit": 10, "dodge": 12},
+	"elara": {"name": "Elara", "sprite": "cleric", "weapon": "STAFF", "hp": 20, "str": 1, "def": 3, "spd": 6, "faith": 6, "move": 4, "range": 2, "crit": 0, "dodge": 15, "grace": 5},
+
+	"brigand_axe": {"name": "Brigand", "sprite": "brigand", "weapon": "AXE", "hp": 14, "str": 9, "def": 2, "spd": 5, "move": 4, "range": 1, "crit": 5, "dodge": 5},
+	"brigand_lance": {"name": "Brigand", "sprite": "brigand2", "weapon": "LANCE", "hp": 14, "str": 8, "def": 2, "spd": 5, "move": 4, "range": 1, "crit": 5, "dodge": 5},
+	"risen": {"name": "Risen", "sprite": "risen", "weapon": "BOW", "hp": 14, "str": 8, "def": 1, "spd": 3, "move": 3, "range": 1, "crit": 0, "dodge": 0},
+	"osric": {"name": "Father Osric", "sprite": "priest", "weapon": "RELIC", "hp": 30, "str": 10, "def": 3, "spd": 5, "move": 3, "range": 1, "crit": 5, "dodge": 5},
+
+	"perrin": {"name": "Perrin", "sprite": "perrin", "weapon": "LANCE", "hp": 26, "str": 6, "def": 5, "spd": 6, "move": 5, "range": 1, "crit": 5, "dodge": 17},
+	"deserter": {"name": "Deserter", "sprite": "deserter", "weapon": "SWORD", "hp": 16, "str": 9, "def": 3, "spd": 6, "move": 4, "range": 1, "crit": 5, "dodge": 5},
+	"deserter_axe": {"name": "Deserter", "sprite": "deserter_axe", "weapon": "AXE", "hp": 16, "str": 8, "def": 2, "spd": 4, "move": 4, "range": 1, "crit": 5, "dodge": 0},
+	"deserter_bow": {"name": "Deserter", "sprite": "deserter_bow", "weapon": "BOW", "hp": 12, "str": 7, "def": 1, "spd": 5, "move": 4, "range": 2, "crit": 5, "dodge": 10},
+	"held": {"name": "Held", "sprite": "held", "weapon": "BOW", "hp": 12, "str": 7, "def": 0, "spd": 3, "move": 3, "range": 1, "crit": 0, "dodge": 0},
+	"tollkeeper": {"name": "Tollkeeper", "sprite": "tollkeeper", "weapon": "LANCE", "hp": 30, "str": 9, "def": 4, "spd": 5, "move": 3, "range": 1, "crit": 5, "dodge": 5}
+}

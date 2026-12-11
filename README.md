@@ -4,7 +4,9 @@ A tactical turn-based RPG set during the Black Plague in 14th century England, b
 
 ## Story
 
-Follow the journey of Sir Aldric, a dishonored knight turned brigand, and Elara, a mysterious girl believed to carry divine grace, as they navigate a dying land plagued by cosmic horrors and human cruelty.
+England, 1349. Six hundred years of Grace burned in a single flame at Hallowmere, until it broke. Its embers are falling across a country already dying of plague, and each gives whoever picks it up one kind of miracle, at a price. Elara, one of the women who kept the flame, means to carry them home before her own ember burns her out. Aldric, a knight who obeyed one terrible order too many, has a horse, a sword, and a wooden bird that won't go cold.
+
+The full outline is in `docs/STORY.md`.
 
 ## Current Status
 
@@ -16,7 +18,7 @@ Follow the journey of Sir Aldric, a dishonored knight turned brigand, and Elara,
 - Unit movement with pathfinding (A* algorithm)
 - Turn-based combat flow (player/enemy phases)
 - Basic unit stats system (HP, Strength, Defense, Speed, Faith, Luck)
-- Weapon triangle advantage system (Sword > Axe > Lance > Sword)
+- Weapons with might, weight, critical chance and quality (no weapon triangle)
 - Movement range calculation with terrain costs
 - Attack range display and targeting
 - State machine for combat actions
@@ -31,6 +33,34 @@ The current build includes a combat test scene with:
 - Interactive grid with click-to-move/attack
 - Turn management (SPACE to end turn)
 - Camera controls (WASD/Arrow keys)
+
+## The Story So Far (two chapters, ~50 minutes)
+
+The game starts at a title screen and plays straight through:
+
+- **Chapter 1, Ashby** (`docs/FIRST_20_MINUTES.md`): prologue → the Ditch Road (exploration + tutorial fight) → Ashby village → the chapel → the night battle
+- **Chapter 2, The Toll** (`docs/CHAPTER_2.md`): the River Road (exploration + fight) → Staithe → the tollhouse (a choice) → the bridge battle → ending
+
+**Most story content is plain JSON in `data/`. You can edit it without touching code:**
+
+| What | Where |
+|------|-------|
+| Dialogue (every line in the game) | `data/dialogue/chapter1.json`, `chapter2.json` (line types: `autoload/Dialogue.gd`) |
+| Exploration maps, NPCs, triggers | `data/areas/*.json` (map legend: `scripts/world/TileArt.gd`) |
+| Battles (map, units, goal, events) | `data/battles/*.json` |
+| Unit stats | `data/units.json` |
+| Party members and their starting gear | `data/party.json` |
+| Items and equipment (stat bonuses, who can use them) | `data/items.json` |
+| Compendium entries (unlocked by story flags) | `data/compendium.json` |
+| Text-card cutscenes | `data/cutscenes/*.json` |
+| Music, and which track plays where | `assets/music/README.md` |
+| Voice recordings | `assets/voice/README.md` |
+
+**Debug jumps** (when `DEBUG_MODE` is on in `scripts/core/Constants.gd`): F2 prologue · F3 road · F4 road fight ·
+F5 Ashby · F6 chapel · F7 night fight · F8 ending of Chapter 1 ·
+F9 River Road · F10 Staithe · F11 tollhouse · F12 bridge fight · F1 ending of Chapter 2. Press **T** on the title screen for the old combat test.
+
+All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `scripts/world/TileArt.gd`).
 
 ## How to Run
 
@@ -53,6 +83,16 @@ The current build includes a combat test scene with:
 - **WASD / Arrow Keys**: Move camera
 - **SPACE**: End player turn
 - **ESC**: Deselect unit
+- **Tab / M** (or **Esc** while exploring): open the menu: Party (equipment), Items, Compendium, Save, Load, Settings
+- **Q / E** in the menu: switch companion or compendium section
+- **O**: Settings (volume, text speed, fullscreen)
+
+## Menus and saving
+
+The game opens on a painted title screen (`scripts/art/TitleArt.gd`) with Continue, New Game, Load Game,
+Settings and Quit. In game, the menu (`scripts/ui/GameMenu.gd`) pauses play. Equipment can be changed at any time,
+including on your turn in battle, where it takes effect at once. You can save in three slots while exploring. The
+game also autosaves each time you arrive in an area. Saves are JSON files in `user://saves/`.
 
 ## Project Structure
 
@@ -88,7 +128,7 @@ See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for detailed organization.
 ### Unit System
 - Stats-based combat (Strength vs Defense)
 - Movement range calculation via BFS
-- Weapon types and advantage system
+- Weapon might, weight and quality
 - Critical hits and dodge mechanics
 - Level-up system with growth rates
 - Grace system for Elara (unique abilities)

@@ -1,0 +1,19 @@
+{
+	"Aldric": {"portrait": "aldric", "color": "#9fb6e8"},
+	"Elara": {"portrait": "elara", "color": "#f2c46b"},
+	"Wat": {"portrait": "wat", "color": "#b9cf8a"},
+	"Maud": {"portrait": "maud", "color": "#d9a3ad"},
+	"Gravedigger": {"portrait": "gravedigger", "color": "#bdb6a8"},
+	"Hungry Brigand": {"portrait": "brigand_hungry", "color": "#e08a6a"},
+	"Thin Brigand": {"portrait": "brigand_thin", "color": "#d2b36e"},
+	"Sick Man": {"portrait": "sick_man", "color": "#c8c2ae"},
+	"Father Osric": {"portrait": "osric", "color": "#e05a50"},
+	"Perrin": {"portrait": "perrin", "color": "#e0b25a"},
+	"Sergeant": {"portrait": "sergeant", "color": "#a9b58a"},
+	"Hobb": {"portrait": "hobb", "color": "#e8a27a"},
+	"Master Aylward": {"portrait": "aylward", "color": "#d58a94"},
+	"Agnes": {"portrait": "agnes", "color": "#b4c690"},
+	"Merchant": {"portrait": "merchant", "color": "#8fb0e6"},
+	"Corwin": {"portrait": "corwin", "color": "#86c4b4"},
+	"Linnet": {"portrait": "linnet", "color": "#f0dca4"}
+}

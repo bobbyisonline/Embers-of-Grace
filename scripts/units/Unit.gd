@@ -13,11 +13,17 @@ signal action_completed()
 @export var stats: UnitStats
 @export var is_player_controlled: bool = true
 @export var sprite_texture: Texture2D
+## A CharacterArt kind; when set, the sprite is an animated character sheet
+var sprite_kind: String = ""
+var anim: CharAnimator
 
 var grid_position: Vector2i = Vector2i.ZERO
 var has_acted_this_turn: bool = false
 var has_moved_this_turn: bool = false
 var is_selected: bool = false
+
+const PARTY_COLOR := Color(0.36, 0.72, 1.0)
+const ENEMY_COLOR := Color(1.0, 0.3, 0.24)
 
 @onready var sprite: Sprite2D = $Sprite2D
 @onready var health_bar: ProgressBar = $HealthBar
@@ -30,21 +36,63 @@ func _ready() -> void:
 
 ## Initialize visual components
 func _initialize_visuals() -> void:
-	if sprite and sprite_texture:
+	if sprite and sprite_kind != "" and CharacterArt.has_kind(sprite_kind):
+		# Feet near the bottom of the cell, drawn at 2x so pixels stay square
+		sprite.position = Vector2(Constants.GRID_CELL_SIZE / 2.0, Constants.GRID_CELL_SIZE - 7.0)
+		# Face the camera at rest, like classic tactics map sprites; turn to walk
+		anim = CharAnimator.attach(sprite, sprite_kind, "down", 2.0)
+		anim.rest_facing = "down"
+	elif sprite and sprite_texture:
 		sprite.texture = sprite_texture
 	if health_bar:
 		health_bar.max_value = stats.max_hp
 		health_bar.value = stats.current_hp
+		var back := StyleBoxFlat.new()
+		back.bg_color = Color(0.05, 0.04, 0.05)
+		back.border_color = Color(0.05, 0.04, 0.05)
+		back.set_border_width_all(1)
+		health_bar.add_theme_stylebox_override("background", back)
+		var fill := StyleBoxFlat.new()
+		fill.bg_color = team_color()
+		fill.border_color = Color(0.05, 0.04, 0.05)
+		fill.set_border_width_all(1)
+		health_bar.add_theme_stylebox_override("fill", fill)
+
+	# Night battles darken everything; these stay bright
+	var unlit := CanvasItemMaterial.new()
+	unlit.light_mode = CanvasItemMaterial.LIGHT_MODE_UNSHADED
+	var ring := Node2D.new()
+	ring.material = unlit
+	ring.draw.connect(_draw_team_ring.bind(ring))
+	add_child(ring)
+	move_child(ring, 0)
+	if health_bar:
+		health_bar.material = unlit
+
+func team_color() -> Color:
+	return PARTY_COLOR if is_player_controlled else ENEMY_COLOR
+
+## A ring on the ground says whose side a unit is on: blue for the party, red for enemies
+func _draw_team_ring(ring: Node2D) -> void:
+	var center := Vector2(Constants.GRID_CELL_SIZE / 2.0, Constants.GRID_CELL_SIZE - 10.0)
+	ring.draw_set_transform(center, 0.0, Vector2(1.0, 0.42))
+	ring.draw_circle(Vector2.ZERO, 25.0, Color(team_color(), 0.4))
+	ring.draw_arc(Vector2.ZERO, 25.0, 0.0, TAU, 40, Color(0.04, 0.03, 0.04, 0.85), 7.0)
+	ring.draw_arc(Vector2.ZERO, 25.0, 0.0, TAU, 40, team_color(), 4.0)
+	ring.draw_set_transform(Vector2.ZERO)
 
 ## Connect to event bus signals
 func _connect_signals() -> void:
 	died.connect(_on_died)
 
 ## Set unit's position on the grid
-func set_grid_position(new_pos: Vector2i) -> void:
+func set_grid_position(new_pos: Vector2i, update_visual: bool = true) -> void:
 	var old_pos = grid_position
 	grid_position = new_pos
-	position = Vector2(new_pos.x * Constants.GRID_CELL_SIZE, new_pos.y * Constants.GRID_CELL_SIZE)
+
+	# Only update visual position if requested (for instant placement)
+	if update_visual:
+		position = Vector2(new_pos.x * Constants.GRID_CELL_SIZE, new_pos.y * Constants.GRID_CELL_SIZE)
 
 	if old_pos != new_pos:
 		moved.emit(old_pos, new_pos)
@@ -69,25 +117,18 @@ func get_attack_range() -> Array[Vector2i]:
 
 	return cells
 
-## Move unit to target position with animation
-func move_to(target_pos: Vector2i) -> void:
+## Move unit to target position with animation.
+## If a path is given, the unit walks it step by step instead of sliding straight there.
+func move_to(target_pos: Vector2i, path: Array = []) -> void:
 	has_moved_this_turn = true
 
-	# Calculate target world position
-	var target_world_pos = Vector2(
-		target_pos.x * Constants.GRID_CELL_SIZE,
-		target_pos.y * Constants.GRID_CELL_SIZE
-	)
-
-	# Smooth movement using Tween
+	# GridManager already set our grid_position, just animate the visual
+	var steps: Array = path.slice(1) if path.size() > 1 else [target_pos]
 	var tween = create_tween()
-	tween.set_ease(Tween.EASE_IN_OUT)
-	tween.set_trans(Tween.TRANS_QUAD)
-	tween.tween_property(self, "position", target_world_pos, 0.3)
+	for step in steps:
+		var world_pos = Vector2(step.x * Constants.GRID_CELL_SIZE, step.y * Constants.GRID_CELL_SIZE)
+		tween.tween_property(self, "position", world_pos, 0.09 if steps.size() > 1 else 0.3)
 	await tween.finished
-
-	# Update grid position after animation
-	grid_position = target_pos
 
 	action_completed.emit()
 
@@ -127,17 +168,9 @@ func attack(target: Unit) -> void:
 	has_acted_this_turn = true
 	action_completed.emit()
 
-## Calculate damage dealt to target
+## Calculate damage dealt to target: strength plus the weapon's might, less the target's defense
 func calculate_damage(target: Unit) -> int:
-	var base_damage = stats.strength
-	var defense = target.stats.defense
-
-	# Weapon triangle advantage/disadvantage
-	var advantage = get_weapon_advantage(target)
-	base_damage += advantage
-
-	# Apply defense
-	var final_damage = max(0, base_damage - defense)
+	var final_damage: int = max(0, stats.strength + stats.might - target.stats.defense)
 
 	# Critical hit check
 	var crit_roll = randf() * 100
@@ -147,29 +180,6 @@ func calculate_damage(target: Unit) -> int:
 			print("[Combat] Critical hit! Damage tripled.")
 
 	return final_damage
-
-## Get weapon triangle advantage against target
-func get_weapon_advantage(target: Unit) -> int:
-	var my_weapon = stats.weapon_type
-	var their_weapon = target.stats.weapon_type
-
-	# Sword > Axe > Lance > Sword
-	if my_weapon == Constants.WeaponType.SWORD and their_weapon == Constants.WeaponType.AXE:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-	elif my_weapon == Constants.WeaponType.AXE and their_weapon == Constants.WeaponType.LANCE:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-	elif my_weapon == Constants.WeaponType.LANCE and their_weapon == Constants.WeaponType.SWORD:
-		return Constants.WEAPON_ADVANTAGE_BONUS
-
-	# Check disadvantage
-	if my_weapon == Constants.WeaponType.AXE and their_weapon == Constants.WeaponType.SWORD:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-	elif my_weapon == Constants.WeaponType.LANCE and their_weapon == Constants.WeaponType.AXE:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-	elif my_weapon == Constants.WeaponType.SWORD and their_weapon == Constants.WeaponType.LANCE:
-		return Constants.WEAPON_DISADVANTAGE_PENALTY
-
-	return 0
 
 ## Take damage from attack
 func take_damage(amount: int) -> void:
@@ -182,6 +192,8 @@ func take_damage(amount: int) -> void:
 		_show_damage_text("MISS", Color.GRAY)
 		return
 
+	if has_meta("cannot_fall"):
+		amount = min(amount, stats.current_hp - 1)
 	var died_from_damage = stats.take_damage(amount)
 	damaged.emit(amount)
 	EventBus.unit_damaged.emit(self, amount, stats.current_hp)
@@ -201,11 +213,40 @@ func heal(amount: int) -> void:
 	var actual_healed = stats.heal(amount)
 	EventBus.unit_healed.emit(self, actual_healed)
 	update_health_bar()
+	_show_damage_text("+%d" % actual_healed, Color(0.4, 1.0, 0.5))
+	if sprite:
+		sprite.modulate = Color(1.4, 1.6, 1.2)
+		create_tween().tween_property(sprite, "modulate", Color.WHITE, 0.5)
+
+## Spend Grace to heal an ally (Elara)
+func heal_ally(target: Unit) -> void:
+	if not stats.use_grace(Constants.GRACE_COST_HEAL):
+		return
+	if sprite:
+		var glow = create_tween()
+		glow.tween_property(sprite, "modulate", Color(1.8, 1.6, 0.9), 0.25)
+		glow.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+		await glow.finished
+	target.heal(Constants.GRACE_HEAL_BASE + stats.faith)
+	EventBus.grace_used.emit("heal", Constants.GRACE_COST_HEAL)
+	has_acted_this_turn = true
+	has_moved_this_turn = true
 
 ## Kill this unit
 func die() -> void:
+	print("[Unit] %s is dying at position %s" % [stats.unit_name, grid_position])
+
+	# Remove selection visual if selected
+	deselect()
+
 	died.emit()
 	EventBus.unit_died.emit(self)
+
+	# Remove from grid tracking immediately (before animation)
+	# This prevents dead units from blocking cells
+	var grid_manager = get_parent()
+	if grid_manager and grid_manager.has_method("remove_unit"):
+		grid_manager.remove_unit(self)
 
 	# Death animation: fade out and shrink
 	var tween = create_tween()
@@ -222,6 +263,9 @@ func die() -> void:
 func start_turn() -> void:
 	has_acted_this_turn = false
 	has_moved_this_turn = false
+
+	if Constants.DEBUG_MODE:
+		print("[Unit] %s turn reset - can_act: true, can_move: true" % stats.unit_name)
 
 	# Restore some grace points at turn start for Elara
 	if stats.has_grace:
@@ -240,17 +284,10 @@ func update_health_bar() -> void:
 	if health_bar:
 		health_bar.value = stats.current_hp
 
-		# Color code based on HP percentage
-		var hp_percent = float(stats.current_hp) / float(stats.max_hp)
-		if hp_percent > 0.5:
-			health_bar.modulate = Color.GREEN
-		elif hp_percent > 0.25:
-			health_bar.modulate = Color.YELLOW
-		else:
-			health_bar.modulate = Color.RED
-
 ## Visual feedback for selection
 func select() -> void:
+	if is_selected:
+		return
 	is_selected = true
 
 	# Create selection ring
@@ -262,8 +299,8 @@ func select() -> void:
 	selection_ring.z_index = -1
 	add_child(selection_ring)
 
-	# Pulsing animation
-	var tween = create_tween()
+	# Pulsing animation (bound to the ring so it stops when the ring is freed)
+	var tween = selection_ring.create_tween()
 	tween.set_loops()
 	tween.tween_property(selection_ring, "modulate:a", 0.3, 0.5)
 	tween.tween_property(selection_ring, "modulate:a", 0.8, 0.5)

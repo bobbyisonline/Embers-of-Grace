@@ -30,13 +30,9 @@
 - **Brigand (Red, Axe)**: Enemy melee unit
 - **Raider (Red, Lance)**: Enemy melee unit
 
-### Weapon Triangle
-- Sword beats Axe (+2 damage)
-- Axe beats Lance (+2 damage)
-- Lance beats Sword (+2 damage)
-
 ### Combat Mechanics
-- Damage = Attacker's Strength - Defender's Defense
+- Damage = Attacker's Strength + Weapon Might - Defender's Defense
+- Each point of gear weight costs 2 Dodge
 - Critical hits possible (damage x3)
 - Dodge chance based on unit stats
 - Unit dies when HP reaches 0
@@ -47,7 +43,7 @@
 ✅ Grid-based movement system
 ✅ Pathfinding (A* algorithm)
 ✅ Turn-based combat flow
-✅ Attack calculations with weapon triangle
+✅ Attack calculations with weapon might
 ✅ Unit stats and health tracking
 ✅ Visual feedback (highlights, health bars)
 ✅ Event-driven architecture
@@ -131,7 +127,6 @@ With debug mode on, you'll see console output for:
 - Check that `is_occupied` is being set correctly
 
 ### Attack does no damage
-- Check weapon types (weapon triangle may give disadvantage)
 - Verify unit stats in UnitStats resource
 - Look for dodge/critical hit messages in console
 

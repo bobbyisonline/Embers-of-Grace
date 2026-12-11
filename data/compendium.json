@@ -1,0 +1,305 @@
+{
+	"categories": ["People", "Places", "Embers", "The Road"],
+	"entries": [
+		{
+			"id": "aldric",
+			"category": "People",
+			"title": "Aldric",
+			"portrait": "aldric",
+			"if": "",
+			"text": "Once a knight. His lord set him to keep the gate of a sick village and let nobody out. He kept it forty days, until there was no one left inside, then hung his spurs on the gatepost and rode off.",
+			"more": [
+				{"if": "visited_river_road", "text": "He told Elara he would see her as far as the next town, and no farther."},
+				{"if": "merchant_offer", "text": "At Staithe a merchant offered him a shilling a day to guard wagons to the coast."},
+				{"if": "staithe_freed,merchant_offer", "text": "The wagons left at dusk. He was on the bridge."},
+				{"if": "told_thornby", "text": "At Staithe, he spoke about the gate for the first time."}
+			]
+		},
+		{
+			"id": "elara",
+			"category": "People",
+			"title": "Elara",
+			"portrait": "elara",
+			"if": "met_elara",
+			"text": "She kept the flame at Hallowmere, and walked south alone. Now she nurses the sick and heals with an ember. Each healing costs her time she has left, and turns another lock of her hair white.",
+			"more": [
+				{"if": "met_elara", "text": "She is going north with every ember she can carry, and wanted a sword for the road. Aldric told her to find a better man."},
+				{"if": "night_survived", "text": "When Osric's light went out, she closed her hand on what was left of it. It hurt her."},
+				{"if": "talked_river_elara", "text": "On the river road she wouldn't eat. She said she would only bring it up."},
+				{"if": "staithe_freed", "text": "At Staithe, one woman came to kiss her hands and a man came to spit at her feet. She stood still for both."}
+			]
+		},
+		{
+			"id": "wat",
+			"category": "People",
+			"title": "Wat",
+			"portrait": "wat",
+			"if": "talked_wat",
+			"text": "A boy in Ashby selling mouldy bread. Aldric had no penny, and Wat gave him the loaf anyway. His mother is dead. He coughs, and hides it.",
+			"more": [
+				{"if": "night_survived", "text": "He had the fever under his shirt and made Elara promise not to say. He was among the dead who walked that night."}
+			]
+		},
+		{
+			"id": "maud",
+			"category": "People",
+			"title": "Maud",
+			"portrait": "maud",
+			"if": "talked_maud",
+			"text": "A woman of Ashby. She saw Father Osric pick up the light in the churchyard, and tells anyone who will listen. She told Aldric to bar his door.",
+			"more": [
+				{"if": "visited_river_road", "text": "When Ashby's dead were burned, she helped Aldric with most of the names."}
+			]
+		},
+		{
+			"id": "gravedigger",
+			"category": "People",
+			"title": "The Gravedigger",
+			"portrait": "gravedigger",
+			"if": "talked_gravedigger",
+			"text": "Ashby's gravedigger. He stopped counting the dead at forty, and then stopped counting the days. He has given up praying over them."
+		},
+		{
+			"id": "osric",
+			"category": "People",
+			"title": "Father Osric",
+			"portrait": "osric",
+			"if": "met_elara",
+			"text": "The priest at Ashby. He buried forty of his people, then found an ember. Elara came a day too late to take it from him.",
+			"more": [
+				{"if": "talked_maud", "text": "He picked it up in the churchyard, then stood on the green all night saying the names of the dead in the order they were buried. In the morning he walked into the wood."},
+				{"if": "night_survived", "text": "He asked for his dead back, and they came. When his light went out, they lay down."}
+			]
+		},
+		{
+			"id": "perrin",
+			"category": "People",
+			"title": "Perrin",
+			"portrait": "perrin",
+			"if": "perrin_joined",
+			"text": "A guard from the bridge at Staithe who walked off the job. She carries a lance. Deserters had her cornered on the river road for her coat and boots.",
+			"more": [
+				{"if": "river_after_seen", "text": "She asked twice whether the dead men would get up. Her mother is in Staithe."},
+				{"if": "talked_river_perrin", "text": "Her mother died the first night, with Perrin holding her hand. Then she asked whether Perrin had eaten."},
+				{"if": "passed_mother", "text": "Her mother still lays three places at the table. Perrin would not stop outside the house."},
+				{"if": "staithe_freed", "text": "She caught them up on the north road at the second milestone, with earth under her nails."}
+			]
+		},
+		{
+			"id": "agnes",
+			"category": "People",
+			"title": "Agnes",
+			"portrait": "agnes",
+			"if": "talked_staithe_agnes",
+			"text": "A woman of Staithe. Her father died, and is still talking. He keeps asking her how long. Elara told her to tell him tonight.",
+			"more": [
+				{"if": "staithe_freed", "text": "She buried him the next morning, before breakfast."}
+			]
+		},
+		{
+			"id": "merchant",
+			"category": "People",
+			"title": "The Merchant",
+			"portrait": "merchant",
+			"if": "merchant_offer",
+			"text": "A merchant in Staithe with two wagons bound for the coast. He wants to be gone by dusk, and wants a sword with him. He pays a shilling a day.",
+			"more": [
+				{"if": "staithe_freed", "text": "The wagons left at dusk, with an empty place on the second one."}
+			]
+		},
+		{
+			"id": "corwin",
+			"category": "People",
+			"title": "Corwin",
+			"portrait": "corwin",
+			"if": "tried_bridge",
+			"text": "He keeps the toll at Staithe, and lights the lantern at the far end of the bridge.",
+			"more": [
+				{"if": "talked_corwin", "text": "His daughter was dying, with an hour left. He picked up an ember and said: let nobody cross over. He only meant her."},
+				{"if": "told_thornby", "text": "Aldric told him about the gate at Thornby. He stepped away from the door and let them go."},
+				{"if": "toll_refused", "text": "Aldric told him they were putting out the light. He took the boathook down from the wall."},
+				{"if": "staithe_freed,told_thornby", "text": "On the bridge he called after his neighbours, telling them to go home."},
+				{"if": "staithe_freed,!told_thornby", "text": "Afterwards he didn't come to his door. Aldric left three pennies on the sill."}
+			]
+		},
+		{
+			"id": "linnet",
+			"category": "People",
+			"title": "Linnet",
+			"portrait": "linnet",
+			"if": "talked_corwin",
+			"text": "Corwin's daughter, in her bed in the tollhouse. She was dying when the ember fell, and has been dying for nineteen days.",
+			"more": [
+				{"if": "talked_toll_linnet", "text": "It hurts. She asked Aldric not to tell her father."},
+				{"if": "staithe_freed", "text": "When the lantern went out, she told her father she was tired. He told her to go to sleep."}
+			]
+		},
+		{
+			"id": "ditch_road",
+			"category": "Places",
+			"title": "The Ditch Road",
+			"if": "visited_ditch_road",
+			"text": "A muddy road running east to Ashby. A merchant's cart lies stripped in the ditch, the ox still in its traces. The crows don't bother to fly off.",
+			"more": [
+				{"if": "brigands_dead", "text": "Two men died there over Aldric's horse."}
+			]
+		},
+		{
+			"id": "ashby",
+			"category": "Places",
+			"title": "Ashby",
+			"if": "visited_ashby",
+			"text": "A village on the north road. Red crosses on the doors. The south road is blocked with carts and thorn.",
+			"more": [
+				{"if": "night_survived", "text": "On the night Aldric came, its dead walked."},
+				{"if": "visited_river_road", "text": "They burned Ashby's dead before they left it, and said the names."}
+			]
+		},
+		{
+			"id": "chapel",
+			"category": "Places",
+			"title": "The Chapel of St. Brigid",
+			"if": "visited_chapel",
+			"text": "Ashby's chapel, barred from inside. Elara kept the sick there after the priest left. The altar cloth is washed every day, though nobody says Mass."
+		},
+		{
+			"id": "thornby",
+			"category": "Places",
+			"title": "Thornby",
+			"if": "told_thornby",
+			"text": "The village where Aldric kept the gate. They had the sickness, and he was told to let nobody out.",
+			"more": [
+				{"if": "told_thornby", "text": "A woman came to the bars with her little boy and asked him to take just the boy. He didn't."},
+				{"if": "staithe_freed,told_thornby", "text": "Elara asked what the boy was called. Aldric never asked."}
+			]
+		},
+		{
+			"id": "river_road",
+			"category": "Places",
+			"title": "The River Road",
+			"if": "visited_river_road",
+			"text": "The road north from Ashby, along the river to Staithe. The ferry has been hauled out and turned over, and the grass is climbing it.",
+			"more": [
+				{"if": "river_ambush_seen", "text": "Deserters work the road."}
+			]
+		},
+		{
+			"id": "staithe",
+			"category": "Places",
+			"title": "Staithe",
+			"if": "visited_staithe",
+			"text": "A walled town at the river crossing. The market is busy. Everyone is buying and nobody is eating. Nobody there has died in nineteen days.",
+			"more": [
+				{"if": "tried_bridge", "text": "Nobody can cross the bridge north. Forty paces out, the next step comes down on the quay."},
+				{"if": "staithe_freed", "text": "At first light the bells rang the right way round, one stroke for each of the dead. There were a hundred and twelve."}
+			]
+		},
+		{
+			"id": "tollhouse",
+			"category": "Places",
+			"title": "The Tollhouse",
+			"if": "visited_tollhouse",
+			"text": "Corwin's house, on the quay beside the bridge. A child's bed by the wall. Nineteen chalk strokes over the hearth."
+		},
+		{
+			"id": "falling_lights",
+			"category": "Embers",
+			"title": "The Falling Lights",
+			"if": "",
+			"text": "Since the sickness came, red lights have been falling across the hills. Some say they carry the plague, some that they cure it. Those who have held one say nothing.",
+			"more": [
+				{"if": "met_elara", "text": "Elara calls them embers. Each is a piece of the flame at Hallowmere."}
+			]
+		},
+		{
+			"id": "hallowmere",
+			"category": "Embers",
+			"title": "Hallowmere",
+			"if": "met_elara",
+			"text": "A place in the north, some two hundred miles off. A flame burned there for six hundred years, kept by women. Elara was one of them.",
+			"more": [
+				{"if": "met_elara", "text": "Last year the flame broke. Elara is taking the embers home, as many as she can carry."}
+			]
+		},
+		{
+			"id": "embers",
+			"category": "Embers",
+			"title": "Embers",
+			"if": "met_elara",
+			"text": "Whoever picks one up is given one kind of miracle. Then it starts to burn them. Elara heals with hers, and nobody shows her the reckoning.",
+			"more": [
+				{"if": "met_elara", "text": "Elara heals at a cost of Grace. She has only so much, and a little comes back each turn."},
+				{"if": "night_survived", "text": "When a bearer falls, the ember's work ends with them. Elara took Osric's in her bare hand."},
+				{"if": "river_after_seen", "text": "Elara can feel one when it's near. She thinks she can stop what is happening in Staithe."},
+				{"if": "talked_corwin", "text": "Osric and Corwin each got what they asked for. Neither got what he meant."},
+				{"if": "talked_corwin", "text": "What an ember shuts, another ember passes. The bridge can't turn Elara back."}
+			]
+		},
+		{
+			"id": "wooden_bird",
+			"category": "Embers",
+			"title": "The Wooden Bird",
+			"if": "has_bird",
+			"text": "A small bird carved from pale wood, every feather cut by hand. The brigands on the Ditch Road had it. It was warm, as if someone had just let go of it.",
+			"more": [
+				{"if": "met_elara", "text": "It is Elara's. She said she had felt it coming since morning. She hasn't said how."},
+				{"if": "visited_river_road", "text": "Aldric tried to give it back. She had him keep it. She said it's quieter with him. It stayed warm all morning."},
+				{"if": "staithe_freed", "text": "It has been warm since the bridge at Staithe. It has turned its head."}
+			]
+		},
+		{
+			"id": "toll_lantern",
+			"category": "Embers",
+			"title": "The Toll Lantern",
+			"if": "tried_bridge",
+			"text": "A lantern at the far end of the bridge at Staithe. Corwin lights it. Elara wanted to know who.",
+			"more": [
+				{"if": "talked_corwin", "text": "Corwin shut his ember inside it."},
+				{"if": "staithe_freed", "text": "Elara opened it and closed her hand on the light. All along the bridge, people sat down."}
+			]
+		},
+		{
+			"id": "brigands",
+			"category": "The Road",
+			"title": "Brigands",
+			"portrait": "brigand_hungry",
+			"if": "ambush_seen",
+			"text": "Starving men on the Ditch Road. They wanted Aldric's horse. He told them to go home. They said there was no home left.",
+			"more": [
+				{"if": "brigands_dead", "text": "Among their things were a heel of green bread, half a rosary, and the wooden bird."}
+			]
+		},
+		{
+			"id": "risen",
+			"category": "The Road",
+			"title": "The Risen",
+			"if": "met_elara",
+			"text": "Ashby's dead, called home by Father Osric's ember when the bells rang backward. They come out of their houses after dark.",
+			"more": [
+				{"if": "night_survived", "text": "They stood while Osric's ember burned. When it went out, they lay down where they were."}
+			]
+		},
+		{
+			"id": "deserters",
+			"category": "The Road",
+			"title": "Deserters",
+			"portrait": "sergeant",
+			"if": "river_ambush_seen",
+			"text": "Soldiers off the river road, led by a sergeant, with an axe and a crossbow among them. They wanted a guard's coat and boots, and called it a fair offer.",
+			"more": [
+				{"if": "perrin_joined", "text": "None of them got up again. Perrin had to be told so twice."}
+			]
+		},
+		{
+			"id": "held",
+			"category": "The Road",
+			"title": "The Held",
+			"if": "visited_staithe",
+			"text": "The people of Staithe who should be dead. They stand at stalls and lay tables. Their wounds don't bleed.",
+			"more": [
+				{"if": "staithe_freed", "text": "They came out onto the bridge after Elara. Struck down, they got up again. One of them knew Perrin, and said her name."},
+				{"if": "staithe_freed", "text": "When the lantern went out, they sat down like people at the end of a long day."}
+			]
+		}
+	]
+}

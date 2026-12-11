@@ -66,6 +66,10 @@ func _setup_terrain_properties() -> void:
 			movement_cost = Constants.MOVEMENT_COST_DEFAULT
 			defense_bonus = -1
 			avoid_bonus = -10
+		Constants.TerrainType.WALL:
+			movement_cost = Constants.MOVEMENT_COST_IMPASSABLE
+			defense_bonus = 0
+			avoid_bonus = 0
 
 ## Update visual representation based on terrain
 func _update_visual() -> void:
@@ -123,4 +127,5 @@ func _on_mouse_entered() -> void:
 ## Handle mouse click
 func _on_input_event(_viewport: Node, event: InputEvent, _shape_idx: int) -> void:
 	if event is InputEventMouseButton and event.pressed and event.button_index == MOUSE_BUTTON_LEFT:
+		print("[GridCell] Click detected at ", grid_position)
 		EventBus.cell_clicked.emit(grid_position)

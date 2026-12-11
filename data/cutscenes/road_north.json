@@ -1,0 +1,37 @@
+{
+	"bg": "#1a1310",
+	"embers": true,
+	"cards": [
+		{
+			"heading": "Dawn",
+			"text": "They burned Ashby's dead before they left it. Aldric said the names. Maud had to help him with most of them."
+		},
+		{
+			"text": "\"I'll see you to the next town,\" he said. \"No farther.\"\n\nElara said she hadn't asked him to. But she waited while he saddled the horse."
+		},
+		{
+			"text": "At the crossroads he held out the wooden bird. She looked at it a long while, then closed his fingers over it.\n\n\"You carry it. It's quieter with you.\""
+		},
+		{
+			"text": "They took the north road.\n\nThe bird was warm in his hand, and it stayed warm all morning."
+		},
+		{
+			"text": "Embers of Grace",
+			"title": true
+		},
+		{
+			"heading": "Chapter Two",
+			"text": "The Toll"
+		}
+	],
+	"next": {
+		"type": "area",
+		"id": "river_road"
+	},
+	"sky": [
+		"#1b1626",
+		"#b4643a"
+	],
+	"glow": "#f0a060",
+	"music": "dawn"
+}

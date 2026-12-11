@@ -12,13 +12,17 @@ config_version=5
 
 config/name="Embers of Grace"
 config/description="A tactical RPG set during the Black Plague in 14th century England"
-run/main_scene="res://scenes/combat/CombatTest.tscn"
+run/main_scene="res://scenes/main/TitleScreen.tscn"
 config/features=PackedStringArray("4.5", "Forward Plus")
 config/icon="res://icon.svg"
 
 [autoload]
 
 EventBus="*res://autoload/EventBus.gd"
+GameState="*res://autoload/GameState.gd"
+Dialogue="*res://autoload/Dialogue.gd"
+Sound="*res://autoload/Sound.gd"
+GameMenu="*res://scripts/ui/GameMenu.gd"
 
 [display]
 

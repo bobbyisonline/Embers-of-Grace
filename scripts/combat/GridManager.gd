@@ -32,6 +32,139 @@ func _create_grid() -> void:
 	if Constants.DEBUG_MODE:
 		print("[GridManager] Grid initialized: %dx%d" % [grid_width, grid_height])
 
+## Rebuild the grid at a new size, with terrain from ASCII rows
+## (same characters as exploration maps: see TileArt.LEGEND)
+func setup(width: int, height: int, terrain_rows: Array = []) -> void:
+	for cell in grid.values():
+		remove_child(cell)
+		cell.free()
+	grid.clear()
+	units.clear()
+	grid_width = width
+	grid_height = height
+	_create_grid()
+	var painted := not terrain_rows.is_empty()
+	for y in range(min(height, terrain_rows.size())):
+		var row: String = terrain_rows[y]
+		for x in range(min(width, row.length())):
+			_paint_cell(get_cell(Vector2i(x, y)), row[x], painted)
+	if painted:
+		_paint_map(terrain_rows)
+
+var _map_art: Node2D
+
+## The battlefield drawn with the same art as exploration, at 4x so each map
+## pixel stays square on the 64px grid; the grid itself is faint lines over it
+func _paint_map(terrain_rows: Array) -> void:
+	if _map_art:
+		_map_art.queue_free()
+	_map_art = Node2D.new()
+	_map_art.z_index = -5
+	add_child(_map_art)
+	move_child(_map_art, 0)
+	var scale_px := Constants.GRID_CELL_SIZE / float(WorldArt.TILE)
+	var art := WorldArt.flatten(WorldArt.build(terrain_rows))
+	var map_sprite := Sprite2D.new()
+	map_sprite.texture = ImageTexture.create_from_image(art)
+	map_sprite.centered = false
+	map_sprite.scale = Vector2(scale_px, scale_px)
+	map_sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
+	_map_art.add_child(map_sprite)
+	var line_color := Color(0.02, 0.02, 0.04, 0.22)
+	var size := Vector2(grid_width, grid_height) * Constants.GRID_CELL_SIZE
+	for x in range(grid_width + 1):
+		var l := ColorRect.new()
+		l.color = line_color
+		l.position = Vector2(x * Constants.GRID_CELL_SIZE - 1, 0)
+		l.size = Vector2(2, size.y)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_map_art.add_child(l)
+	for y in range(grid_height + 1):
+		var l := ColorRect.new()
+		l.color = line_color
+		l.position = Vector2(0, y * Constants.GRID_CELL_SIZE - 1)
+		l.size = Vector2(size.x, 2)
+		l.mouse_filter = Control.MOUSE_FILTER_IGNORE
+		_map_art.add_child(l)
+
+const TERRAIN_COLORS := {
+	".": Color(0.42, 0.5, 0.3), ",": Color(0.52, 0.5, 0.32),
+	"=": Color(0.5, 0.4, 0.28), "_": Color(0.55, 0.45, 0.3),
+	"T": Color(0.22, 0.36, 0.2), "~": Color(0.2, 0.3, 0.45),
+	"s": Color(0.45, 0.44, 0.45), "f": Color(0.45, 0.33, 0.2),
+}
+
+## Set a cell's terrain and color from a map character
+func _paint_cell(cell: GridCell, ch: String, art_backdrop: bool = false) -> void:
+	if not cell:
+		return
+	var terrain := Constants.TerrainType.PLAINS
+	match ch:
+		"=", "_":
+			terrain = Constants.TerrainType.ROAD
+		"T":
+			terrain = Constants.TerrainType.FOREST
+		"~":
+			terrain = Constants.TerrainType.WATER
+		".", ",", "s", "f":
+			terrain = Constants.TerrainType.PLAINS
+		_:
+			terrain = Constants.TerrainType.WALL
+	cell.set_terrain(terrain)
+
+	var bg: ColorRect = cell.get_node_or_null("Background")
+	if not bg:
+		return
+	if art_backdrop:
+		# The painted map shows through; the cell keeps only its highlight
+		bg.color = Color(0, 0, 0, 0)
+		var border: ColorRect = cell.get_node_or_null("Border")
+		if border:
+			border.visible = false
+		return
+	var base: Color = TERRAIN_COLORS.get(ch, Color(0.3, 0.28, 0.26))
+	# Slight checker variation so the grid reads clearly
+	if (cell.grid_position.x + cell.grid_position.y) % 2 == 0:
+		base = base.lightened(0.04)
+	bg.color = base
+
+	match ch:
+		"T":
+			_add_decor(cell, Rect2(10, 6, 44, 40), Color(0.14, 0.26, 0.13))
+			_add_decor(cell, Rect2(28, 44, 8, 14), Color(0.3, 0.2, 0.12))
+		"R", "r":
+			bg.color = Color(0.5, 0.39, 0.22) if ch == "R" else Color(0.3, 0.32, 0.38)
+			for i in range(0, 60, 10):
+				_add_decor(cell, Rect2(1, 1 + i, 62, 2), bg.color.darkened(0.25))
+		"#", "S", "w":
+			bg.color = Color(0.68, 0.62, 0.5) if ch == "#" else Color(0.42, 0.4, 0.4)
+			_add_decor(cell, Rect2(1, 30, 62, 4), Color(0.3, 0.2, 0.12))
+		"D", "X", "V":
+			bg.color = Color(0.68, 0.62, 0.5)
+			_add_decor(cell, Rect2(16, 10, 32, 53), Color(0.32, 0.2, 0.11))
+			if ch == "X":
+				_add_decor(cell, Rect2(29, 16, 6, 36), Color(0.7, 0.08, 0.06))
+				_add_decor(cell, Rect2(18, 28, 28, 6), Color(0.7, 0.08, 0.06))
+		"W":
+			_add_decor(cell, Rect2(8, 8, 48, 48), Color(0.5, 0.48, 0.45))
+			_add_decor(cell, Rect2(18, 18, 28, 28), Color(0.06, 0.07, 0.1))
+		"g":
+			_add_decor(cell, Rect2(10, 30, 44, 24), Color(0.34, 0.25, 0.17))
+			_add_decor(cell, Rect2(29, 6, 6, 30), Color(0.5, 0.4, 0.3))
+			_add_decor(cell, Rect2(20, 14, 24, 6), Color(0.5, 0.4, 0.3))
+		"C", "b":
+			_add_decor(cell, Rect2(6, 16, 52, 32), Color(0.45, 0.32, 0.18))
+
+func _add_decor(cell: GridCell, rect: Rect2, color: Color) -> void:
+	var r := ColorRect.new()
+	r.position = rect.position
+	r.size = rect.size
+	r.color = color
+	r.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	cell.add_child(r)
+	# Keep decorations under the highlight overlay
+	cell.move_child(r, 1)
+
 ## Create a single grid cell
 func _create_cell(cell_pos: Vector2i) -> GridCell:
 	var cell: GridCell
@@ -52,6 +185,7 @@ func _setup_default_cell_visuals(cell: GridCell) -> void:
 	background.size = Vector2(Constants.GRID_CELL_SIZE - 2, Constants.GRID_CELL_SIZE - 2)
 	background.position = Vector2(1, 1)
 	background.color = Color(0.8, 0.75, 0.6)
+	background.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Don't block input!
 	cell.add_child(background)
 
 	# Create border
@@ -60,6 +194,7 @@ func _setup_default_cell_visuals(cell: GridCell) -> void:
 	border.size = Vector2(Constants.GRID_CELL_SIZE, Constants.GRID_CELL_SIZE)
 	border.color = Color(0.3, 0.3, 0.3)
 	border.z_index = -1
+	border.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Don't block input!
 	cell.add_child(border)
 
 	# Create sprite node for compatibility
@@ -75,11 +210,16 @@ func _setup_default_cell_visuals(cell: GridCell) -> void:
 	highlight.color = Color.TRANSPARENT
 	highlight.visible = false
 	highlight.z_index = 1
+	highlight.mouse_filter = Control.MOUSE_FILTER_IGNORE  # Don't block input!
 	cell.add_child(highlight)
 
 	# Add input detection
 	var area = Area2D.new()
 	area.name = "InputArea"
+	area.input_pickable = true
+	area.monitorable = false
+	area.monitoring = false
+
 	var collision = CollisionShape2D.new()
 	var shape = RectangleShape2D.new()
 	shape.size = Vector2(Constants.GRID_CELL_SIZE, Constants.GRID_CELL_SIZE)
@@ -129,9 +269,9 @@ func move_unit(unit: Unit, from_pos: Vector2i, to_pos: Vector2i) -> bool:
 	if old_cell:
 		old_cell.clear_occupant()
 
-	# Set new position
+	# Set new position (don't update visual - let animation handle it)
 	units[to_pos] = unit
-	unit.set_grid_position(to_pos)
+	unit.set_grid_position(to_pos, false)
 
 	var new_cell = get_cell(to_pos)
 	if new_cell:
@@ -146,11 +286,14 @@ func get_unit_at(pos: Vector2i) -> Unit:
 ## Remove unit from grid
 func remove_unit(unit: Unit) -> void:
 	var pos = unit.grid_position
+	print("[GridManager] Removing unit %s from position %s" % [unit.stats.unit_name, pos])
 	units.erase(pos)
 
 	var cell = get_cell(pos)
 	if cell:
 		cell.clear_occupant()
+
+	print("[GridManager] Cell %s is now %s" % [pos, "occupied" if get_unit_at(pos) else "empty"])
 
 ## Calculate movement range for unit using BFS
 func calculate_movement_range(unit: Unit) -> Array[Vector2i]:

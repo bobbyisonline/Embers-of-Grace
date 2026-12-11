@@ -1,0 +1,65 @@
+{
+	"title": "The Ditch Road",
+	"map": [
+		"TT..,.....,.TT",
+		"T....,..,....T",
+		"..,.....C.....",
+		"==============",
+		"==============",
+		".,....,...,...",
+		"T..,.....,..TT",
+		"TT.....,...TTT"
+	],
+	"party": [
+		{
+			"unit": "aldric",
+			"pos": [
+				2,
+				3
+			]
+		}
+	],
+	"enemies": [
+		{
+			"unit": "brigand_axe",
+			"name": "Hungry Brigand",
+			"pos": [
+				9,
+				2
+			],
+			"hp": 9,
+			"str": 8,
+			"crit": 0
+		},
+		{
+			"unit": "brigand_lance",
+			"name": "Thin Brigand",
+			"pos": [
+				10,
+				5
+			],
+			"hp": 10,
+			"str": 5,
+			"crit": 0
+		}
+	],
+	"goal": {
+		"type": "rout"
+	},
+	"goal_text": "Defeat both brigands",
+	"intro": "ditch_battle_intro",
+	"victory": {
+		"dialogue": "ditch_battle_won",
+		"set": [
+			"brigands_dead",
+			"has_bird"
+		],
+		"action": {
+			"type": "area",
+			"id": "ditch_road",
+			"spawn": "after_battle"
+		}
+	},
+	"tutorial": true,
+	"music": "skirmish"
+}

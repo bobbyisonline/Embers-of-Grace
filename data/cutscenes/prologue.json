@@ -1,0 +1,37 @@
+{
+	"bg": "#0b080b",
+	"embers": true,
+	"cards": [
+		{
+			"heading": "England",
+			"text": "In the year of Our Lord 1349"
+		},
+		{
+			"text": "The sickness came up from the ports in summer. By winter there were villages with no one left to ring the bell."
+		},
+		{
+			"text": "Then the lights began to fall. One here, one there, burning low across the hills like sparks off a smith's wheel."
+		},
+		{
+			"text": "Some said they carried the plague. Some said they cured it. Those who had held one would say nothing at all."
+		},
+		{
+			"text": "Aldric had been a knight once. That spring his lord set him to guard the gate of a sick village, and let nobody out. He did it for forty days."
+		},
+		{
+			"text": "On the forty-first there was no one left to guard.\n\nHe hung his spurs on the gatepost, and went wherever the horse was going."
+		}
+	],
+	"next": {
+		"type": "area",
+		"id": "ditch_road",
+		"spawn": "start"
+	},
+	"sky": [
+		"#05040a",
+		"#2b0f0b"
+	],
+	"glow": "#c2451c",
+	"falling": true,
+	"music": "embers"
+}

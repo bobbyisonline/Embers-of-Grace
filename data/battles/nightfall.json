@@ -1,0 +1,100 @@
+{
+	"title": "Nightfall at Ashby",
+	"map": [
+		"RRRR....=....RR",
+		"##X#....=....#X",
+		"........=......",
+		"..RR....=..g.g.",
+		"..##.==W==.....",
+		"........=......",
+		",.......=...RRR",
+		".RRR....=...##X",
+		".#X#....=......",
+		"........=......"
+	],
+	"bg": "#07070c",
+	"tint": "#7f86b8",
+	"party": [
+		{
+			"unit": "aldric",
+			"pos": [
+				6,
+				5
+			]
+		},
+		{
+			"unit": "elara",
+			"pos": [
+				7,
+				6
+			]
+		}
+	],
+	"enemies": [
+		{
+			"unit": "risen",
+			"pos": [
+				1,
+				2
+			]
+		},
+		{
+			"unit": "risen",
+			"pos": [
+				14,
+				2
+			]
+		},
+		{
+			"unit": "risen",
+			"pos": [
+				13,
+				5
+			]
+		},
+		{
+			"unit": "risen",
+			"pos": [
+				2,
+				9
+			],
+			"wake_turn": 2
+		},
+		{
+			"unit": "risen",
+			"pos": [
+				13,
+				9
+			],
+			"wake_turn": 2
+		},
+		{
+			"unit": "osric",
+			"pos": [
+				8,
+				0
+			],
+			"boss": true,
+			"wake_turn": 3
+		}
+	],
+	"goal": {
+		"type": "survive",
+		"turns": 6
+	},
+	"goal_text": "Survive until dawn, or stop Father Osric",
+	"intro": "night_battle_intro",
+	"turn_events": {
+		"2": "night_turn2",
+		"3": "night_turn3"
+	},
+	"victory": {
+		"dialogue": "night_battle_won",
+		"set": "night_survived",
+		"action": {
+			"type": "cutscene",
+			"id": "road_north"
+		}
+	},
+	"music": "nightfall"
+}

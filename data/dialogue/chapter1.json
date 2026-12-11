@@ -1,0 +1,505 @@
+{
+	"road_intro": [
+		{
+			"hint": "WASD or arrow keys to walk. E or Space to examine anything marked with a ! and to talk."
+		}
+	],
+	"road_horse": [
+		{
+			"text": "Gristle. Ugly, ill-tempered, and the only thing of value on this road."
+		},
+		{
+			"text": "The saddlebags hang empty."
+		}
+	],
+	"road_west_blocked": [
+		{
+			"text": "The way you came. There's nothing back there for you."
+		}
+	],
+	"road_cart": [
+		{
+			"text": "A merchant's cart, tipped into the ditch and stripped bare. The ox still lies in its traces."
+		}
+	],
+	"road_crow": [
+		{
+			"text": "A crow, picking at something in the grass. It doesn't fly off when you come near."
+		}
+	],
+	"road_crow2": [
+		{
+			"text": "Another crow. It watches you with one bright eye."
+		}
+	],
+	"road_ambush": [
+		{
+			"speaker": "Hungry Brigand",
+			"text": "That's a fine horse, sir knight.",
+			"voice": "Friendly on the surface, menacing underneath."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I'm no knight.",
+			"voice": "Flat and tired."
+		},
+		{
+			"speaker": "Thin Brigand",
+			"text": "Then you won't mind giving it up.",
+			"voice": "Nervous, trying to sound tough."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Go home, lads.",
+			"voice": "Quiet, weary, giving them a chance."
+		},
+		{
+			"speaker": "Hungry Brigand",
+			"text": "Ain't no home left. That's the point.",
+			"voice": "Bitter and desperate."
+		}
+	],
+	"ditch_battle_intro": [
+		{
+			"hint": "Click Aldric to give him orders. Choose Move, then click a blue tile."
+		},
+		{
+			"hint": "After moving, choose Attack and click an enemy on a red tile, or choose Wait."
+		},
+		{
+			"hint": "A blow does the attacker's strength plus their weapon's might, less the target's defense. Heavy gear is harder to dodge in."
+		},
+		{
+			"hint": "Hover over any unit to see its stats. Space ends your turn early."
+		}
+	],
+	"ditch_battle_won": [
+		{
+			"text": "Among the brigands' things: a heel of green bread, half a rosary..."
+		},
+		{
+			"text": "...and a small bird carved from pale wood, every feather cut by hand. It's warm, as though someone had only just let go of it.",
+			"set": "has_bird"
+		},
+		{
+			"item": "Brigand's Hatchet",
+			"give": "hatchet"
+		},
+		{
+			"hint": "Press Tab or Esc to open the menu. Under Party you can change what each companion carries, even in the middle of a battle."
+		}
+	],
+	"road_corpse": [
+		{
+			"text": "A woodcutter's axe, notched from bone."
+		}
+	],
+	"road_corpse2": [
+		{
+			"text": "Under the dirt, he can't be more than fifteen."
+		}
+	],
+	"ashby_intro": [
+		{
+			"hint": "People with something to say have a ! over them. Not everyone in Ashby will be glad to see you."
+		}
+	],
+	"ashby_gravedigger": [
+		{
+			"speaker": "Gravedigger",
+			"text": "Don't come closer, stranger. Or do. Makes no odds now.",
+			"voice": "Dry and exhausted, past caring."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "How many?",
+			"voice": "Quiet and grave."
+		},
+		{
+			"speaker": "Gravedigger",
+			"text": "Stopped counting at forty. Then I stopped counting days. Now I just dig.",
+			"voice": "Worn out, matter-of-fact."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Where's your priest? Someone should say the words over them.",
+			"voice": "Low and serious."
+		},
+		{
+			"speaker": "Gravedigger",
+			"text": "Father Osric? Ha!",
+			"voice": "A short, bitter laugh."
+		},
+		{
+			"speaker": "Gravedigger",
+			"text": "Ask Maud. She'll tell you. She tells everyone.",
+			"voice": "Dry, dismissive."
+		}
+	],
+	"ashby_gravedigger_again": [
+		{
+			"speaker": "Gravedigger",
+			"text": "Dig, cover, pray. Dig, cover. I've given up the praying.",
+			"voice": "Muttering to himself as he digs."
+		}
+	],
+	"ashby_maud": [
+		{
+			"speaker": "Maud",
+			"text": "You've come for Father Osric? You're too late, and you're welcome to him.",
+			"voice": "Sharp and bitter."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I've come for bread. Tell me anyway.",
+			"voice": "Low, dry, hungry."
+		},
+		{
+			"speaker": "Maud",
+			"text": "A week ago one of those lights came down in the churchyard. He went out to it. By the time I'd found my shoes, he'd picked it up.",
+			"voice": "Hushed, telling it exactly as she saw it."
+		},
+		{
+			"speaker": "Maud",
+			"text": "He stood on the green all night, saying names. Everyone we've buried since Michaelmas, in the order we buried them. In the morning he walked into the wood.",
+			"voice": "Quiet and haunted, remembering that night."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Grief takes some men strangely.",
+			"voice": "Low, sceptical but kind."
+		},
+		{
+			"speaker": "Maud",
+			"text": "Grief doesn't shine through a man's skin, sir. Like a lantern with the shutter closed.",
+			"voice": "Quiet, certain and frightened."
+		}
+	],
+	"ashby_maud_again": [
+		{
+			"speaker": "Maud",
+			"text": "If you're staying the night, bar your door. That's all I'll say.",
+			"voice": "A low, grim warning."
+		}
+	],
+	"ashby_wat": [
+		{
+			"speaker": "Wat",
+			"text": "Bread, sir? A penny a loaf. It's only a little bit mouldy.",
+			"voice": "Hopeful, trying to be a proper seller."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I've no penny.",
+			"voice": "Quiet, a little ashamed."
+		},
+		{
+			"speaker": "Wat",
+			"text": "..."
+		},
+		{
+			"speaker": "Wat",
+			"text": "You can have it anyway. Mam won't need the penny now.",
+			"voice": "Very quiet, trying not to cry."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Thank you, lad.",
+			"voice": "Gentle and sincere."
+		},
+		{
+			"text": "He coughs into his sleeve, then looks to see whether you noticed."
+		},
+		{
+			"speaker": "Wat",
+			"text": "There's a woman up at the chapel. Elara. She walked here from the north, all on her own. She's been nursing the sick since the priest went.",
+			"voice": "Quiet, glad to have something to tell."
+		},
+		{
+			"speaker": "Wat",
+			"text": "I don't think she sleeps. There's a light in there all night, and we ran out of candles.",
+			"voice": "Hushed, sharing a secret."
+		},
+		{
+			"speaker": "Wat",
+			"text": "She said somebody would come in by the west road today, with something of hers. She said to give them bread.",
+			"set": "talked_wat",
+			"voice": "Earnest, repeating what he was told."
+		}
+	],
+	"ashby_wat_again": [
+		{
+			"speaker": "Wat",
+			"text": "Go on up to the chapel. She's waiting. She said you'd be slow.",
+			"voice": "Shy and encouraging."
+		}
+	],
+	"ashby_barrel": [
+		{
+			"text": "A rain barrel. Wedged in the gap behind it, out of the wet: a clay pot, sealed with wax."
+		},
+		{
+			"item": "Poultice",
+			"give": "poultice"
+		},
+		{
+			"hint": "In battle, the Poultice button in a unit's menu restores 10 HP."
+		}
+	],
+	"ashby_barrel_empty": [
+		{
+			"text": "Just the rain barrel now, and a drowned mouse turning on the surface."
+		}
+	],
+	"ashby_locked_house": [
+		{
+			"text": "Locked. Inside, something is breathing, slow and steady."
+		}
+	],
+	"ashby_marked_door": [
+		{
+			"text": "A red cross in pitch. Scratched beneath it: LORD HAVE MERCY ON US."
+		}
+	],
+	"ashby_well": [
+		{
+			"text": "The water comes up clean and tastes of iron."
+		}
+	],
+	"ashby_barricade": [
+		{
+			"text": "Carts and thorn, piled across the south road. Someone has painted a cross on this too."
+		}
+	],
+	"ashby_chapel_barred": [
+		{
+			"text": "The chapel door is barred from the inside."
+		}
+	],
+	"ashby_chapel_enter": [
+		{
+			"text": "Before you can knock, the bar lifts on the other side."
+		}
+	],
+	"chapel_pallet": [
+		{
+			"text": "An old woman, very still. Someone has closed her eyes and folded her hands."
+		}
+	],
+	"chapel_pallet2": [
+		{
+			"text": "A boy about Wat's age, asleep, breathing slow and wet. A cup of water sits by his hand."
+		}
+	],
+	"chapel_sick_man": [
+		{
+			"text": "A man burning with fever. Black swellings at his neck."
+		}
+	],
+	"chapel_altar": [
+		{
+			"text": "The altar cloth is clean. Someone washes it every day, though there's no one to say Mass."
+		}
+	],
+	"chapel_elara": [
+		{
+			"speaker": "Elara",
+			"text": "You have my bird.",
+			"voice": "Quiet, certain, not surprised to see him."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Two men on the road had it. They've no more use for it.",
+			"voice": "Low and flat."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I've felt it coming since morning. You stopped a long while at the cart.",
+			"voice": "Quiet, matter-of-fact."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Felt it?",
+			"voice": "Wary and puzzled."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Later. Help me with this one. Hold his shoulders. He thrashes.",
+			"voice": "Brisk and tired, busy with a patient."
+		},
+		{
+			"fx": "flash",
+			"color": "#ffe7a8"
+		},
+		{
+			"text": "Light moves under the skin of her hands, and goes out. Another lock of her hair has turned white."
+		},
+		{
+			"speaker": "Sick Man",
+			"text": "...Water. Is there... water?"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "His fever's gone. What did that cost you?",
+			"voice": "Low, shaken by what he just saw."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Some of the time I had left. Nobody shows me the reckoning.",
+			"set": "saw_grace",
+			"voice": "Tired, almost dry."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "You're carrying one of those lights.",
+			"voice": "Low and wary, working it out."
+		},
+		{
+			"speaker": "Elara",
+			"text": "An ember. There was a flame at Hallowmere, in the north. It burned six hundred years, and I was one of the women who kept it.",
+			"voice": "Quiet and plain, telling it simply."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Last year it broke. Every light you've seen fall is a piece of it. Pick one up, and it gives you one kind of miracle. Then it starts to burn you.",
+			"voice": "Quiet and sad, with no drama."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I'm taking them home, as many as I can carry. I'd like to get there before mine is finished with me.",
+			"voice": "Tired and determined."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "That's two hundred miles of plague and thieves.",
+			"voice": "Low, doubtful."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I know. I walked it once. I could use a sword for the way back.",
+			"voice": "Dry and weary."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Not mine. I held a gate shut on a village until it went quiet inside. Find a better man.",
+			"voice": "Low and ashamed, shutting the door on it."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I've looked. They're all in the churchyard.",
+			"voice": "Quiet and bleak."
+		},
+		{
+			"fx": "shake",
+			"music": ""
+		},
+		{
+			"text": "Up in the tower, the bells begin to ring. Backward: every peal swells out of nothing, and stops dead."
+		},
+		{
+			"speaker": "Elara",
+			"text": "That's Father Osric. He found an ember, and I got here a day too late to take it from him.",
+			"voice": "Hushed and alarmed, listening to the bells."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "What did he ask it for?",
+			"voice": "Low and uneasy."
+		},
+		{
+			"speaker": "Elara",
+			"text": "He'd buried forty of his people. What do you think he asked for?",
+			"voice": "Quiet, full of pity."
+		}
+	],
+	"night_battle_intro": [
+		{
+			"speaker": "Elara",
+			"text": "Stay near me. I can mend you, but not if I'm dead.",
+			"voice": "Tense and low, dry even now."
+		},
+		{
+			"hint": "Elara can't fight. Choose Heal, then click an ally within 2 tiles. Each heal costs 1 Grace, and she gets 1 back every turn."
+		},
+		{
+			"hint": "Survive until dawn, or stop Father Osric. If Aldric or Elara falls, the battle is lost."
+		},
+		{
+			"hint": "If you found the Poultice, it's in each unit's menu."
+		}
+	],
+	"night_turn2": [
+		{
+			"speaker": "Aldric",
+			"text": "That one gave me bread this morning.",
+			"voice": "Low and shaken."
+		},
+		{
+			"speaker": "Elara",
+			"text": "He had the fever under his shirt. He made me promise not to tell you. Don't look at his face.",
+			"voice": "Quiet and pained, steadying him."
+		}
+	],
+	"night_turn3": [
+		{
+			"fx": "shake"
+		},
+		{
+			"speaker": "Father Osric",
+			"text": "You see? They came home. I said their names, every one, and they came home.",
+			"voice": "Tender and wondering, completely mistaken."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Father, look at them. Please. Look at what you're holding up.",
+			"voice": "Pleading with him, upset."
+		},
+		{
+			"speaker": "Father Osric",
+			"text": "No one has to leave Ashby again. Not you, child. Not him.",
+			"voice": "Soft and loving, frighteningly calm."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Aldric, it's the ember keeping them on their feet. Stop him, and they can lie down.",
+			"voice": "Urgent, raising her voice over a fight."
+		}
+	],
+	"night_battle_won": [
+		{
+			"text": "The light goes out of Osric all at once. Across the green, his people lie down where they stand."
+		},
+		{
+			"text": "Elara kneels and closes her hand on what's left: a coal no bigger than a hazelnut. She doesn't cry out, but it's a near thing."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Is it over?",
+			"voice": "Out of breath, low."
+		},
+		{
+			"speaker": "Elara",
+			"text": "For Ashby.",
+			"voice": "Quiet and drained."
+		},
+		{
+			"speaker": "Elara",
+			"text": "That light will have been seen for miles, and not everyone who comes to look will want to help. We should be gone by sunrise.",
+			"voice": "Quiet, worn out, already thinking ahead."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "We?",
+			"voice": "Dry and quiet, surprised."
+		},
+		{
+			"speaker": "Elara",
+			"text": "You've still got my bird.",
+			"voice": "Quiet, with the faintest warmth."
+		},
+		{
+			"item": "Osric's Beads",
+			"give": "osric_beads"
+		}
+	]
+}

@@ -1,0 +1,239 @@
+{
+	"name": "Ashby",
+	"map": [
+		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
+		"TTTT.,TT.TT.T,T.T..T..T..TT.T,...T.T",
+		"TT.......,....rrrrrrr..........,,..T",
+		"T..RRRR.......rrrrrrr...,.....,...TT",
+		"TT.####......,SSSSSSS..,,RRRR.....TT",
+		"T..#X##,.....,SSSVSSS....####.,...TT",
+		"T............,..._....,..#X##,.,.,TT",
+		"TT............,,._......,..,......TT",
+		"TT.,,......,....._.........,.....,.T",
+		"T...........____________....++++++.T",
+		"============____________.....g.g.+.T",
+		"============_____W______......g.g+.T",
+		"T.....,,..,.____________....,g.g.+TT",
+		"T....,.,....____________...,....g+,T",
+		"T................==,......,.++++++,T",
+		"T...RRRR........,==.....RRRR......TT",
+		"T...####....,..,.==..,..####,.....,T",
+		"TT..#D##.b.......==...,.#X##......TT",
+		"T...,............==,.....,.........T",
+		"TT,...,..........==...,............T",
+		"TT.......,......BBBB.....,........TT",
+		"TT..,...,.,......==..,,...,......,.T",
+		"T.T,T.T..T.TT.TTT==T.T,.TTT.....TT.T",
+		"TTTTTTTTTTTTTTTTT==TTTTTTTTTTTTTTTTT"
+	],
+	"spawns": {
+		"west": [
+			1,
+			10
+		],
+		"from_chapel": [
+			17,
+			7
+		],
+		"start": [
+			1,
+			10
+		]
+	},
+	"on_enter": [
+		{
+			"once": "ashby_intro_seen",
+			"dialogue": "ashby_intro"
+		}
+	],
+	"props": [
+		{
+			"pos": [
+				27,
+				12
+			],
+			"sprite": "gravedigger",
+			"flip": true,
+			"talk": [
+				{
+					"once": "talked_gravedigger",
+					"dialogue": "ashby_gravedigger"
+				},
+				{
+					"dialogue": "ashby_gravedigger_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				8,
+				7
+			],
+			"sprite": "woman",
+			"talk": [
+				{
+					"once": "talked_maud",
+					"dialogue": "ashby_maud"
+				},
+				{
+					"dialogue": "ashby_maud_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				20,
+				12
+			],
+			"sprite": "boy",
+			"flip": true,
+			"talk": [
+				{
+					"once": "talked_wat",
+					"dialogue": "ashby_wat"
+				},
+				{
+					"dialogue": "ashby_wat_again"
+				}
+			]
+		},
+		{
+			"pos": [
+				9,
+				17
+			],
+			"talk": [
+				{
+					"once": "got_poultice",
+					"dialogue": "ashby_barrel"
+				},
+				{
+					"dialogue": "ashby_barrel_empty"
+				}
+			]
+		},
+		{
+			"pos": [
+				5,
+				17
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_locked_house"
+				}
+			]
+		},
+		{
+			"pos": [
+				4,
+				5
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_marked_door"
+				}
+			]
+		},
+		{
+			"pos": [
+				26,
+				6
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_marked_door"
+				}
+			]
+		},
+		{
+			"pos": [
+				25,
+				17
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_marked_door"
+				}
+			]
+		},
+		{
+			"pos": [
+				17,
+				11
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_well"
+				}
+			]
+		},
+		{
+			"pos": [
+				17,
+				20
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_barricade"
+				}
+			]
+		},
+		{
+			"pos": [
+				18,
+				20
+			],
+			"talk": [
+				{
+					"dialogue": "ashby_barricade"
+				}
+			]
+		},
+		{
+			"pos": [
+				17,
+				5
+			],
+			"talk": [
+				{
+					"if": "!talked_wat",
+					"dialogue": "ashby_chapel_barred"
+				},
+				{
+					"dialogue": "ashby_chapel_enter",
+					"action": {
+						"type": "area",
+						"id": "chapel"
+					}
+				}
+			]
+		}
+	],
+	"triggers": [
+		{
+			"rect": [
+				0,
+				9,
+				1,
+				4
+			],
+			"action": {
+				"type": "area",
+				"id": "ditch_road",
+				"spawn": "from_ashby"
+			}
+		}
+	],
+	"music": "ashby",
+	"followers": [
+		{
+			"id": "gristle",
+			"sprite": "horse",
+			"talk": [
+				{
+					"dialogue": "road_horse"
+				}
+			]
+		}
+	]
+}
