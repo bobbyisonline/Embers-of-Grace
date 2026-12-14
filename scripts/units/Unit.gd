@@ -213,14 +213,23 @@ func heal(amount: int) -> void:
 
 ## Spend Grace to heal an ally (Elara)
 func heal_ally(target: Unit) -> void:
-	if not stats.use_grace(Constants.GRACE_COST_HEAL):
+	if stats.grace_points < Constants.GRACE_COST_HEAL:
 		return
-	if sprite:
-		var glow = create_tween()
-		glow.tween_property(sprite, "modulate", Color(1.8, 1.6, 0.9), 0.25)
-		glow.tween_property(sprite, "modulate", Color.WHITE, 0.25)
-		await glow.finished
-	target.heal(Constants.GRACE_HEAL_BASE + stats.faith)
+	var amount := Constants.GRACE_HEAL_BASE + stats.faith
+	var scene := get_tree().current_scene
+	if GameState.battle_scenes and scene and scene.has_method("play_heal"):
+		# The close-up shows the Grace being spent, so spend it after
+		var restored: int = min(amount, target.stats.max_hp - target.stats.current_hp)
+		await scene.play_heal(self, target, restored)
+		stats.use_grace(Constants.GRACE_COST_HEAL)
+	else:
+		stats.use_grace(Constants.GRACE_COST_HEAL)
+		if sprite:
+			var glow = create_tween()
+			glow.tween_property(sprite, "modulate", Color(1.8, 1.6, 0.9), 0.25)
+			glow.tween_property(sprite, "modulate", Color.WHITE, 0.25)
+			await glow.finished
+	target.heal(amount)
 	EventBus.grace_used.emit("heal", Constants.GRACE_COST_HEAL)
 	has_acted_this_turn = true
 	has_moved_this_turn = true

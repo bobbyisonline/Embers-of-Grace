@@ -6,18 +6,29 @@ class_name ClashScene
 ## plays the exchange blow by blow, and cuts back. The exchange is rolled before this
 ## starts (CombatMath.resolve); this only shows it.
 ##
-##   party on the left, facing right · enemy on the right, facing left
-##   a plate for each along the bottom: name, weapon, HP bar, hit / damage / crit
+##   the camera stands about 40 degrees round from side-on: the party near, lower
+##   left, seen from behind; the enemy further off, upper right, seen from the front
+##   a plate for each: the enemy's top left, the party's bottom right
 ##
-## Everything is pixel art at PX screen pixels per art pixel, like the battle map.
+## The fighters are BattleFigure's jointed figures, about 100 art pixels tall, played
+## through real animations: run in, wind up, strike, recover, run back; flinch, dodge,
+## kneel and fall. Figures and landscape are pixel art at PX screen pixels per art pixel.
 ## Press Enter, Space, Esc or click to speed it up.
 
-const PX := 6
-const ART := Vector2i(214, 120)      # backdrop size in art pixels
-const HORIZON := 60                  # art row where sky meets ground
-const GROUND_Y := 92                 # art row the fighters stand on
+const PX := 3
+const ART := Vector2i(428, 240)      # backdrop size in art pixels
+const HORIZON := 80                  # art row where sky meets ground
+## The line the fight runs along, from the party's mark (near) to the enemy's (far),
+## in screen pixels; how long it is in the world, in near-size pixels; and how big a
+## figure is at the far end. Ranged fights stand further apart.
+## Ranged marks lie on the same line, further out, so the road runs under both.
+const NEAR := {false: Vector2(400, 618), true: Vector2(328, 640)}
+const FAR := {false: Vector2(880, 470), true: Vector2(952, 448)}
+const LENGTH := {false: 560.0, true: 720.0}
+const FAR_SCALE := 0.68
 const PLATE_H := 132
 const SKIP_SPEED := 4.0
+const STANDOFF := 40.0               # screen px kept between a weapon's reach and its target
 
 const SKY_DAY := [Color("#5f7fa0"), Color("#d6c69c")]
 const SKY_NIGHT := [Color("#06080f"), Color("#232b4c")]
@@ -109,59 +120,68 @@ func _play_strike(e: Dictionary) -> void:
 	var other := "def" if side == "atk" else "atk"
 	var striker: Fighter = _fighters[side]
 	var target: Fighter = _fighters[other]
+	var shoots := striker.style == "shoot"
 
 	if e.crit:
 		await _crit_windup(striker)
-	if _ranged:
+	if shoots:
+		await striker.play("windup", "")
+		striker.play("strike")
 		await _shoot(striker, target)
 	else:
 		await _close_in(striker, target)
+		striker.play("strike")
+		_slash(striker, target)
+		await _wait(BattleFigure.STRIKE_LAND)
 
 	var hp_after: int = e.def_hp if side == "atk" else e.atk_hp
 	if not e.hit:
 		_popup(target, "MISS", Color(0.85, 0.85, 0.8), 40)
 		await _dodge(target, striker.dir)
 	else:
-		await _impact(target, striker.dir, e)
+		await _impact(target, striker.dir, e, hp_after <= 0)
 		_plates[other].set_hp(hp_after)
 
-	if not _ranged:
-		await _wait(0.12)
+	await striker.finish()
+	if not shoots:
+		await striker.play("recover", "")
 		await _return_home(striker)
 	if hp_after <= 0:
 		await _fall(target)
 	await _wait(0.28)
 
-## Walk up to the target, wind up, and swing
+## Run up until the target is in reach of the weapon, and wind up
 func _close_in(striker: Fighter, target: Fighter) -> void:
-	var reach := target.position.x - striker.dir * 200.0
-	striker.walking = true
-	await _tween(striker, "position:x", reach, 0.3, Tween.TRANS_QUAD, Tween.EASE_IN).finished
-	striker.walking = false
-	await _tween(striker, "position:x", reach - striker.dir * 14.0, 0.08).finished
-	_slash(striker, target)
-	await _tween(striker, "position:x", reach + striker.dir * 22.0, 0.06, Tween.TRANS_EXPO, Tween.EASE_OUT).finished
+	var reach: float = BattleFigure.REACH[striker.style] * PX + STANDOFF
+	var mark: float = target.t - striker.dir * reach / striker.length
+	var secs := clampf(absf(mark - striker.t) * striker.length / 1100.0, 0.12, 0.4)
+	striker.loop("run")
+	await _tween(striker, "t", mark, secs, Tween.TRANS_QUAD, Tween.EASE_IN).finished
+	await striker.play("windup", "")
 
 func _return_home(striker: Fighter) -> void:
-	striker.sprite.flip_h = striker.dir > 0     # turn to walk back
-	striker.walking = true
-	await _tween(striker, "position:x", striker.home.x, 0.3, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
-	striker.walking = false
+	striker.sprite.flip_h = striker.dir > 0     # turn to run back
+	striker.loop("run")
+	var secs := clampf(absf(striker.home_t - striker.t) * striker.length / 1000.0, 0.12, 0.4)
+	await _tween(striker, "t", striker.home_t, secs, Tween.TRANS_QUAD, Tween.EASE_OUT).finished
 	striker.sprite.flip_h = striker.dir < 0
+	striker.loop("idle")
 
-## Draw back and loose an arrow across the field
+## Loose a bolt across the field
 func _shoot(striker: Fighter, target: Fighter) -> void:
-	await _tween(striker, "position:x", striker.home.x - striker.dir * 12.0, 0.14).finished
 	var arrow := Arrow.new()
-	arrow.position = striker.position + Vector2(striker.dir * 40.0, -110.0)
-	arrow.scale.x = striker.dir
+	arrow.position = striker.position + Vector2(striker.dir * 70.0, -170.0) * striker.scale.x
+	var to := target.position + Vector2(-striker.dir * 20.0, -180.0) * target.scale.x
+	arrow.rotation = (to - arrow.position).angle()
+	arrow.scale = Vector2.ONE * lerpf(striker.scale.x, target.scale.x, 0.5)
 	_world.add_child(arrow)
-	_tween(striker, "position:x", striker.home.x, 0.12)
-	await _tween(arrow, "position", target.position + Vector2(-striker.dir * 30.0, -110.0), 0.22, Tween.TRANS_LINEAR).finished
+	var secs := arrow.position.distance_to(to) / 2400.0
+	await _tween(arrow, "position", to, secs, Tween.TRANS_LINEAR).finished
 	arrow.queue_free()
 
-func _impact(target: Fighter, from_dir: float, e: Dictionary) -> void:
+func _impact(target: Fighter, from_dir: float, e: Dictionary, fatal: bool) -> void:
 	var heavy: bool = e.crit
+	target.play("hit", "" if fatal else "idle")
 	target.set_flash(1.0)
 	var fade := create_tween()
 	fade.tween_method(target.set_flash, 1.0, 0.0, 0.22)
@@ -176,33 +196,32 @@ func _impact(target: Fighter, from_dir: float, e: Dictionary) -> void:
 	else:
 		_popup(target, str(e.damage), Color(1.0, 0.94, 0.86), 48)
 	var knock := create_tween().set_trans(Tween.TRANS_QUAD)
-	knock.tween_property(target, "position:x", target.home.x + from_dir * (34.0 if heavy else 18.0), 0.07).set_ease(Tween.EASE_OUT)
-	knock.tween_property(target, "position:x", target.home.x, 0.24).set_ease(Tween.EASE_IN_OUT)
+	knock.tween_property(target, "t", target.home_t + from_dir * (40.0 if heavy else 22.0) / target.length, 0.07).set_ease(Tween.EASE_OUT)
+	knock.tween_property(target, "t", target.home_t, 0.24).set_ease(Tween.EASE_IN_OUT)
 	await knock.finished
 
 ## A quick hop back out of the blow, leaving a fading after-image
 func _dodge(target: Fighter, from_dir: float) -> void:
 	var ghost := Sprite2D.new()
 	ghost.texture = target.sprite.texture
-	ghost.hframes = target.sprite.hframes
-	ghost.vframes = target.sprite.vframes
-	ghost.frame = target.sprite.frame
 	ghost.centered = false
 	ghost.offset = target.sprite.offset
 	ghost.flip_h = target.sprite.flip_h
-	ghost.scale = target.sprite.scale
+	ghost.scale = target.sprite.scale * target.scale
+	ghost.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 	ghost.position = target.position
 	ghost.modulate = Color(1, 1, 1, 0.45)
 	_world.add_child(ghost)
 	_world.move_child(ghost, target.get_index())
 	_tween(ghost, "modulate:a", 0.0, 0.35).finished.connect(ghost.queue_free)
+	target.play("dodge")
 	var hop := create_tween().set_parallel(true)
-	hop.tween_property(target, "position:x", target.home.x + from_dir * 60.0, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
-	hop.tween_property(target, "position:y", target.home.y - 22.0, 0.06).set_ease(Tween.EASE_OUT)
-	hop.tween_property(target, "position:y", target.home.y, 0.06).set_delay(0.06).set_ease(Tween.EASE_IN)
+	hop.tween_property(target, "t", target.home_t + from_dir * 70.0 / target.length, 0.12).set_trans(Tween.TRANS_QUAD).set_ease(Tween.EASE_OUT)
+	hop.tween_property(target, "lift", 26.0, 0.06).set_ease(Tween.EASE_OUT)
+	hop.tween_property(target, "lift", 0.0, 0.06).set_delay(0.06).set_ease(Tween.EASE_IN)
 	await hop.finished
 	await _wait(0.15)
-	await _tween(target, "position:x", target.home.x, 0.2, Tween.TRANS_QUAD, Tween.EASE_IN_OUT).finished
+	await _tween(target, "t", target.home_t, 0.2, Tween.TRANS_QUAD, Tween.EASE_IN_OUT).finished
 
 ## The striker gathers itself: the field darkens, it glows, then it strikes
 func _crit_windup(striker: Fighter) -> void:
@@ -216,12 +235,14 @@ func _crit_windup(striker: Fighter) -> void:
 	await _tween(_dim, "modulate:a", 0.0, 0.12).finished
 	striker.z_index = 0
 
+## Down on one knee, then gone
 func _fall(target: Fighter) -> void:
-	await _wait(0.2)
+	await target.play("fall", "")
+	await _wait(0.15)
 	target.set_flash(0.8)
 	var go := create_tween().set_parallel(true)
 	go.tween_property(target, "modulate:a", 0.0, 0.8)
-	go.tween_property(target, "position:y", target.home.y + 12.0, 0.8)
+	go.tween_property(target, "lift", -12.0, 0.8)
 	go.tween_method(target.set_flash, 0.8, 0.2, 0.8)
 	await go.finished
 
@@ -229,8 +250,8 @@ func _fall(target: Fighter) -> void:
 
 func _slash(striker: Fighter, target: Fighter) -> void:
 	var s := Slash.new()
-	s.position = target.position + Vector2(-striker.dir * 70.0, -80.0)
-	s.scale.x = striker.dir
+	s.position = target.position + Vector2(-striker.dir * 50.0, -160.0) * target.scale.x
+	s.scale = Vector2(striker.dir, 1.0) * 1.2 * target.scale.x
 	s.tint = striker.team
 	_world.add_child(s)
 	var t := create_tween()
@@ -249,7 +270,7 @@ func _popup(target: Fighter, text: String, color: Color, size: int) -> void:
 	l.horizontal_alignment = HORIZONTAL_ALIGNMENT_CENTER
 	l.size = Vector2(400, size + 20)
 	l.pivot_offset = l.size / 2.0
-	l.position = target.home + Vector2(-200, -290)
+	l.position = target.position + Vector2(-200, -390 * target.scale.x)
 	l.scale = Vector2(1.5, 1.5)
 	_world.add_child(l)
 	var t := create_tween()
@@ -299,17 +320,20 @@ func _build(attacker: Unit, defender: Unit, f: Dictionary, terrain: int, night: 
 	_dim.modulate.a = 0.0
 	_world.add_child(_dim)
 
-	# Party on the left, whoever is attacking
-	var spread := 280.0 if _ranged else 220.0
-	var ground := GROUND_Y * PX
-	for side in ["atk", "def"]:
+	# The party near, whoever is attacking; the far figure goes in first, behind
+	var sides := ["atk", "def"]
+	if _units.atk.is_player_controlled:
+		sides.reverse()
+	for side in sides:
 		var u: Unit = _units[side]
 		var fighter := Fighter.new()
 		var dir := 1.0 if u.is_player_controlled else -1.0
-		fighter.setup(u.sprite_kind, dir, Color.WHITE.lerp(_night_tint, 0.45) if night else Color.WHITE, _flash_material())
+		fighter.setup(BattleFigure.config_for(u), BattleFigure.view_for(u), dir,
+			Color.WHITE.lerp(_night_tint, 0.45) if night else Color.WHITE, _flash_material())
 		fighter.team = u.team_color()
-		fighter.home = Vector2(640.0 - dir * spread, ground)
-		fighter.position = fighter.home
+		fighter.line(NEAR[_ranged], FAR[_ranged], LENGTH[_ranged], FAR_SCALE)
+		fighter.home_t = 0.0 if u.is_player_controlled else 1.0
+		fighter.t = fighter.home_t
 		_world.add_child(fighter)
 		_fighters[side] = fighter
 
@@ -319,7 +343,7 @@ func _build(attacker: Unit, defender: Unit, f: Dictionary, terrain: int, night: 
 		var s: Dictionary = f[side]
 		var shows: bool = side == "atk" or f.def.counters
 		plate.setup(u, s if shows else {}, PLATE_H)
-		plate.position = Vector2(24 if u.is_player_controlled else 1280 - 24 - plate.size.x, 720 - PLATE_H - 14)
+		plate.position = Vector2(1280 - 24 - plate.size.x, 720 - PLATE_H - 14) if u.is_player_controlled else Vector2(24, 14)
 		plate.hide()
 		add_child(plate)
 		_plates[side] = plate
@@ -385,26 +409,26 @@ static func _backdrop(terrain: int, night: bool) -> ImageTexture:
 			var band := floorf(t * 9.0 + bayer[(y % 4) * 4 + x % 4] / 16.0) / 9.0
 			img.set_pixel(x, y, sky[0].lerp(sky[1], band))
 	if night:
-		for i in 46:
-			var p := Vector2i(rng.randi_range(0, ART.x - 1), rng.randi_range(0, HORIZON - 14))
+		for i in 90:
+			var p := Vector2i(rng.randi_range(0, ART.x - 1), rng.randi_range(0, HORIZON - 28))
 			img.set_pixel(p.x, p.y, Color(1, 1, 0.92).lerp(sky[0], rng.randf_range(0.0, 0.6)))
-		_disc(img, Vector2(168, 16), 6.0, Color("#e8e2c8"))
-		_disc(img, Vector2(170, 15), 5.0, Color("#e8e2c8").lerp(sky[0], 0.15))
+		_disc(img, Vector2(336, 32), 12.0, Color("#e8e2c8"))
+		_disc(img, Vector2(340, 30), 10.0, Color("#e8e2c8").lerp(sky[0], 0.15))
 	else:
-		_disc(img, Vector2(44, 22), 9.0, sky[1].lerp(Color.WHITE, 0.45), 0.6)
+		_disc(img, Vector2(88, 44), 18.0, sky[1].lerp(Color.WHITE, 0.45), 0.6)
 
 	# Two ranges of hills, the far one lost in haze
 	var noise := FastNoiseLite.new()
 	noise.seed = rng.randi()
-	noise.frequency = 0.03
+	noise.frequency = 0.015
 	var far: Color = sky[1].lerp(Color("#3c4a5c"), 0.45)
 	var near: Color = GROUND.grass.darkened(0.35).lerp(sky[1], 0.35)
 	if night:
 		far = sky[1].lerp(Color("#0d1120"), 0.4)
 		near = Color("#18201c")
 	for x in ART.x:
-		var h_far := int(46 + noise.get_noise_1d(x) * 7.0)
-		var h_near := int(55 + noise.get_noise_1d(x + 400.0) * 4.0)
+		var h_far := int(HORIZON - 28 + noise.get_noise_1d(x) * 14.0)
+		var h_near := int(HORIZON - 10 + noise.get_noise_1d(x + 800.0) * 8.0)
 		for y in range(h_far, HORIZON):
 			img.set_pixel(x, y, far)
 		for y in range(h_near, HORIZON):
@@ -414,42 +438,57 @@ static func _backdrop(terrain: int, night: bool) -> ImageTexture:
 	var base: Color = GROUND[look] if look != "road" else GROUND.grass
 	var grain := FastNoiseLite.new()
 	grain.seed = rng.randi()
-	grain.frequency = 0.25
+	grain.frequency = 0.125
 	for y in range(HORIZON, ART.y):
 		var depth := float(y - HORIZON) / (ART.y - HORIZON)
 		for x in ART.x:
 			var c: Color = base
-			if look == "road" and y >= GROUND_Y - 12 and y <= GROUND_Y + 10:
-				c = GROUND.road
-				if y == GROUND_Y - 5 or y == GROUND_Y + 5:
-					c = c.darkened(0.18)
-			var n := grain.get_noise_2d(x * 1.0, y * 2.2)
+			if look == "road":
+				var off := absf(x - _road_x(y))
+				var half := _road_half(y)
+				if off <= half:
+					c = GROUND.road
+					if absf(off - half * 0.42) <= maxf(0.6, half * 0.05):
+						c = c.darkened(0.18)
+			var n := grain.get_noise_2d(x * 1.0, y * 2.2)  # stretched flat, like distance
 			if n > 0.45:
 				c = c.lightened(0.08)
 			elif n < -0.45:
 				c = c.darkened(0.12)
 			c = c.lerp(sky[1], pow(1.0 - depth, 3.0) * 0.45)
 			img.set_pixel(x, y, c)
-	for i in 70:
-		var p := Vector2i(rng.randi_range(0, ART.x - 1), rng.randi_range(HORIZON + 8, ART.y - 2))
-		if look == "road" and abs(p.y - GROUND_Y) <= 12:
+	for i in 150:
+		var p := Vector2i(rng.randi_range(1, ART.x - 2), rng.randi_range(HORIZON + 6, ART.y - 2))
+		if look == "road" and absf(p.x - _road_x(p.y)) <= _road_half(p.y) + 1.0:
 			continue
+		# Tufts grow with nearness
+		var tall := 1 + int(2.0 * float(p.y - HORIZON) / (ART.y - HORIZON) + 0.5)
 		var tuft := base.darkened(0.25)
-		img.set_pixel(p.x, p.y, tuft)
-		img.set_pixel(p.x, p.y - 1, tuft.lightened(0.1))
+		for k in tall + 1:
+			img.set_pixel(clampi(p.x + (rng.randi_range(-1, 1) if k == tall else 0), 0, ART.x - 1), p.y - k, tuft.lightened(0.05 * k))
 
 	# A forest: a far row of trees along the horizon and a near one at each edge
 	if look == "forest":
-		for x in range(-8, ART.x, 11):
+		for x in range(-16, ART.x, 22):
+			_blend(img, WorldArt._tree(rng.randi_range(0, 5)), Vector2i(x + rng.randi_range(-6, 6), HORIZON - 42 + rng.randi_range(-4, 4)))
+		for x in [-36, 8, ART.x - 68, ART.x - 28]:
 			var tree: Image = WorldArt._tree(rng.randi_range(0, 5)).duplicate()
-			tree.resize(20, 23, Image.INTERPOLATE_NEAREST)
-			_blend(img, tree, Vector2i(x + rng.randi_range(-3, 3), HORIZON - 21 + rng.randi_range(-2, 2)))
-		for x in [-18, 4, ART.x - 34, ART.x - 14]:
-			_blend(img, WorldArt._tree(rng.randi_range(0, 5)), Vector2i(x, HORIZON - 30 + rng.randi_range(0, 6)))
+			tree.resize(80, 92, Image.INTERPOLATE_NEAREST)
+			# Nearer, so standing further down the field
+			_blend(img, tree, Vector2i(x, HORIZON - 40 + rng.randi_range(0, 14)))
 
 	var tex := ImageTexture.create_from_image(img)
 	_backdrops[key] = tex
 	return tex
+
+## The road runs along the fight's line, narrowing into the distance (art pixels)
+static func _road_x(y: float) -> float:
+	var a: Vector2 = NEAR[false] / PX
+	var b: Vector2 = FAR[false] / PX
+	return a.x + (y - a.y) * (b.x - a.x) / (b.y - a.y)
+
+static func _road_half(y: float) -> float:
+	return maxf(0.0, (y - HORIZON) * 0.3)
 
 static func _disc(img: Image, c: Vector2, r: float, color: Color, alpha: float = 1.0) -> void:
 	for y in range(int(c.y - r), int(c.y + r) + 1):
@@ -463,46 +502,117 @@ static func _blend(img: Image, src: Image, at: Vector2i) -> void:
 
 # --- Pieces ----------------------------------------------------------------
 
-## One combatant, drawn big from its map sprite sheet (the side-facing row)
+## One combatant: a BattleFigure, played one animation at a time. loop() keeps an
+## animation cycling (idle, run); play() runs one through, then loops `then`.
 class Fighter extends Node2D:
+	signal anim_done
 	var sprite: Sprite2D
 	var dir: float = 1.0          # +1 faces right
-	var home: Vector2
-	var walking: bool = false
 	var team: Color = Color.WHITE
-	var _t: float = 0.0
+	var cfg: Dictionary
+	var style: String
+	var view: int = 0
+	## Where along the fight's line it stands: 0 the party's mark, 1 the enemy's
+	var t: float = 0.0:
+		set(v):
+			t = v
+			_place()
+	var home_t: float = 0.0
+	## Off the ground (hops), in screen pixels at near size
+	var lift: float = 0.0:
+		set(v):
+			lift = v
+			_place()
+	var length: float = 560.0
+	var _a: Vector2
+	var _b: Vector2
+	var _far_scale: float = 1.0
+	var _frames: Array = []
+	var _i: int = 0
+	var _left: float = 0.0
+	var _then: String = ""        # "" holds the last frame
+	var _looping: bool = true
+	var _playing: bool = false
 
-	func setup(kind: String, facing: float, tint: Color, mat: ShaderMaterial) -> void:
+	func setup(c: Dictionary, v: int, facing: float, tint: Color, mat: ShaderMaterial) -> void:
+		cfg = c
+		view = v
+		style = BattleFigure.style_of(c)
 		dir = facing
 		sprite = Sprite2D.new()
-		var fs := CharacterArt.frame_size(kind)
-		sprite.texture = CharacterArt.get_sheet(kind)
-		sprite.hframes = CharacterArt.COLS
-		sprite.vframes = CharacterArt.ROWS
+		var fs := BattleFigure.FS
 		sprite.centered = false
-		sprite.offset = Vector2(-fs.x / 2.0, -CharacterArt.feet_y(kind))
+		sprite.offset = Vector2(-fs.x / 2.0, -(fs.y - CharacterArt.FEET_GAP))
 		sprite.scale = Vector2(ClashScene.PX, ClashScene.PX)
 		sprite.flip_h = dir < 0
 		sprite.material = mat
 		sprite.modulate = tint
 		sprite.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
 		add_child(sprite)
-		_t = randf()
+		loop("idle")
+		_left = randf() * _left       # so two idle figures don't breathe in step
+
+	func line(a: Vector2, b: Vector2, len: float, far_scale: float) -> void:
+		_a = a
+		_b = b
+		length = len
+		_far_scale = far_scale
+		_place()
+
+	func _place() -> void:
+		var k := lerpf(1.0, _far_scale, t)
+		scale = Vector2(k, k)
+		position = _a.lerp(_b, t) + Vector2(0, -lift * k)
+
+	func loop(name: String) -> void:
+		_start(name, true)
+
+	## Play `name` once and wait for it, then loop `then` ("" holds the last frame)
+	func play(name: String, then: String = "idle") -> void:
+		_start(name, false)
+		_then = then
+		await anim_done
+
+	## Wait out whatever is playing
+	func finish() -> void:
+		if _playing:
+			await anim_done
+
+	func _start(name: String, looping: bool) -> void:
+		_frames = BattleFigure.anim(cfg, name, view)
+		_i = 0
+		_looping = looping
+		_playing = not looping
+		_left = _frames[0].time
+		sprite.texture = _frames[0].tex
 
 	func set_flash(v: float) -> void:
 		(sprite.material as ShaderMaterial).set_shader_parameter("flash", v)
 
 	func _process(delta: float) -> void:
-		_t += delta
-		var col := (2 + int(_t * 12.0) % 4) if walking else int(_t / 0.6) % 2
-		sprite.frame = CharacterArt.ROW_SIDE * CharacterArt.COLS + col
-		queue_redraw()
+		if _frames.is_empty():
+			return
+		_left -= delta
+		while _left <= 0.0:
+			if _i + 1 < _frames.size():
+				_i += 1
+			elif _looping:
+				_i = 0
+			else:
+				_frames = []
+				_playing = false
+				if _then != "":
+					loop(_then)
+				anim_done.emit()
+				return
+			_left += _frames[_i].time
+			sprite.texture = _frames[_i].tex
 
 	func _draw() -> void:
 		# A soft shadow under the feet
-		draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.28))
-		draw_circle(Vector2.ZERO, 54.0, Color(0.03, 0.02, 0.05, 0.35))
-		draw_circle(Vector2.ZERO, 36.0, Color(0.03, 0.02, 0.05, 0.25))
+		draw_set_transform(Vector2(0, -4), 0.0, Vector2(1.0, 0.24))
+		draw_circle(Vector2.ZERO, 84.0, Color(0.03, 0.02, 0.05, 0.3))
+		draw_circle(Vector2.ZERO, 56.0, Color(0.03, 0.02, 0.05, 0.25))
 
 ## A plate at the bottom of the screen for one side
 class Plate extends PanelContainer:
@@ -579,6 +689,13 @@ class HpBar extends Control:
 		t.tween_property(self, "value", float(hp), 0.18)
 		t.tween_interval(0.25)
 		t.tween_property(self, "ghost", float(hp), 0.35)
+
+	## Filling (a heal): the new HP shows pale at once, the bar grows into it
+	func fill_to(hp: int) -> void:
+		ghost = float(hp)
+		var t := create_tween()
+		t.tween_interval(0.15)
+		t.tween_property(self, "value", float(hp), 0.6).set_trans(Tween.TRANS_SINE).set_ease(Tween.EASE_OUT)
 
 	func _process(_d: float) -> void:
 		queue_redraw()

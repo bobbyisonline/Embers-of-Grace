@@ -76,6 +76,7 @@ func _ready() -> void:
 		if GameState.check(entry.get("if", "")):
 			_spawn_unit(entry, false)
 	_mark_goal_cells()
+	_prepare_figures()
 
 	combat_state.phase_changed.connect(_on_phase_changed)
 	combat_state.round_ended.connect(_on_round_ended)
@@ -219,6 +220,7 @@ func _bring_in_arrivals(turn: int) -> void:
 		unit.modulate.a = 0.0
 		unit.create_tween().tween_property(unit, "modulate:a", 1.0, 0.7)
 	if not arriving.is_empty():
+		_prepare_figures()
 		await get_tree().create_timer(0.8).timeout
 
 ## The closest open cell to `pos`, going around walls and water
@@ -429,7 +431,36 @@ func play_clash(attacker: Unit, defender: Unit, f: Dictionary, events: Array) ->
 	threats.set_zones({}, {})
 	var terrain: int = grid_manager.get_cell(defender.grid_position).terrain_type
 	var tint = Color(config.tint) if config.has("tint") else null
+	# Normally drawn already (_prepare_figures); this only waits if it isn't done
+	BattleFigure.prepare(BattleFigure.config_for(attacker), BattleFigure.view_for(attacker))
+	BattleFigure.prepare(BattleFigure.config_for(defender), BattleFigure.view_for(defender))
 	await ClashScene.play(self, camera, attacker, defender, f, events, terrain, tint)
+	_refresh_overlays()
+
+## Draw every unit's clash figure on worker threads while the battle opens
+func _prepare_figures() -> void:
+	if not GameState.battle_scenes:
+		return
+	var figures: Array = []
+	for u in player_units + enemy_units:
+		var cfg := BattleFigure.config_for(u)
+		var view := BattleFigure.view_for(u)
+		figures.append([cfg, view, BattleFigure.COMBAT + (BattleFigure.HEALING if u.stats.has_grace else [])])
+		if u.is_player_controlled:
+			# A heal scene sees the one being healed from the front
+			figures.append([cfg, -1, ["idle"] + BattleFigure.HEALED])
+	BattleFigure.prepare_async(figures, self)
+
+## The close-up of a heal (see HealScene); `amount` is the HP it restores
+func play_heal(healer: Unit, target: Unit, amount: int) -> void:
+	forecast.hide()
+	threats.set_zones({}, {})
+	var terrain: int = grid_manager.get_cell(target.grid_position).terrain_type
+	var tint = Color(config.tint) if config.has("tint") else null
+	# Normally drawn already (_prepare_figures); this only waits if it isn't done
+	BattleFigure.prepare(BattleFigure.config_for(healer), 1, BattleFigure.HEALING)
+	BattleFigure.prepare(BattleFigure.config_for(target), -1, ["idle"] + BattleFigure.HEALED)
+	await HealScene.play(self, camera, healer, target, amount, terrain, tint)
 	_refresh_overlays()
 
 # --- Forecast & danger -----------------------------------------------------

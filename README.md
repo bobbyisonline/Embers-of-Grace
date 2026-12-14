@@ -26,7 +26,8 @@ The full outline is in `docs/STORY.md`.
 - Health bars and visual feedback
 - Exchanges: defenders strike back, much faster units strike twice, terrain gives defense and avoid (rules: `scripts/combat/CombatMath.gd`)
 - Attack forecast (damage, hit, crit, HP after) and enemy reach shown in red (hover an enemy, or Z for all)
-- Close-up clash scenes: attacks cut to a side-on duel on a landscape painted from the ground they're fought on (`scripts/combat/ClashScene.gd`). Enter or a click speeds one up; turn them off under Settings > Battle scenes
+- Close-up clash scenes: attacks cut to an angled close-up of the two fighters, drawn as jointed, animated figures (`scripts/art/BattleFigure.gd`), on a landscape painted from the ground they're fought on (`scripts/combat/ClashScene.gd`). Enter or a click speeds one up; turn them off under Settings > Battle scenes
+- Heal scenes: Elara's heals get their own warm-lit close-up with her in the foreground and the wounded ally further off: she lifts her staff, light flows to them and they straighten as their HP fills (`scripts/combat/HealScene.gd`)
 - YOUR TURN / ENEMY TURN banners at the start of each phase
 
 ### Test Scene Features
