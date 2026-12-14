@@ -23,6 +23,7 @@ GameState="*res://autoload/GameState.gd"
 Dialogue="*res://autoload/Dialogue.gd"
 Sound="*res://autoload/Sound.gd"
 GameMenu="*res://scripts/ui/GameMenu.gd"
+LiveReload="*res://autoload/LiveReload.gd"
 
 [display]
 

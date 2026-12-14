@@ -132,66 +132,50 @@ func move_to(target_pos: Vector2i, path: Array = []) -> void:
 
 	action_completed.emit()
 
-## Attack target unit
+## Attack `target`: a whole exchange (strike, strike back, second strikes) as
+## CombatMath.forecast lays it out. Stops as soon as either side falls.
 func attack(target: Unit) -> void:
 	if not target or not target.stats.is_alive():
 		return
-
-	# Store original position
-	var original_pos = position
-
-	# Calculate direction to target (move halfway)
-	var direction = (target.position - position).normalized()
-	var attack_pos = position + direction * (Constants.GRID_CELL_SIZE * 0.4)
-
-	# Attack animation: slide toward target
-	var tween = create_tween()
-	tween.set_ease(Tween.EASE_OUT)
-	tween.set_trans(Tween.TRANS_BACK)
-	tween.tween_property(self, "position", attack_pos, 0.15)
-	await tween.finished
-
-	# Deal damage
-	var damage = calculate_damage(target)
-	target.take_damage(damage)
-
-	attacked.emit(target)
-	EventBus.unit_attacked.emit(self, target, damage)
-
-	# Return to original position
-	var return_tween = create_tween()
-	return_tween.set_ease(Tween.EASE_IN)
-	return_tween.set_trans(Tween.TRANS_QUAD)
-	return_tween.tween_property(self, "position", original_pos, 0.15)
-	await return_tween.finished
+	var gm := get_parent() as GridManager
+	var f := CombatMath.forecast(self, target, gm)
+	for side in f.sequence:
+		if not stats.is_alive() or not target.stats.is_alive():
+			break
+		if side == "atk":
+			await strike(target, f.atk)
+		else:
+			await target.strike(self, f.def)
+		await get_tree().create_timer(0.12).timeout
 
 	has_acted_this_turn = true
 	action_completed.emit()
 
-## Calculate damage dealt to target: strength plus the weapon's might, less the target's defense
-func calculate_damage(target: Unit) -> int:
-	var final_damage: int = max(0, stats.strength + stats.might - target.stats.defense)
+## One blow at `target`, rolled against `s` (a CombatMath.strike result)
+func strike(target: Unit, s: Dictionary) -> void:
+	var original_pos = position
+	var direction = (target.position - position).normalized()
+	var lunge := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
+	lunge.tween_property(self, "position", position + direction * (Constants.GRID_CELL_SIZE * 0.4), 0.15)
+	await lunge.finished
 
-	# Critical hit check
-	var crit_roll = randf() * 100
-	if crit_roll < stats.crit_chance:
-		final_damage *= 3
-		if Constants.DEBUG_MODE:
-			print("[Combat] Critical hit! Damage tripled.")
+	if randf() * 100.0 >= s.hit:
+		target._show_damage_text("MISS", Color.GRAY)
+	else:
+		var damage: int = s.damage
+		var crit: bool = randf() * 100.0 < s.crit
+		if crit:
+			damage *= CombatMath.CRIT_MULTIPLIER
+		target.take_damage(damage, crit)
+		attacked.emit(target)
+		EventBus.unit_attacked.emit(self, target, damage)
 
-	return final_damage
+	var back := create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
+	back.tween_property(self, "position", original_pos, 0.15)
+	await back.finished
 
-## Take damage from attack
-func take_damage(amount: int) -> void:
-	# Dodge check
-	var dodge_roll = randf() * 100
-	if dodge_roll < stats.dodge_chance:
-		if Constants.DEBUG_MODE:
-			print("[Combat] %s dodged the attack!" % stats.unit_name)
-		# Show "MISS" text
-		_show_damage_text("MISS", Color.GRAY)
-		return
-
+## Take damage from a blow that landed (hit and crit are rolled by the striker)
+func take_damage(amount: int, crit: bool = false) -> void:
 	if has_meta("cannot_fall"):
 		amount = min(amount, stats.current_hp - 1)
 	var died_from_damage = stats.take_damage(amount)
@@ -199,11 +183,11 @@ func take_damage(amount: int) -> void:
 	EventBus.unit_damaged.emit(self, amount, stats.current_hp)
 	update_health_bar()
 
-	# Hit flash and shake
 	_play_hit_effect()
-
-	# Show damage number
-	_show_damage_text(str(amount), Color.RED)
+	if crit:
+		_show_damage_text("CRITICAL %d" % amount, Color(1.0, 0.8, 0.25))
+	else:
+		_show_damage_text(str(amount), Color.RED)
 
 	if died_from_damage:
 		die()

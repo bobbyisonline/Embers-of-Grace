@@ -33,6 +33,10 @@ var player_units: Array[Unit] = []
 var enemy_units: Array[Unit] = []
 var _awaiting_retry: bool = false
 var _fallen: Array = []   # enemies who will get up again: {"entry", "pos", "turn"}
+var forecast: ForecastPanel
+var threats: ThreatOverlay
+var show_danger: bool = false   # Z: every enemy's reach, all the time
+var _hovered := Vector2i(-1, -1)
 
 func _ready() -> void:
 	var battle_id := GameState.current_battle_id if GameState.current_battle_id != "" else "test"
@@ -49,6 +53,11 @@ func _ready() -> void:
 	var height: int = rows.size() if rows.size() > 0 else Constants.GRID_HEIGHT
 	grid_manager.setup(width, height, rows)
 	_frame_camera(width, height)
+	# Under the units (added after it), over the map and its highlights
+	threats = ThreatOverlay.new()
+	grid_manager.add_child(threats)
+	forecast = ForecastPanel.create()
+	$UI.add_child(forecast)
 
 	$Background.color = Color(config.get("bg", "#141110"))
 	if config.has("tint"):
@@ -70,6 +79,8 @@ func _ready() -> void:
 	EventBus.unit_died.connect(_on_unit_died)
 	EventBus.cell_hovered.connect(_on_cell_hovered)
 	GameState.equipment_changed.connect(_on_equipment_changed)
+	combat_state.state_changed.connect(func(_a, _b): _refresh_overlays())
+	EventBus.unit_moved.connect(func(_u, _a, _b): _refresh_overlays.call_deferred())
 	_update_goal_label()
 	_build_team_key()
 
@@ -229,6 +240,7 @@ func _play_turn_event(turn: int) -> void:
 		await Dialogue.play(events[key])
 
 func _on_phase_changed(_old_phase: Constants.TurnPhase, new_phase: Constants.TurnPhase) -> void:
+	_refresh_overlays()
 	match new_phase:
 		Constants.TurnPhase.PLAYER:
 			turn_label.text = "Turn %d  ·  Your move" % combat_state.turn_number
@@ -288,6 +300,7 @@ func _on_player_moved(unit: Unit) -> void:
 # --- Win / lose ------------------------------------------------------------
 
 func _on_unit_died(unit: Node) -> void:
+	_refresh_overlays.call_deferred()
 	if combat_state.battle_over:
 		return
 	if unit.has_meta("boss"):
@@ -337,9 +350,16 @@ func _show_banner(text: String, color: Color) -> void:
 # --- Input & info ----------------------------------------------------------
 
 func _on_cell_hovered(cell_pos: Vector2i) -> void:
+	_hovered = cell_pos
+	_refresh_overlays()
 	var unit := grid_manager.get_unit_at(cell_pos)
+	var t := CombatMath.terrain_bonus(grid_manager, cell_pos)
+	var terrain_line: String = t.name
+	if t.def > 0 or t.avoid > 0:
+		terrain_line += ":  DEF +%d  ·  Avoid +%d" % [t.def, t.avoid]
 	if not unit:
-		info_label.text = ""
+		info_label.remove_theme_color_override("font_color")
+		info_label.text = terrain_line
 		return
 	var s := unit.stats
 	info_label.add_theme_color_override("font_color", unit.team_color().lightened(0.35))
@@ -348,12 +368,12 @@ func _on_cell_hovered(cell_pos: Vector2i) -> void:
 	text += "\n%s" % s.weapon_name
 	if s.might > 0:
 		text += "  (might %d)" % s.might
-	text += "   Range: %d" % s.attack_range
+	text += "   Range: %d   SPD %d" % [s.attack_range, s.speed]
 	if s.has_grace:
 		text += "   Grace: %d" % s.grace_points
 	if unit.has_meta("wake_turn") and combat_state.turn_number < int(unit.get_meta("wake_turn")):
 		text += "\n(Waiting...)"
-	info_label.text = text
+	info_label.text = text + "\n" + terrain_line
 
 func _unhandled_input(event: InputEvent) -> void:
 	if Dialogue.is_active or GameState.is_transitioning:
@@ -363,6 +383,11 @@ func _unhandled_input(event: InputEvent) -> void:
 		if event.is_action_pressed("interact"):
 			_awaiting_retry = false
 			GameState.run_action({"type": "battle", "id": GameState.current_battle_id if GameState.current_battle_id != "" else "test"})
+		return
+
+	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Z:
+		show_danger = not show_danger
+		_refresh_overlays()
 		return
 
 	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER:
@@ -381,3 +406,38 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event.is_action_pressed("move_right"):
 		pan.x += 32
 	camera.position += pan
+
+# --- Forecast & danger -----------------------------------------------------
+
+func _awake(enemy: Unit) -> bool:
+	return combat_state.turn_number >= int(enemy.get_meta("wake_turn", 1))
+
+## The forecast under the cursor, and the red of enemy reach:
+##   choosing where to move, or Z on -> every awake enemy's reach
+##   hovering over an enemy          -> that enemy's reach, outlined
+func _refresh_overlays() -> void:
+	if not threats:
+		return
+	forecast.hide()
+	if combat_state.battle_over or combat_state.current_phase != Constants.TurnPhase.PLAYER:
+		threats.set_zones({}, {})
+		return
+	var pending := combat_state.pending_action
+	var sel := combat_state.selected_unit
+	var under := grid_manager.get_unit_at(_hovered)
+
+	if sel and is_instance_valid(sel) and under and _hovered in sel.get_attack_range():
+		if pending == "attack" and not under.is_player_controlled:
+			forecast.show_attack(sel, under, grid_manager)
+		elif pending == "heal" and under.is_player_controlled:
+			forecast.show_heal(sel, under, Constants.GRACE_HEAL_BASE + sel.stats.faith)
+
+	var zone := {}
+	if show_danger or pending == "move":
+		for e in enemy_units:
+			if is_instance_valid(e) and e.stats.is_alive() and _awake(e):
+				zone.merge(ThreatOverlay.reach_of(e, grid_manager))
+	var focus := {}
+	if under and not under.is_player_controlled and pending != "attack" and pending != "heal":
+		focus = ThreatOverlay.reach_of(under, grid_manager)
+	threats.set_zones(zone, focus)

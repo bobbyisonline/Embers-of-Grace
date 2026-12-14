@@ -24,6 +24,8 @@ The full outline is in `docs/STORY.md`.
 - State machine for combat actions
 - Event bus for decoupled system communication
 - Health bars and visual feedback
+- Exchanges: defenders strike back, much faster units strike twice, terrain gives defense and avoid (rules: `scripts/combat/CombatMath.gd`)
+- Attack forecast (damage, hit, crit, HP after) and enemy reach shown in red (hover an enemy, or Z for all)
 
 ### Test Scene Features
 
@@ -59,6 +61,13 @@ The game starts at a title screen and plays straight through:
 **Debug jumps** (when `DEBUG_MODE` is on in `scripts/core/Constants.gd`): F2 prologue · F3 road · F4 road fight ·
 F5 Ashby · F6 chapel · F7 night fight · F8 ending of Chapter 1 ·
 F9 River Road · F10 Staithe · F11 tollhouse · F12 bridge fight · F1 ending of Chapter 2. Press **T** on the title screen for the old combat test.
+
+**Live reload** (also `DEBUG_MODE`, `autoload/LiveReload.gd`): save a file while the game runs and it takes effect.
+Saving a `.gd` file swaps the new code in and keeps the game's state. If the file doesn't compile, the old code keeps running and the
+error goes to the console. Saving a `.tscn`, map, battle, cutscene or unit JSON rebuilds the current scene, and in an area Aldric stays where he was.
+Dialogue, items and compendium JSON are read fresh the next time they're used. Press **Ctrl+R** to rebuild the scene yourself, for
+example after changing `_ready` code. Changes to `project.godot` or to which autoloads exist still need a restart. So does a new script with a `class_name`:
+run Godot once with `--headless --import` so the game learns the new class, then restart.
 
 All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `scripts/world/TileArt.gd`).
 
