@@ -1,7 +1,7 @@
 extends VBoxContainer
 class_name SettingsPanel
 
-## Settings rows: volumes, text speed, fullscreen. Used by the title screen, the
+## Settings rows: volumes, text speed, fullscreen, battle scenes. Used by the title screen, the
 ## in-game menu and the O key. Changes apply at once and are remembered.
 
 var first_control: Control
@@ -21,6 +21,13 @@ func _ready() -> void:
 		GameState.set_fullscreen(not GameState.fullscreen)
 		toggle.text = "Yes" if GameState.fullscreen else "No")
 	row.add_child(toggle)
+
+	row = _row("Battle scenes")
+	var scenes := MenuStyle.button("On" if GameState.battle_scenes else "Off", 21)
+	scenes.pressed.connect(func():
+		GameState.set_battle_scenes(not GameState.battle_scenes)
+		scenes.text = "On" if GameState.battle_scenes else "Off")
+	row.add_child(scenes)
 
 ## Remember volumes (called when the panel closes)
 static func commit() -> void:

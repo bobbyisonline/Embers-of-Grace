@@ -26,6 +26,8 @@ The full outline is in `docs/STORY.md`.
 - Health bars and visual feedback
 - Exchanges: defenders strike back, much faster units strike twice, terrain gives defense and avoid (rules: `scripts/combat/CombatMath.gd`)
 - Attack forecast (damage, hit, crit, HP after) and enemy reach shown in red (hover an enemy, or Z for all)
+- Close-up clash scenes: attacks cut to a side-on duel on a landscape painted from the ground they're fought on (`scripts/combat/ClashScene.gd`). Enter or a click speeds one up; turn them off under Settings > Battle scenes
+- YOUR TURN / ENEMY TURN banners at the start of each phase
 
 ### Test Scene Features
 

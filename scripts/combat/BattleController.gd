@@ -421,6 +421,17 @@ func _unhandled_input(event: InputEvent) -> void:
 		pan.x += 32
 	camera.position += pan
 
+# --- Clash scene -----------------------------------------------------------
+
+## Unit.attack calls this (with battle scenes on) to show an exchange close up
+func play_clash(attacker: Unit, defender: Unit, f: Dictionary, events: Array) -> void:
+	forecast.hide()
+	threats.set_zones({}, {})
+	var terrain: int = grid_manager.get_cell(defender.grid_position).terrain_type
+	var tint = Color(config.tint) if config.has("tint") else null
+	await ClashScene.play(self, camera, attacker, defender, f, events, terrain, tint)
+	_refresh_overlays()
+
 # --- Forecast & danger -----------------------------------------------------
 
 func _awake(enemy: Unit) -> bool:

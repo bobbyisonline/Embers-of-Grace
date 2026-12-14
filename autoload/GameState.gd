@@ -61,6 +61,8 @@ var in_game: bool = false   # false on the title screen
 
 ## Player settings, kept in user://settings.cfg with the volumes
 var text_speed: float = 1.0
+## Show attacks close up in the clash scene (off: they play out on the map)
+var battle_scenes: bool = true
 var fullscreen: bool = false
 
 var _json_cache: Dictionary = {}
@@ -370,6 +372,10 @@ func set_text_speed(value: float) -> void:
 	text_speed = clampf(value, 0.5, 3.0)
 	_save_setting("text", "speed", text_speed)
 
+func set_battle_scenes(on: bool) -> void:
+	battle_scenes = on
+	_save_setting("display", "battle_scenes", on)
+
 func set_fullscreen(on: bool) -> void:
 	fullscreen = on
 	DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN if on else DisplayServer.WINDOW_MODE_MAXIMIZED)
@@ -385,6 +391,7 @@ func _load_settings() -> void:
 	var cfg := ConfigFile.new()
 	cfg.load(Sound.SETTINGS_PATH)
 	text_speed = float(cfg.get_value("text", "speed", 1.0))
+	battle_scenes = bool(cfg.get_value("display", "battle_scenes", true))
 	if bool(cfg.get_value("display", "fullscreen", false)):
 		fullscreen = true
 		DisplayServer.window_set_mode(DisplayServer.WINDOW_MODE_FULLSCREEN)

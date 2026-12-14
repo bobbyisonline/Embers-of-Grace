@@ -133,49 +133,57 @@ func move_to(target_pos: Vector2i, path: Array = []) -> void:
 	action_completed.emit()
 
 ## Attack `target`: a whole exchange (strike, strike back, second strikes) as
-## CombatMath.forecast lays it out. Stops as soon as either side falls.
+## CombatMath.forecast lays it out, rolled up front by CombatMath.resolve. With battle
+## scenes on, the battle shows it close up (play_clash) and the map just catches up;
+## otherwise it plays out here on the grid.
 func attack(target: Unit) -> void:
 	if not target or not target.stats.is_alive():
 		return
 	var gm := get_parent() as GridManager
 	var f := CombatMath.forecast(self, target, gm)
-	for side in f.sequence:
-		if not stats.is_alive() or not target.stats.is_alive():
-			break
-		if side == "atk":
-			await strike(target, f.atk)
-		else:
-			await target.strike(self, f.def)
-		await get_tree().create_timer(0.12).timeout
+	var events := CombatMath.resolve(self, target, f)
+	var scene := get_tree().current_scene
+	if GameState.battle_scenes and scene and scene.has_method("play_clash"):
+		await scene.play_clash(self, target, f, events)
+		for e in events:
+			if e.hit:
+				var victim: Unit = target if e.side == "atk" else self
+				var striker: Unit = self if e.side == "atk" else target
+				EventBus.unit_attacked.emit(striker, victim, e.damage)
+				victim.take_damage(e.damage, e.crit, false)
+	else:
+		for e in events:
+			if e.side == "atk":
+				await strike(target, e)
+			else:
+				await target.strike(self, e)
+			await get_tree().create_timer(0.12).timeout
 
 	has_acted_this_turn = true
 	action_completed.emit()
 
-## One blow at `target`, rolled against `s` (a CombatMath.strike result)
-func strike(target: Unit, s: Dictionary) -> void:
+## One blow at `target` on the map, as rolled in `e` (a CombatMath.resolve event)
+func strike(target: Unit, e: Dictionary) -> void:
 	var original_pos = position
 	var direction = (target.position - position).normalized()
 	var lunge := create_tween().set_ease(Tween.EASE_OUT).set_trans(Tween.TRANS_BACK)
 	lunge.tween_property(self, "position", position + direction * (Constants.GRID_CELL_SIZE * 0.4), 0.15)
 	await lunge.finished
 
-	if randf() * 100.0 >= s.hit:
+	if not e.hit:
 		target._show_damage_text("MISS", Color.GRAY)
 	else:
-		var damage: int = s.damage
-		var crit: bool = randf() * 100.0 < s.crit
-		if crit:
-			damage *= CombatMath.CRIT_MULTIPLIER
-		target.take_damage(damage, crit)
+		target.take_damage(e.damage, e.crit)
 		attacked.emit(target)
-		EventBus.unit_attacked.emit(self, target, damage)
+		EventBus.unit_attacked.emit(self, target, e.damage)
 
 	var back := create_tween().set_ease(Tween.EASE_IN).set_trans(Tween.TRANS_QUAD)
 	back.tween_property(self, "position", original_pos, 0.15)
 	await back.finished
 
-## Take damage from a blow that landed (hit and crit are rolled by the striker)
-func take_damage(amount: int, crit: bool = false) -> void:
+## Take damage from a blow that landed (hit and crit were rolled by CombatMath.resolve).
+## effects: false after a clash scene, which already showed the blow.
+func take_damage(amount: int, crit: bool = false, effects: bool = true) -> void:
 	if has_meta("cannot_fall"):
 		amount = min(amount, stats.current_hp - 1)
 	var died_from_damage = stats.take_damage(amount)
@@ -183,11 +191,12 @@ func take_damage(amount: int, crit: bool = false) -> void:
 	EventBus.unit_damaged.emit(self, amount, stats.current_hp)
 	update_health_bar()
 
-	_play_hit_effect()
-	if crit:
-		_show_damage_text("CRITICAL %d" % amount, Color(1.0, 0.8, 0.25))
-	else:
-		_show_damage_text(str(amount), Color.RED)
+	if effects:
+		_play_hit_effect()
+		if crit:
+			_show_damage_text("CRITICAL %d" % amount, Color(1.0, 0.8, 0.25))
+		else:
+			_show_damage_text(str(amount), Color.RED)
 
 	if died_from_damage:
 		die()

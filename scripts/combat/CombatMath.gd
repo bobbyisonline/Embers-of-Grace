@@ -104,3 +104,31 @@ static func expected(defender: Unit, f: Dictionary) -> Dictionary:
 	var survives: float = 1.0 - (f.atk.hit / 100.0 if f.atk.damage >= defender.stats.current_hp else 0.0)
 	var taken: float = f.def.damage * f.def.count * f.def.hit / 100.0 * survives
 	return {"dealt": dealt, "taken": taken}
+
+## Roll a whole exchange ahead of time, so it can be shown either on the map or in the
+## close-up clash scene and come out the same. Returns one event per strike thrown:
+##   {"side": "atk"|"def", "hit": bool, "crit": bool, "damage": int,
+##    "atk_hp": int, "def_hp": int}   (both sides' HP after that strike)
+## Stops after a strike that brings someone down.
+static func resolve(attacker: Unit, defender: Unit, f: Dictionary) -> Array:
+	var hp := {"atk": attacker.stats.current_hp, "def": defender.stats.current_hp}
+	var units := {"atk": attacker, "def": defender}
+	var events: Array = []
+	for side in f.sequence:
+		var other := "def" if side == "atk" else "atk"
+		if hp.atk <= 0 or hp.def <= 0:
+			break
+		var s: Dictionary = f[side]
+		var e := {"side": side, "hit": randf() * 100.0 < s.hit, "crit": false, "damage": 0}
+		if e.hit:
+			e.crit = randf() * 100.0 < s.crit
+			var dmg: int = s.damage * (CRIT_MULTIPLIER if e.crit else 1)
+			# Tutorial fights: the party is left standing at 1 HP at worst
+			if units[other].has_meta("cannot_fall"):
+				dmg = min(dmg, hp[other] - 1)
+			e.damage = dmg
+			hp[other] = max(0, hp[other] - dmg)
+		e["atk_hp"] = hp.atk
+		e["def_hp"] = hp.def
+		events.append(e)
+	return events
