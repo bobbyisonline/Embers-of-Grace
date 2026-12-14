@@ -18,6 +18,10 @@ var hovered_cell: Vector2i = Vector2i(-1, -1)
 var pending_action: String = ""  # "move", "attack" or "heal"
 var turn_number: int = 0
 var battle_over: bool = false
+## Played at the start of each phase and awaited (the YOUR TURN / ENEMY TURN banner).
+## Set by the battle; takes the new phase. Clicks are ignored while it plays.
+var phase_intro: Callable
+var input_locked: bool = false
 
 var _ai := EnemyAI.new()
 
@@ -118,7 +122,7 @@ func _on_unit_deselected() -> void:
 
 ## Handle cell click based on current state
 func _on_cell_clicked(cell_pos: Vector2i) -> void:
-	if battle_over or current_phase != Constants.TurnPhase.PLAYER:
+	if battle_over or input_locked or current_phase != Constants.TurnPhase.PLAYER:
 		return
 
 	match current_state:
@@ -226,6 +230,7 @@ func start_player_turn() -> void:
 		if unit.is_player_controlled:
 			unit.start_turn()
 	change_phase(Constants.TurnPhase.PLAYER)
+	await _play_phase_intro(Constants.TurnPhase.PLAYER)
 
 ## Start enemy turn: every enemy acts in order, then the round ends
 func start_enemy_turn() -> void:
@@ -239,7 +244,8 @@ func start_enemy_turn() -> void:
 			unit.start_turn()
 			enemies.append(unit)
 
-	await get_tree().create_timer(0.4).timeout
+	await _play_phase_intro(Constants.TurnPhase.ENEMY)
+	await get_tree().create_timer(0.15).timeout
 	for enemy in enemies:
 		if battle_over:
 			return
@@ -250,6 +256,13 @@ func start_enemy_turn() -> void:
 
 	if not battle_over:
 		round_ended.emit(turn_number)
+
+func _play_phase_intro(phase: Constants.TurnPhase) -> void:
+	if not phase_intro.is_valid() or battle_over:
+		return
+	input_locked = true
+	await phase_intro.call(phase)
+	input_locked = false
 
 ## Show action menu for selected unit
 func _show_action_menu() -> void:

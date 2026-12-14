@@ -37,6 +37,7 @@ var forecast: ForecastPanel
 var threats: ThreatOverlay
 var show_danger: bool = false   # Z: every enemy's reach, all the time
 var _hovered := Vector2i(-1, -1)
+var phase_banner: PhaseBanner
 
 func _ready() -> void:
 	var battle_id := GameState.current_battle_id if GameState.current_battle_id != "" else "test"
@@ -58,6 +59,9 @@ func _ready() -> void:
 	grid_manager.add_child(threats)
 	forecast = ForecastPanel.create()
 	$UI.add_child(forecast)
+	phase_banner = PhaseBanner.create()
+	$UI.add_child(phase_banner)
+	combat_state.phase_intro = _play_phase_banner
 
 	$Background.color = Color(config.get("bg", "#141110"))
 	if config.has("tint"):
@@ -239,6 +243,13 @@ func _play_turn_event(turn: int) -> void:
 		await get_tree().create_timer(0.3).timeout
 		await Dialogue.play(events[key])
 
+func _play_phase_banner(phase: Constants.TurnPhase) -> void:
+	var turn := "Turn %d" % combat_state.turn_number
+	if phase == Constants.TurnPhase.PLAYER:
+		await phase_banner.play("YOUR TURN", turn, Unit.PARTY_COLOR)
+	else:
+		await phase_banner.play("ENEMY TURN", turn, Unit.ENEMY_COLOR)
+
 func _on_phase_changed(_old_phase: Constants.TurnPhase, new_phase: Constants.TurnPhase) -> void:
 	_refresh_overlays()
 	match new_phase:
@@ -388,6 +399,9 @@ func _unhandled_input(event: InputEvent) -> void:
 	if event is InputEventKey and event.pressed and not event.echo and event.physical_keycode == KEY_Z:
 		show_danger = not show_danger
 		_refresh_overlays()
+		return
+
+	if combat_state.input_locked:
 		return
 
 	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER:
