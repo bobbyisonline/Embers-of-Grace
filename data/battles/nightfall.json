@@ -1,5 +1,7 @@
 {
 	"title": "Nightfall at Ashby",
+	"clash_3d": true,
+	"map_3d": true,
 	"map": [
 		"RRRR....=....RR",
 		"##X#....=....#X",
