@@ -494,12 +494,17 @@ class UnitMirror extends Node3D:
 		var fading := tint.a < 0.99
 		sprite.alpha_cut = SpriteBase3D.ALPHA_CUT_DISABLED if fading else SpriteBase3D.ALPHA_CUT_DISCARD
 
-	## The 3D figure: runs while the 2D unit moves, turning toward where it's going;
+	## The 3D figure: walks (if rigged) or runs while the 2D unit moves, turning toward where it's going;
 	## flinches when its HP drops; kneels and fades when it falls
 	func _sync_figure(tint: Color, s: Sprite2D) -> void:
 		var delta := get_process_delta_time()
 		# Bosses are drawn bigger (their sprite's scale over the grid's 2x)
 		pivot.scale = Vector3.ONE * FIG_SCALE * (s.scale.x / 2.0) * unit.scale.x
+		var rigged := figure as RiggedFigure3D
+		var gait := "walk" if rigged else "run"
+		if rigged and unit.stats.is_alive():
+			# The 2D unit sets the pace (Unit.move_to), so it has to match the stride
+			unit.set_meta("step_seconds", rigged.walk_seconds(pivot.scale.x))
 		var step := Vector3.ZERO if _last == Vector3.INF else position - _last
 		_last = position
 		var moving := step.length() > 0.0005 and unit.stats.is_alive()
@@ -526,9 +531,9 @@ class UnitMirror extends Node3D:
 				figure.play("hit")
 			_hp = hp
 			var anim := figure.current()
-			if moving and anim != "run":
-				figure.loop("run")
-			elif not moving and anim == "run":
+			if moving and anim != gait:
+				figure.loop(gait)
+			elif not moving and anim == gait:
 				figure.loop("idle")
 		# The 2D hit flash (a red-hot modulate) as a flash of light
 		figure.set_flash(clampf(s.modulate.r - 1.0, 0.0, 1.0) * 0.7)

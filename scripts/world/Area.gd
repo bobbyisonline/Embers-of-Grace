@@ -8,6 +8,7 @@ extends Node2D
 ##   "props":    things to look at or talk to: {"pos", "sprite"?, "if"?, "talk": [entries]}
 ##   "triggers": tile rectangles that fire when walked into: {"rect": [x,y,w,h], "if"?, "once"?, ...}
 ##   "on_enter": entries that run on arrival (each may have "if" and "once")
+##   "player_3d": true draws Aldric as his rigged, animated figure (HeroFigure2D); trial
 ##   "followers": who walks behind Aldric: [{"sprite", "id", "if"?, "talk"?: [entries]}]
 ## People with something new to say have a "!" over them until they've said it.
 ## Everything else (objects, animals, bodies) shows one only when you're close enough.
@@ -212,6 +213,7 @@ func _make_bubble() -> Sprite2D:
 
 func _spawn_player() -> void:
 	player = Player.new()
+	player.rigged = data.get("player_3d", false)
 	var spawns: Dictionary = data.get("spawns", {})
 	var spawn = spawns.get(GameState.current_spawn, spawns.get("start", [1, 1]))
 	player.position = (Vector2(spawn[0], spawn[1]) + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)

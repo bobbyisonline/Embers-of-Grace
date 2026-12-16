@@ -1,5 +1,6 @@
 {
 	"name": "Ashby",
+	"player_3d": true,
 	"map": [
 		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		"TTTT.,TT.TT.T,T.T..T..T..TT.T,...T.T",

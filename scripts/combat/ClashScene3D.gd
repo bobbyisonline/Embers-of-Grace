@@ -134,7 +134,9 @@ func _play_strike(e: Dictionary) -> void:
 		await _shoot(striker, target)
 	else:
 		await _close_in(striker, target)
-		striker.play("strike")
+		# Hold the follow-through for "recover": going to idle in between pulls the blade
+		# back, and recover then swings it forward again like a second blow
+		striker.play("strike", "")
 		_slash(striker, target)
 		await _wait(BattleFigure.STRIKE_LAND)
 

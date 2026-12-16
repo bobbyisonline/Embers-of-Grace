@@ -411,7 +411,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if combat_state.input_locked:
 		return
 
-	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER:
+	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER \
+			and combat_state.current_state != Constants.ActionState.MOVING:
 		combat_state.start_enemy_turn()
 	elif event.is_action_pressed("cancel"):
 		combat_state.cancel()

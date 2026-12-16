@@ -16,16 +16,18 @@ extends Figure3D
 const UAL := "res://assets/models/ual/"
 const HEIGHT := 1.78              # metres, helmet included (the skeleton stands 1.83)
 const TURN := 0.45                # radians turned toward the camera from side-on
+const WALK_STRIDE := 0.99         # metres a second the Walk clip's planted foot travels
+const WALK_RATE := 3.6            # how fast that clip plays; the move's speed follows it
 
 ## Attack clips: [clip, end of the wind-up, impact, end of the follow-through] (seconds:
 ## where the sword hand is highest and furthest back, then furthest forward)
 const ATTACKS := {"sword": ["Sword_Attack", 0.33, 0.45, 0.55]}
 const CLIPS := {
-	"UAL1_Standard": ["Sword_Idle", "Sword_Attack", "Jog_Fwd", "Hit_Chest", "Death01",
+	"UAL1_Standard": ["Sword_Idle", "Sword_Attack", "Jog_Fwd", "Walk", "Hit_Chest", "Death01",
 		"Crouch_Idle", "Idle", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit"],
 	"UAL2_Standard": ["Sword_Block", "Hit_Knockback"],
 }
-const LOOPS := ["Sword_Idle", "Jog_Fwd", "Crouch_Idle", "Idle"]
+const LOOPS := ["Sword_Idle", "Jog_Fwd", "Walk", "Crouch_Idle", "Idle"]
 
 static var _lib: AnimationLibrary
 
@@ -99,11 +101,14 @@ func _hold(sk: Skeleton3D) -> void:
 static func _library() -> AnimationLibrary:
 	if _lib == null:
 		_lib = AnimationLibrary.new()
-		for f in CLIPS:
+	# Only what's missing, so a clip added to CLIPS arrives by live reload
+	for f in CLIPS:
+		var missing: Array = CLIPS[f].filter(func(c): return not _lib.has_animation(c))
+		if not missing.is_empty():
 			var scene: Node = (load(UAL + f + ".glb") as PackedScene).instantiate()
 			var ap: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
 			var src := ap.get_animation_library("")
-			for name in CLIPS[f]:
+			for name in missing:
 				var a: Animation = src.get_animation(name).duplicate()
 				for t in range(a.get_track_count() - 1, -1, -1):
 					if a.track_get_type(t) == Animation.TYPE_POSITION_3D and not String(a.track_get_path(t)).ends_with(":pelvis"):
@@ -123,6 +128,11 @@ func loop(name: String) -> void:
 	match name:
 		"run":
 			_ap.play("Jog_Fwd", 0.12, 1.1)
+		"walk":
+			_library()
+			_ap.play("Walk", 0.15, WALK_RATE)
+		"stand":
+			_ap.play("Idle", 0.2)               # upright, out of battle
 		"hurt":
 			_ap.play("Crouch_Idle", 0.25)       # down on one knee, waiting for help
 		_:
@@ -138,7 +148,9 @@ func play(name: String, then: String = "idle") -> void:
 		"strike":
 			_section(hit[0], hit[1], hit[3], (hit[3] - hit[1]) / 1.2, 0.02)
 		"recover":
-			_section(hit[0], hit[3], _ap.get_animation(hit[0]).length, 0.55)
+			# Ease straight back to guard. The rest of the attack clip lifts the blade up
+			# through the target again, which reads as a second blow.
+			_section("Sword_Idle", 0.0, 0.55, 0.55, 0.45)
 		"hit":
 			_section("Hit_Chest", 0.0, 0.33, 0.4)
 		"dodge":
@@ -169,6 +181,10 @@ func _section(clip: String, start: float, end: float, secs: float, blend := 0.1)
 	_busy = true
 
 func _process(delta: float) -> void:
+	if _body:
+		# Walking and standing face squarely ahead; anything else turns toward the camera
+		var turn := 0.0 if _anim in ["walk", "stand"] else TURN * _side
+		_body.rotation.y = lerp_angle(_body.rotation.y, PI / 2.0 - turn, minf(1.0, delta * 10.0))
 	if not _busy:
 		return
 	_clip_left -= delta
@@ -181,13 +197,17 @@ func _process(delta: float) -> void:
 		_ap.pause()                 # hold the last pose
 	anim_done.emit()
 
+## Seconds to walk a metre with the feet planted, for a figure drawn at `size`
+func walk_seconds(size: float) -> float:
+	return 1.0 / (WALK_STRIDE * WALK_RATE * HEIGHT / PlateRig.HEIGHT * size)
+
 func has_anim(name: String) -> bool:
 	if name in ["raise", "bless", "lower"]:
 		return style == "cast"
 	return true
 
 func current() -> String:
-	return "" if (not _busy and _anim not in ["idle", "run", "hurt"]) else _anim
+	return "" if (not _busy and _anim not in ["idle", "run", "walk", "stand", "hurt"]) else _anim
 
 func chest() -> Vector3:
 	return global_position + Vector3.UP * HEIGHT * 0.62
