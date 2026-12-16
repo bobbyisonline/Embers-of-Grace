@@ -1,5 +1,6 @@
 {
 	"name": "The Ditch Road",
+	"player_3d": true,
 	"map": [
 		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",
 		"TT..TTT,,TT.T.TT.T..TTT.TTTTTTTTTTTTT.,T",
@@ -182,6 +183,7 @@
 		{
 			"id": "gristle",
 			"sprite": "horse",
+			"figure_3d": true,
 			"talk": [
 				{
 					"dialogue": "road_horse"

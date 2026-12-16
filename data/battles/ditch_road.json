@@ -1,5 +1,7 @@
 {
 	"title": "The Ditch Road",
+	"clash_3d": true,
+	"map_3d": true,
 	"map": [
 		"TT..,.....,.TT",
 		"T....,..,....T",

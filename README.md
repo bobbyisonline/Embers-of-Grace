@@ -27,6 +27,9 @@ The full outline is in `docs/STORY.md`.
 - Exchanges: defenders strike back, much faster units strike twice, terrain gives defense and avoid (rules: `scripts/combat/CombatMath.gd`)
 - Attack forecast (damage, hit, crit, HP after) and enemy reach shown in red (hover an enemy, or Z for all)
 - Close-up clash scenes: attacks cut to an angled close-up of the two fighters, drawn as jointed, animated figures (`scripts/art/BattleFigure.gd`), on a landscape painted from the ground they're fought on (`scripts/combat/ClashScene.gd`). Enter or a click speeds one up; turn them off under Settings > Battle scenes
+- 3D clash scenes (trial, Chapter 1 only): a battle with `"clash_3d": true` in its JSON stages the close-up in 3D instead (`scripts/combat/ClashScene3D.gd`). The fighters are the same jointed figures and key poses built from low-poly shapes (`scripts/art/Figure3D.gd`) on generated ground with a real sun or moon (`scripts/art/Stage3D.gd`), rendered smooth at the window's full resolution with anti-aliasing (`scripts/art/View3D.gd`, shared by every 3D view). The field is thick grass of thousands of blades swaying in the wind (`scripts/art/Grass3D.gd`, one multimesh and a wind shader). Trees and bushes are crowns of hundreds of fluttering leaves, and pines tiers of needle clumps (`scripts/art/Foliage3D.gd`). By day the sky is painted in a sky shader with drifting clouds, with a warm sun and a thin haze; ambient occlusion shades the creases. The stage is filled out by `scripts/art/Scenery3D.gd`: woods on the hills, bushes, wildflowers, a fence, stumps and a fallen log, butterflies and birds by day, fireflies by night, chimney smoke, plaster, stone, thatch and wood surfaces, plus what the battle's own map holds (the village's cottages with lit windows, its well and graves; the broken cart on the Ditch Road). Heals get the same treatment (`scripts/combat/HealScene3D.gd`): warm light, the staff's orb flaring, light streaming across and falling on the wounded as a column and a ring. To check them without playing up to one, run `res://tools/preview/Clash3DPreview.tscn` (it plays four Chapter 1 fights and two heals and saves screenshots; see the script for `--out=` and `--only=`)
+- 3D battle maps (trial, Chapter 1 only): a battle with `"map_3d": true` shows its battlefield in 3D (`scripts/combat/BattleView3D.gd`). The map is built from the same rows and art (`scripts/art/Map3D.gd`): the painted ground laid flat, houses as timber-and-thatch blocks with walls drawn by the 2D house art, trees, carts, wells, barrels, crates and graves as low-poly models, and hills and forest round the edge, with real shadows and, at night, moonlight and lamplit doorways. The units are the clash scenes' 3D figures: they run when they move (Aldric's rigged figure walks, at the pace of its stride), turn to where they're going, flinch when hit and kneel when they fall. The battle itself still runs on the 2D grid underneath; the 3D view mirrors the units and the highlights every frame and turns mouse clicks back into grid cells. Houses and trees fade when someone is behind them. `res://tools/preview/Map3DPreview.tscn` opens both battles, checks the mouse picks every cell right, selects and moves Aldric, and saves screenshots
+- Rigged Aldric in exploration (trial, all three of Chapter 1's areas): an area with `"player_3d": true` draws Aldric as his animated rig, the battle map's figure unaltered, with its lighting and camera angle, rendered at screen resolution and sized so the walk keeps pace with him (`scripts/world/HeroFigure2D.gd`). Everyone else stays a sprite, bar Gristle in Ditch Road and Ashby (`"figure_3d": true` on the follower, `scripts/world/HorseFigure2D.gd`; model credits in `assets/models/gristle/CREDITS.txt`). Take the key out to get the sprite back
 - Heal scenes: Elara's heals get their own warm-lit close-up with her in the foreground and the wounded ally further off: she lifts her staff, light flows to them and they straighten as their HP fills (`scripts/combat/HealScene.gd`)
 - YOUR TURN / ENEMY TURN banners at the start of each phase
 
@@ -66,11 +69,14 @@ F5 Ashby · F6 chapel · F7 night fight · F8 ending of Chapter 1 ·
 F9 River Road · F10 Staithe · F11 tollhouse · F12 bridge fight · F1 ending of Chapter 2. Press **T** on the title screen for the old combat test.
 
 **Live reload** (also `DEBUG_MODE`, `autoload/LiveReload.gd`): save a file while the game runs and it takes effect.
-Saving a `.gd` file swaps the new code in and keeps the game's state. If the file doesn't compile, the old code keeps running and the
-error goes to the console. Saving a `.tscn`, map, battle, cutscene or unit JSON rebuilds the current scene, and in an area Aldric stays where he was.
+Saving a `.gd` file swaps the new code in and keeps the game's state. It's first compiled in a second, headless Godot (a second or two,
+`tools/live_reload/check_scripts.gd`): if it doesn't compile, or breaks a script that uses it, the old code keeps running and the error shows
+on screen and in the console. Swaps also wait until nothing is playing out (a move, clash, heal, enemy turn, dialogue or cutscene), because reloading
+a script cancels whatever it is in the middle of. Saving a `.tscn`, map, battle, cutscene or unit JSON rebuilds the current scene at once, and in an area Aldric stays where he was.
 Dialogue, items and compendium JSON are read fresh the next time they're used. Press **Ctrl+R** to rebuild the scene yourself, for
-example after changing `_ready` code. Changes to `project.godot` or to which autoloads exist still need a restart. So does a new script with a `class_name`:
-run Godot once with `--headless --import` so the game learns the new class, then restart.
+example after changing `_ready` code; it also takes waiting scripts at once, except during dialogue or a scene change. Clash and heal close-ups take every key, so it
+does nothing during those. Changes to `project.godot`, to `LiveReload.gd` itself, to cached static data (such as `RiggedFigure3D`'s `CLIPS`) or to which autoloads exist
+still need a restart. So does a new script with a `class_name`: run Godot once with `--headless --import` so the game learns the new class, then restart.
 
 All art is placeholder pixel art drawn in code (`scripts/art/PixelSprites.gd`, `scripts/world/TileArt.gd`).
 
@@ -222,6 +228,10 @@ See [PROJECT_STRUCTURE.md](PROJECT_STRUCTURE.md) for detailed organization.
 ## Contributing
 
 This is a personal/learning project. Feedback and suggestions welcome.
+
+## Credits
+
+- Gristle's model: "Horse Rigged All Gaits" by fdoss001 (https://blendswap.com/blend/28627, CC0 1.0), whose body mesh a commenter there identifies as "Horse" by Tarnyloo (https://blendswap.com/blend/17172, CC BY 4.0, https://creativecommons.org/licenses/by/4.0/); modified, see `assets/models/gristle/CREDITS.txt`.
 
 ## License
 

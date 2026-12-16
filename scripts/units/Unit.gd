@@ -124,10 +124,12 @@ func move_to(target_pos: Vector2i, path: Array = []) -> void:
 
 	# GridManager already set our grid_position, just animate the visual
 	var steps: Array = path.slice(1) if path.size() > 1 else [target_pos]
+	# A walking 3D figure sets its own pace (BattleView3D); others glide quickly
+	var step_secs: float = get_meta("step_seconds", 0.09 if steps.size() > 1 else 0.3)
 	var tween = create_tween()
 	for step in steps:
 		var world_pos = Vector2(step.x * Constants.GRID_CELL_SIZE, step.y * Constants.GRID_CELL_SIZE)
-		tween.tween_property(self, "position", world_pos, 0.09 if steps.size() > 1 else 0.3)
+		tween.tween_property(self, "position", world_pos, step_secs)
 	await tween.finished
 
 	action_completed.emit()

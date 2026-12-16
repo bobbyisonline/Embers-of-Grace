@@ -8,7 +8,9 @@ extends Node2D
 ##   "props":    things to look at or talk to: {"pos", "sprite"?, "if"?, "talk": [entries]}
 ##   "triggers": tile rectangles that fire when walked into: {"rect": [x,y,w,h], "if"?, "once"?, ...}
 ##   "on_enter": entries that run on arrival (each may have "if" and "once")
+##   "player_3d": true draws Aldric as his rigged, animated figure (HeroFigure2D); trial
 ##   "followers": who walks behind Aldric: [{"sprite", "id", "if"?, "talk"?: [entries]}]
+##     a horse with "figure_3d": true is drawn as the rigged horse (HorseFigure2D)
 ## People with something new to say have a "!" over them until they've said it.
 ## Everything else (objects, animals, bodies) shows one only when you're close enough.
 ## An "entry" may have "dialogue", "set", "give" and "action" (see GameState.run_entry).
@@ -212,6 +214,7 @@ func _make_bubble() -> Sprite2D:
 
 func _spawn_player() -> void:
 	player = Player.new()
+	player.rigged = data.get("player_3d", false)
 	var spawns: Dictionary = data.get("spawns", {})
 	var spawn = spawns.get(GameState.current_spawn, spawns.get("start", [1, 1]))
 	player.position = (Vector2(spawn[0], spawn[1]) + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
@@ -247,7 +250,11 @@ func _spawn_followers() -> void:
 		var follower := Follower.new()
 		follower.target = ahead
 		follower.sprite_kind = def.sprite
-		follower.position = ahead.position + Vector2(-26 if def.sprite == "horse" else -18, -1)
+		follower.rigged = def.sprite == "horse" and def.get("figure_3d", false)
+		var back := -26.0 if def.sprite == "horse" else -18.0
+		if follower.rigged:
+			back = -Follower.FIGURE_GAP
+		follower.position = ahead.position + Vector2(back, -1)
 		entities.add_child(follower)
 		if def.has("talk"):
 			interactables.append({"point": follower.position, "def": def, "node": follower})
@@ -351,7 +358,10 @@ func _process(_delta: float) -> void:
 	var target = _find_interactable()
 	_bubble.visible = target != null and not _is_person(target.def) and player.can_move() and not busy
 	if _bubble.visible:
+		var tall: bool = target.get("node") is Follower and target.node.rigged
 		_bubble.position = target.point + Vector2(0, -18)
+		if tall:    # over the horse, and over Aldric if he's behind it
+			_bubble.position.y = minf(target.point.y - 40.0, player.position.y - 38.0)
 
 func _physics_process(_delta: float) -> void:
 	if busy or not player or not player.can_move():
@@ -383,7 +393,10 @@ func _find_interactable():
 	for item in interactables:
 		if item.has("node"):
 			item.point = item.node.position + Vector2(0, -6)
-		var d: float = look.distance_to(item.point)
+		var near: Vector2 = item.point
+		if item.get("node") is Follower:
+			near = item.node.talk_point(look)
+		var d: float = look.distance_to(near)
 		if d < best_dist:
 			best_dist = d
 			best = item

@@ -1,0 +1,216 @@
+class_name RiggedFigure3D
+extends Figure3D
+
+## A clash fighter that is a skinned, animated model rather than Figure3D's code-built
+## body: a sculpted suit bound to the Universal Animation Library's skeleton (see
+## PlateRig and tools/bake_plate_rig.gd), playing that library's motion-captured clips
+## (Quaternius, CC0; assets/models/ual). It keeps Figure3D's API (placement on the
+## fight's line, play/loop/finish, flash and fade, chest and glow points), so the clash,
+## heal and map scenes drive it the same way. Figure3D.make() picks it for any design
+## with a "rig".
+##
+## Our beats (windup, strike, recover, hit, ...) are sections of the library's clips,
+## re-timed to the clash's pacing: the attack winds up to just before its measured
+## moment of impact, so the blow lands STRIKE_LAND after "strike" begins.
+
+const UAL := "res://assets/models/ual/"
+const HEIGHT := 1.78              # metres, helmet included (the skeleton stands 1.83)
+const TURN := 0.45                # radians turned toward the camera from side-on
+const WALK_STRIDE := 0.99         # metres a second the Walk clip's planted foot travels
+const WALK_RATE := 3.6            # how fast that clip plays; the move's speed follows it
+
+## Attack clips: [clip, end of the wind-up, impact, end of the follow-through] (seconds:
+## where the sword hand is highest and furthest back, then furthest forward)
+const ATTACKS := {"sword": ["Sword_Attack", 0.33, 0.45, 0.55]}
+const CLIPS := {
+	"UAL1_Standard": ["Sword_Idle", "Sword_Attack", "Jog_Fwd", "Walk", "Hit_Chest", "Death01",
+		"Crouch_Idle", "Idle", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit"],
+	"UAL2_Standard": ["Sword_Block", "Hit_Knockback"],
+}
+const LOOPS := ["Sword_Idle", "Jog_Fwd", "Walk", "Crouch_Idle", "Idle"]
+
+static var _lib: AnimationLibrary
+
+var _rig: Dictionary
+var _body: Node3D
+var _ap: AnimationPlayer
+var _clip_left := 0.0             # seconds left in the one-shot section playing
+var _then_anim := ""
+var _anim := ""
+var _busy := false
+
+func setup(c: Dictionary, facing: float) -> void:
+	cfg = c
+	dir = facing
+	_side = 1.0 if facing > 0 else -1.0
+	rotation.y = 0.0 if facing > 0 else PI
+	style = BattleFigure.style_of(c)
+	_rig = c.rig
+	_body = (load(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
+	add_child(_body)
+	var sk: Skeleton3D = _body.find_child("Skeleton3D", true, false)
+	sk.get_node("Mannequin").free()
+	_body.find_child("AnimationPlayer", true, false).free()
+	PlateRig.fit(sk)
+	var suit := MeshInstance3D.new()
+	suit.mesh = load(_rig.mesh)
+	suit.skin = load(_rig.skin)
+	sk.add_child(suit)
+	suit.skeleton = suit.get_path_to(sk)
+	_own(suit)
+	if _rig.has("weapon"):
+		_hold(sk)
+	_body.scale = Vector3.ONE * HEIGHT / PlateRig.HEIGHT
+	_body.rotation.y = PI / 2.0 - TURN * _side
+	_ap = AnimationPlayer.new()
+	_body.add_child(_ap)
+	_ap.root_node = NodePath("..")
+	_ap.add_animation_library("", _library())
+	_ap.playback_default_blend_time = 0.15
+	loop("idle")
+	_ap.seek(randf() * 1.2, true)      # so two idle figures don't breathe in step
+
+## Give every surface its own material, so flash and fade touch only this figure
+func _own(mi: MeshInstance3D) -> void:
+	for i in mi.mesh.get_surface_count():
+		var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
+		if src == null:
+			continue
+		var m: StandardMaterial3D = src.duplicate()
+		m.emission_enabled = true
+		m.emission = Color.BLACK
+		mi.set_surface_override_material(i, m)
+		_mats.append(m)
+
+## The sword in the right hand: its grip in the fist, blade out past the thumb
+func _hold(sk: Skeleton3D) -> void:
+	var slot := BoneAttachment3D.new()
+	slot.bone_name = "hand_r"
+	sk.add_child(slot)
+	var w: Dictionary = _rig.weapon
+	var item: Node3D = (load(w.scene) as PackedScene).instantiate()
+	var k: float = float(w.length) / float(w.size)
+	item.basis = Basis(Vector3(1, 0, 0), -PI / 2.0) * Basis.from_scale(Vector3.ONE * k)
+	item.position = Vector3(-0.03, 0.085, float(w.grip) * k)
+	slot.add_child(item)
+	for mi in item.find_children("*", "MeshInstance3D", true, false):
+		_own(mi)
+
+## The library's clips we use, in one library, idles and runs set to loop. Only the
+## pelvis keeps its position track: every other bone keeps the fitted suit's lengths.
+static func _library() -> AnimationLibrary:
+	if _lib == null:
+		_lib = AnimationLibrary.new()
+	# Only what's missing, so a clip added to CLIPS arrives by live reload
+	for f in CLIPS:
+		var missing: Array = CLIPS[f].filter(func(c): return not _lib.has_animation(c))
+		if not missing.is_empty():
+			var scene: Node = (load(UAL + f + ".glb") as PackedScene).instantiate()
+			var ap: AnimationPlayer = scene.find_children("*", "AnimationPlayer", true, false)[0]
+			var src := ap.get_animation_library("")
+			for name in missing:
+				var a: Animation = src.get_animation(name).duplicate()
+				for t in range(a.get_track_count() - 1, -1, -1):
+					if a.track_get_type(t) == Animation.TYPE_POSITION_3D and not String(a.track_get_path(t)).ends_with(":pelvis"):
+						a.remove_track(t)
+				if name in LOOPS:
+					a.loop_mode = Animation.LOOP_LINEAR
+				_lib.add_animation(name, a)
+			scene.free()
+	return _lib
+
+# --- Animation (Figure3D's API) ----------------------------------------------
+
+func loop(name: String) -> void:
+	_anim = name
+	_busy = false
+	_clip_left = 0.0
+	match name:
+		"run":
+			_ap.play("Jog_Fwd", 0.12, 1.1)
+		"walk":
+			_library()
+			_ap.play("Walk", 0.15, WALK_RATE)
+		"stand":
+			_ap.play("Idle", 0.2)               # upright, out of battle
+		"hurt":
+			_ap.play("Crouch_Idle", 0.25)       # down on one knee, waiting for help
+		_:
+			_ap.play("Sword_Idle" if style != "cast" else "Idle", 0.2)
+
+func play(name: String, then: String = "idle") -> void:
+	_anim = name
+	_then_anim = then
+	var hit: Array = ATTACKS.sword
+	match name:
+		"windup":
+			_section(hit[0], 0.0, hit[1], 0.34)
+		"strike":
+			_section(hit[0], hit[1], hit[3], (hit[3] - hit[1]) / 1.2, 0.02)
+		"recover":
+			# Ease straight back to guard. The rest of the attack clip lifts the blade up
+			# through the target again, which reads as a second blow.
+			_section("Sword_Idle", 0.0, 0.55, 0.55, 0.45)
+		"hit":
+			_section("Hit_Chest", 0.0, 0.33, 0.4)
+		"dodge":
+			_section("Sword_Block", 0.0, 0.3, 0.3)
+		"fall":
+			_section("Death01", 0.0, 1.3, 1.0)
+		"raise":
+			_section("Spell_Simple_Enter", 0.0, 0.53, 0.5)
+		"bless":
+			_section("Spell_Simple_Shoot", 0.0, 0.5, 0.4)
+		"lower":
+			_section("Spell_Simple_Exit", 0.0, 0.43, 0.35)
+		"rise":
+			_section("Sword_Idle", 0.0, 0.4, 0.45, 0.35)
+		_:
+			_section("Sword_Idle", 0.0, 0.2, 0.2)
+	await anim_done
+
+func finish() -> void:
+	if _busy:
+		await anim_done
+
+## Play `clip` from `start` to `end`, sped up or slowed to take `secs`
+func _section(clip: String, start: float, end: float, secs: float, blend := 0.1) -> void:
+	var speed := clampf((end - start) / maxf(secs, 0.01), 0.3, 4.0)
+	_ap.play_section(clip, start, end, blend, speed)
+	_clip_left = (end - start) / speed
+	_busy = true
+
+func _process(delta: float) -> void:
+	if _body:
+		# Walking and standing face squarely ahead; anything else turns toward the camera
+		var turn := 0.0 if _anim in ["walk", "stand"] else TURN * _side
+		_body.rotation.y = lerp_angle(_body.rotation.y, PI / 2.0 - turn, minf(1.0, delta * 10.0))
+	if not _busy:
+		return
+	_clip_left -= delta
+	if _clip_left > 0.0:
+		return
+	_busy = false
+	if _then_anim != "":
+		loop(_then_anim)
+	else:
+		_ap.pause()                 # hold the last pose
+	anim_done.emit()
+
+## Seconds to walk a metre with the feet planted, for a figure drawn at `size`
+func walk_seconds(size: float) -> float:
+	return 1.0 / (WALK_STRIDE * WALK_RATE * HEIGHT / PlateRig.HEIGHT * size)
+
+func has_anim(name: String) -> bool:
+	if name in ["raise", "bless", "lower"]:
+		return style == "cast"
+	return true
+
+func current() -> String:
+	return "" if (not _busy and _anim not in ["idle", "run", "walk", "stand", "hurt"]) else _anim
+
+func chest() -> Vector3:
+	return global_position + Vector3.UP * HEIGHT * 0.62
+
+func glow_point() -> Vector3:
+	return chest() + Vector3.UP * 0.7

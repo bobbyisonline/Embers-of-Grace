@@ -4,13 +4,16 @@ class_name Player
 ## Top-down player character for exploration areas.
 
 const SPEED := 72.0
+const HERO_FIGURE := preload("res://scripts/world/HeroFigure2D.gd")
 
 var facing: Vector2 = Vector2.DOWN
 var frozen: bool = false
 var camera: Camera2D
+var rigged: bool = false   # draw him as the rigged figure (an area's "player_3d")
 
 var _sprite: Sprite2D
 var _anim: CharAnimator
+var _figure: Node2D
 
 func _ready() -> void:
 	var shape := CollisionShape2D.new()
@@ -22,6 +25,11 @@ func _ready() -> void:
 	_sprite = Sprite2D.new()
 	add_child(_sprite)
 	_anim = CharAnimator.attach(_sprite, "knight", "right")
+	if rigged:
+		_figure = HERO_FIGURE.new()
+		add_child(_figure)
+		# Unseen, not hidden: the animator's shadow shows only while the sprite is visible
+		_sprite.self_modulate.a = 0.0
 
 	camera = Camera2D.new()
 	camera.zoom = Vector2(3, 3)
@@ -45,6 +53,8 @@ func _physics_process(delta: float) -> void:
 		else:
 			facing = Vector2(0, sign(dir.y))
 		_anim.set_facing_vec(dir)
+		if _figure:
+			_figure.face(dir)
 
 	velocity = dir * SPEED
 	move_and_slide()

@@ -1,0 +1,16 @@
+gristle.glb - Gristle, Aldric's horse
+
+Made from "Horse Rigged All Gaits" by fdoss001
+  https://blendswap.com/blend/28627
+  CC0 1.0: https://creativecommons.org/publicdomain/zero/1.0/
+
+A comment on that listing identifies the body mesh as "Horse" by Tarnyloo, so it is credited as such
+  https://blendswap.com/blend/17172
+  CC BY 4.0: https://creativecommons.org/licenses/by/4.0/
+
+Keep both credits with the model and in the game's credits.
+
+Changes made for Embers of Grace: gaits baked to the deform bones (walk, trot, and a standing idle
+from the tail-flick and head-shake actions); ears pinned back; teeth, gums and cornea removed;
+particle mane and tail rebuilt as mesh; saddlebags and rolled blanket added; every material replaced
+with a plain one. None of the source file's textures or scripts are included.

@@ -250,23 +250,13 @@ static func _limb(deg: float) -> Vector2:
 	var r := deg_to_rad(deg)
 	return Vector2(sin(r), cos(r))
 
-static func build(cfg: Dictionary, p: Dictionary, view: int = 0) -> Array:
-	var A := CharacterArt
-	var out: Array = []
+## Where a figure's joints are in pose `p`, side-on, facing right, in art pixels from
+## the feet (y down). build() dresses these; Figure3D lifts them into 3D.
+##   hip, shoulder, head (centre); up, across (the spine's up and forward), head_up;
+##   legs.n/.f: hip, knee, ankle;  arms.n/.f: root, elbow, hand;  s: size
+static func joints(cfg: Dictionary, p: Dictionary) -> Dictionary:
 	var s: float = 1.06 if cfg.get("tall", false) else 1.0
-	var wide: float = 0.86 if cfg.get("thin", false) else 1.0
 	var hunch: float = 12.0 if cfg.get("hunch", false) else 0.0
-
-	var skin := A.mat(cfg.get("skin", Color("#d9a27e")), "skin")
-	var hands := A.mat(cfg.get("hands", cfg.get("skin", Color("#d9a27e"))), "skin" if cfg.get("hands") == cfg.get("skin") else "leather")
-	var top := A.mat(cfg.get("top", Color("#6a6a6a")), cfg.get("top_kind", "cloth"))
-	var sleeve := A.mat(cfg.get("sleeve", cfg.get("top", Color("#6a6a6a"))), cfg.get("sleeve_kind", "cloth"))
-	var hose := A.mat(cfg.get("hose", Color("#4a4236")), cfg.get("hose_kind", "cloth"))
-	var boots := A.mat(cfg.get("boots", Color("#3a2a1c")), "leather")
-	var top_o := {"pattern": cfg.get("top_pattern", "")}
-	var sleeve_o := {"pattern": cfg.get("sleeve_pattern", "")}
-
-	# Skeleton
 	var hip := Vector2(p.x, -(ANKLE + SHIN + THIGH) * s + p.y)
 	var lean := deg_to_rad(p.lean + hunch)
 	var up := Vector2(sin(lean), -cos(lean))
@@ -289,6 +279,33 @@ static func build(cfg: Dictionary, p: Dictionary, view: int = 0) -> Array:
 		var elbow := root + _limb(sa) * UPPER_ARM * s
 		var hand := elbow + _limb(sa + p[side + "e"]) * FOREARM * s
 		arms[side] = {"root": root, "elbow": elbow, "hand": hand}
+	return {"s": s, "hip": hip, "up": up, "across": across, "shoulder": shoulder,
+		"head_up": head_up, "head": head, "legs": legs, "arms": arms}
+
+static func build(cfg: Dictionary, p: Dictionary, view: int = 0) -> Array:
+	var A := CharacterArt
+	var out: Array = []
+	var wide: float = 0.86 if cfg.get("thin", false) else 1.0
+	var j := joints(cfg, p)
+
+	var skin := A.mat(cfg.get("skin", Color("#d9a27e")), "skin")
+	var hands := A.mat(cfg.get("hands", cfg.get("skin", Color("#d9a27e"))), "skin" if cfg.get("hands") == cfg.get("skin") else "leather")
+	var top := A.mat(cfg.get("top", Color("#6a6a6a")), cfg.get("top_kind", "cloth"))
+	var sleeve := A.mat(cfg.get("sleeve", cfg.get("top", Color("#6a6a6a"))), cfg.get("sleeve_kind", "cloth"))
+	var hose := A.mat(cfg.get("hose", Color("#4a4236")), cfg.get("hose_kind", "cloth"))
+	var boots := A.mat(cfg.get("boots", Color("#3a2a1c")), "leather")
+	var top_o := {"pattern": cfg.get("top_pattern", "")}
+	var sleeve_o := {"pattern": cfg.get("sleeve_pattern", "")}
+
+	# Skeleton
+	var hip: Vector2 = j.hip
+	var up: Vector2 = j.up
+	var across: Vector2 = j.across
+	var shoulder: Vector2 = j.shoulder
+	var head_up: Vector2 = j.head_up
+	var head: Vector2 = j.head
+	var legs: Dictionary = j.legs
+	var arms: Dictionary = j.arms
 
 	# Far limbs, a shade darker, behind everything
 	var mark := out.size()

@@ -15,6 +15,8 @@ extends Node2D
 ##   "turn_events":  {"3": "dialogue_id"} played at the start of that player turn
 ##   "victory":      entry run on victory (dialogue / set / action)
 ##   "tint", "bg":   colors for night battles etc.
+##   "clash_3d":     true shows fights close up in 3D (ClashScene3D) instead of 2D
+##   "map_3d":       true shows the battlefield in 3D (BattleView3D); the battle runs the same
 ## Unit templates live in data/units.json.
 
 const UNIT_SCENE := preload("res://scenes/units/Unit.tscn")
@@ -38,6 +40,7 @@ var threats: ThreatOverlay
 var show_danger: bool = false   # Z: every enemy's reach, all the time
 var _hovered := Vector2i(-1, -1)
 var phase_banner: PhaseBanner
+var view_3d: BattleView3D
 
 func _ready() -> void:
 	var battle_id := GameState.current_battle_id if GameState.current_battle_id != "" else "test"
@@ -54,6 +57,8 @@ func _ready() -> void:
 	var height: int = rows.size() if rows.size() > 0 else Constants.GRID_HEIGHT
 	grid_manager.setup(width, height, rows)
 	_frame_camera(width, height)
+	if config.get("map_3d", false):
+		view_3d = BattleView3D.attach(self)
 	# Under the units (added after it), over the map and its highlights
 	threats = ThreatOverlay.new()
 	grid_manager.add_child(threats)
@@ -151,7 +156,7 @@ func _spawn_unit(entry: Dictionary, is_player: bool) -> Unit:
 	if not is_player:
 		unit.get_node("Sprite2D").flip_h = true
 	if unit.has_meta("boss"):
-		unit.get_node("Sprite2D").scale = Vector2(1.15, 1.15)
+		unit.get_node("Sprite2D").scale *= 1.15   # on top of the 2x grid scale
 
 	if is_player:
 		player_units.append(unit)
@@ -406,7 +411,8 @@ func _unhandled_input(event: InputEvent) -> void:
 	if combat_state.input_locked:
 		return
 
-	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER:
+	if event.is_action_pressed("end_turn") and combat_state.current_phase == Constants.TurnPhase.PLAYER \
+			and combat_state.current_state != Constants.ActionState.MOVING:
 		combat_state.start_enemy_turn()
 	elif event.is_action_pressed("cancel"):
 		combat_state.cancel()
@@ -431,6 +437,10 @@ func play_clash(attacker: Unit, defender: Unit, f: Dictionary, events: Array) ->
 	threats.set_zones({}, {})
 	var terrain: int = grid_manager.get_cell(defender.grid_position).terrain_type
 	var tint = Color(config.tint) if config.has("tint") else null
+	if config.get("clash_3d", false):
+		await ClashScene3D.play(self, camera, attacker, defender, f, events, terrain, tint, Scenery3D.setting_of(config.get("map", [])))
+		_refresh_overlays()
+		return
 	# Normally drawn already (_prepare_figures); this only waits if it isn't done
 	BattleFigure.prepare(BattleFigure.config_for(attacker), BattleFigure.view_for(attacker))
 	BattleFigure.prepare(BattleFigure.config_for(defender), BattleFigure.view_for(defender))
@@ -457,6 +467,10 @@ func play_heal(healer: Unit, target: Unit, amount: int) -> void:
 	threats.set_zones({}, {})
 	var terrain: int = grid_manager.get_cell(target.grid_position).terrain_type
 	var tint = Color(config.tint) if config.has("tint") else null
+	if config.get("clash_3d", false):
+		await HealScene3D.play(self, camera, healer, target, amount, terrain, tint, Scenery3D.setting_of(config.get("map", [])))
+		_refresh_overlays()
+		return
 	# Normally drawn already (_prepare_figures); this only waits if it isn't done
 	BattleFigure.prepare(BattleFigure.config_for(healer), 1, BattleFigure.HEALING)
 	BattleFigure.prepare(BattleFigure.config_for(target), -1, ["idle"] + BattleFigure.HEALED)
