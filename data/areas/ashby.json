@@ -230,6 +230,7 @@
 		{
 			"id": "gristle",
 			"sprite": "horse",
+			"figure_3d": true,
 			"talk": [
 				{
 					"dialogue": "road_horse"
