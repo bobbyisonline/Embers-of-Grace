@@ -5,9 +5,10 @@ class_name ClashScene3D
 ## A battle uses it when its JSON has "clash_3d": true (Chapter 1, for now).
 ##
 ## The two fighters are Figure3D bodies posed by BattleFigure's key poses, on ground
-## built by Stage3D from the defender's terrain, under a real sun or moon; Elara's
-## staff and Osric's relic light what's near them. The scene renders at a third of
-## the screen's size and is scaled up with hard edges, so it reads as pixel art.
+## built by Stage3D from the defender's terrain and dressed by Scenery3D with what the
+## battle's map holds (the village, the cart), under a real sun or moon; Elara's
+## staff and Osric's relic light what's near them. The scene renders at the window's
+## full resolution (View3D).
 ## The plates, popups and slashes are ClashScene's, drawn over it.
 ##
 ##   the camera stands about 40 degrees round from side-on, as in the 2D scene: the
@@ -15,7 +16,6 @@ class_name ClashScene3D
 ##
 ## The flow (zoom in, strikes, zoom out) and timing follow ClashScene.
 
-const SHRINK := 3                     # screen pixels per rendered pixel
 const HALF := {false: 2.1, true: 3.2} # metres from the middle to each mark (melee, ranged)
 const STANDOFF := 0.25                # metres kept between a weapon's reach and its target
 const CAM_FROM := Vector3(-4.3, 2.05, 5.6)
@@ -23,7 +23,7 @@ const CAM_AT := Vector3(0.55, 0.95, 0.0)
 const CAM_FOV := 38.0
 
 var _view: SubViewport
-var _container: SubViewportContainer
+var _container: View3D
 var _cam: Camera3D
 var _sun: DirectionalLight3D
 var _env: Environment
@@ -38,13 +38,15 @@ var _fade: ColorRect
 var _hint: Label
 var _ranged: bool = false
 var _drift: Tween
+var _setting: Dictionary = {}         # what the battle's map holds (Scenery3D.setting_of)
 
 ## Zoom the map in on the fight, show it close up, and come back. The same call as
 ## ClashScene.play.
 static func play(host: Node, camera: Camera2D, attacker: Unit, defender: Unit, f: Dictionary,
-		events: Array, terrain: int, night_tint = null) -> void:
+		events: Array, terrain: int, night_tint = null, setting: Dictionary = {}) -> void:
 	var c := ClashScene3D.new()
 	c.layer = 50
+	c._setting = setting
 	host.add_child(c)
 	await c._run(camera, attacker, defender, f, events, terrain, night_tint)
 	c.queue_free()
@@ -251,7 +253,7 @@ func _fall(target: Figure3D) -> void:
 
 ## Where a point in the scene lands on the screen
 func _screen(p: Vector3) -> Vector2:
-	return _cam.unproject_position(p) * Vector2(_container.size) / Vector2(_view.size)
+	return _container.to_canvas(_cam.unproject_position(p))
 
 ## How big something at `p` looks, relative to the party's mark
 func _depth_scale(p: Vector3) -> float:
@@ -296,13 +298,16 @@ func _popup(target: Figure3D, text: String, color: Color, size: int) -> void:
 ## A spray of sparks where a blow lands
 func _sparks(at: Vector3, heavy: bool) -> void:
 	var p := CPUParticles3D.new()
-	var dot := BoxMesh.new()
-	dot.size = Vector3.ONE * 0.035
-	var m := StandardMaterial3D.new()
-	m.shading_mode = BaseMaterial3D.SHADING_MODE_UNSHADED
-	m.albedo_color = Color(1.0, 0.85, 0.5)
+	var dot := QuadMesh.new()          # a glowing round spark facing the camera
+	dot.size = Vector2.ONE * 0.1
+	var m := HealScene3D._glow_mat(Color(1.0, 0.82, 0.45), HealScene3D._glow_texture())
+	m.billboard_mode = BaseMaterial3D.BILLBOARD_PARTICLES
 	dot.material = m
 	p.mesh = dot
+	var shrink := Curve.new()
+	shrink.add_point(Vector2(0.0, 1.0))
+	shrink.add_point(Vector2(1.0, 0.2))
+	p.scale_amount_curve = shrink
 	p.amount = 28 if heavy else 14
 	p.lifetime = 0.35
 	p.one_shot = true
@@ -343,21 +348,12 @@ func _build(f: Dictionary, terrain: int, night_tint) -> void:
 		Constants.TerrainType.FOREST: look = "forest"
 		Constants.TerrainType.ROAD: look = "road"
 
-	_container = SubViewportContainer.new()
-	_container.stretch = true
-	_container.stretch_shrink = SHRINK
-	_container.size = Vector2(1280, 720)
-	_container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_container = View3D.new()
 	_container.hide()
 	add_child(_container)
-	_view = SubViewport.new()
-	_view.own_world_3d = true
-	_view.msaa_3d = Viewport.MSAA_DISABLED
-	_view.positional_shadow_atlas_size = 1024
-	_container.add_child(_view)
+	_view = _container.view
 
-	var stage := Stage3D.build(look, night, night_tint if night else Color.WHITE)
+	var stage := Stage3D.build(look, night, night_tint if night else Color.WHITE, _setting)
 	_view.add_child(stage.root)
 	_sun = stage.sun
 	_env = stage.env
@@ -375,7 +371,7 @@ func _build(f: Dictionary, terrain: int, night_tint) -> void:
 	var half: float = HALF[_ranged]
 	for side in ["atk", "def"]:
 		var u: Unit = _units[side]
-		var fig := Figure3D.new()
+		var fig := Figure3D.make(BattleFigure.config_for(u))
 		var party := u.is_player_controlled
 		_view.add_child(fig)
 		fig.setup(BattleFigure.config_for(u), 1.0 if party else -1.0)

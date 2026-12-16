@@ -437,7 +437,7 @@ func play_clash(attacker: Unit, defender: Unit, f: Dictionary, events: Array) ->
 	var terrain: int = grid_manager.get_cell(defender.grid_position).terrain_type
 	var tint = Color(config.tint) if config.has("tint") else null
 	if config.get("clash_3d", false):
-		await ClashScene3D.play(self, camera, attacker, defender, f, events, terrain, tint)
+		await ClashScene3D.play(self, camera, attacker, defender, f, events, terrain, tint, Scenery3D.setting_of(config.get("map", [])))
 		_refresh_overlays()
 		return
 	# Normally drawn already (_prepare_figures); this only waits if it isn't done
@@ -466,6 +466,10 @@ func play_heal(healer: Unit, target: Unit, amount: int) -> void:
 	threats.set_zones({}, {})
 	var terrain: int = grid_manager.get_cell(target.grid_position).terrain_type
 	var tint = Color(config.tint) if config.has("tint") else null
+	if config.get("clash_3d", false):
+		await HealScene3D.play(self, camera, healer, target, amount, terrain, tint, Scenery3D.setting_of(config.get("map", [])))
+		_refresh_overlays()
+		return
 	# Normally drawn already (_prepare_figures); this only waits if it isn't done
 	BattleFigure.prepare(BattleFigure.config_for(healer), 1, BattleFigure.HEALING)
 	BattleFigure.prepare(BattleFigure.config_for(target), -1, ["idle"] + BattleFigure.HEALED)

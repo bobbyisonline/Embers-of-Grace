@@ -270,7 +270,7 @@ static func _edge_trees(root: Node3D, map, land: FastNoiseLite) -> void:
 		for col in [-1.8, -3.2, -5.0, map.w + 1.8, map.w + 3.2, map.w + 5.0]:
 			if rng.randf() < 0.6:
 				spots.append(Vector2(col + rng.randf_range(-0.4, 0.4), y + rng.randf_range(0.0, 0.9)))
-	var ink := _ink(0.035 / TREE_SCALE)
+	var ink := _ink(0.012 / TREE_SCALE)
 	for p in spots:
 		var t := Stage3D.tree(rng, 0.35, ink)
 		t.scale = Vector3.ONE * TREE_SCALE * rng.randf_range(0.85, 1.25)
@@ -325,11 +325,11 @@ static func _hills(map, land: FastNoiseLite) -> MeshInstance3D:
 
 ## A low-poly model for map tile `ch`, centred on its tile, or null if it has none
 static func _prop(ch: String, x: int, y: int, rng: RandomNumberGenerator) -> Node3D:
-	var ink := _ink(0.035)
+	var ink := _ink(0.012)
 	var seed_value := CharacterArt._h(x, y)
 	match ch:
 		"T":
-			var t := Stage3D.tree(rng, 0.3, _ink(0.035 / TREE_SCALE))
+			var t := Stage3D.tree(rng, 0.3, _ink(0.012 / TREE_SCALE))
 			t.scale = Vector3.ONE * TREE_SCALE * rng.randf_range(0.9, 1.15)
 			t.position = Vector3(rng.randf_range(-0.12, 0.12), -0.03, rng.randf_range(-0.1, 0.1))
 			return t

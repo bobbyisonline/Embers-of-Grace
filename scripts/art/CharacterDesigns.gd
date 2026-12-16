@@ -69,10 +69,16 @@ static func _config(kind: String) -> Dictionary:
 				"hose": _c("#4a3c33"), "boots": _c("#3a2518"), "hands": _c("#5a3a22"),
 				"stubble": true, "scar": true,
 				"weapon": "sword",
+				# In 3D: a full plate harness (Stuffin3D, CC0), animated (see RiggedFigure3D)
+				"rig": {"mesh": "res://assets/models/aldric/plate_mesh.res",
+					"skin": "res://assets/models/aldric/plate_skin.res",
+					"weapon": {"scene": "res://assets/models/aldric/longsword.glb",
+						"size": 1.2, "length": 1.05, "grip": 1.0}},
 			}
 		"cleric":
 			# Elara: a young woman. Long auburn hair going white in streaks, pale robe, a staff that glows.
 			return {
+				"build": "woman",
 				"thin": true, "hair_streak": _c("#efe6d8"),
 				"skin": _c("#f2c7a5"), "eye": _c("#3f74c9"), "brow": _c("#7a3a1e"),
 				"hair": "long", "hair_c": _c("#a8461f"),
@@ -126,6 +132,7 @@ static func _config(kind: String) -> Dictionary:
 		"woman":
 			# Maud: an older village woman in a wimple, apron over a plum dress.
 			return {
+				"build": "woman",
 				"skin": _c("#e0ae8e"), "eye": _c("#2a1d1a"), "brow": _c("#6a5a50"),
 				"head": "wimple", "wimple": _c("#ebe4d2"),
 				"top": _c("#6e4256"), "sleeve": _c("#6e4256"),
@@ -147,6 +154,7 @@ static func _config(kind: String) -> Dictionary:
 		"perrin":
 			# Perrin: a bridge guard in a quilted coat too big for her, cropped dark hair, a spear.
 			return {
+				"build": "woman",
 				"skin": _c("#c98f68"), "eye": _c("#2a1d1a"), "brow": _c("#2c1f1a"),
 				"hair": "messy", "hair_c": _c("#33241f"),
 				"top": _c("#b98a36"), "top_pattern": "weave", "sleeve": _c("#b98a36"),
@@ -224,6 +232,7 @@ static func _config(kind: String) -> Dictionary:
 		"agnes":
 			# Agnes: brown hair down, a moss-green dress, sleeves rolled.
 			return {
+				"build": "woman",
 				"skin": _c("#e4b592"), "eye": _c("#3a4a2a"), "brow": _c("#4e3422"),
 				"hair": "long", "hair_c": _c("#5e3e28"),
 				"top": _c("#5f7248"), "sleeve": _c("#e2d6bc"), "skirt": _c("#5f7248"),

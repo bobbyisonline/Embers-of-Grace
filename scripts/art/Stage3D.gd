@@ -10,11 +10,12 @@ extends RefCounted
 
 const SKY_DAY := [Color("#5f7fa0"), Color("#d6c69c")]
 const SKY_NIGHT := [Color("#06080f"), Color("#232b4c")]
-const GROUND := {"grass": Color("#5f7d3d"), "forest": Color("#46652f"), "road": Color("#8a724f")}
+const GROUND := {"grass": Color("#5f7d3d"), "forest": Color("#46652f"), "road": Color("#94774f")}
 
-## Build it. `look` is "grass", "road" or "forest"; `tint` the battle's night colour.
+## Build it. `look` is "grass", "road" or "forest"; `tint` the battle's night colour;
+## `setting` what the battle's map holds (Scenery3D.setting_of), set behind the fight.
 ## Returns {"root": Node3D, "sun": DirectionalLight3D, "env": Environment}.
-static func build(look: String, night: bool, tint: Color) -> Dictionary:
+static func build(look: String, night: bool, tint: Color, setting: Dictionary = {}) -> Dictionary:
 	var root := Node3D.new()
 	var rng := RandomNumberGenerator.new()
 	rng.seed = hash("%s_%s" % [look, night])
@@ -29,7 +30,7 @@ static func build(look: String, night: bool, tint: Color) -> Dictionary:
 	sky_mat.ground_bottom_color = Color("#2c3a22") if not night else Color("#06080a")
 	sky_mat.sun_angle_max = 2.0
 	var sky_res := Sky.new()
-	sky_res.sky_material = sky_mat
+	sky_res.sky_material = sky_mat if night else _painted_sky()
 	env.background_mode = Environment.BG_SKY
 	env.sky = sky_res
 	env.ambient_light_source = Environment.AMBIENT_SOURCE_SKY
@@ -42,6 +43,17 @@ static func build(look: String, night: bool, tint: Color) -> Dictionary:
 	env.fog_sky_affect = 0.25
 	env.tonemap_mode = Environment.TONE_MAPPER_FILMIC
 	env.tonemap_exposure = 0.95 if not night else 1.25
+	# Shade in the creases and where things meet the ground, and by day a thin haze
+	# that the sunlight catches
+	env.ssao_enabled = true
+	env.ssao_radius = 0.8
+	env.ssao_intensity = 1.6
+	if not night:
+		env.volumetric_fog_enabled = true
+		env.volumetric_fog_density = 0.006
+		env.volumetric_fog_albedo = Color("#f4e6cc")
+		env.volumetric_fog_anisotropy = 0.6
+		env.volumetric_fog_length = 40.0
 	env.glow_enabled = true
 	env.glow_intensity = 0.6
 	env.glow_bloom = 0.05
@@ -57,8 +69,9 @@ static func build(look: String, night: bool, tint: Color) -> Dictionary:
 		sun.light_color = tint.lightened(0.25)
 		sun.light_energy = 0.55
 	else:
-		sun.light_color = Color(1.0, 0.92, 0.78)
-		sun.light_energy = 1.35
+		sun.light_color = Color(1.0, 0.88, 0.7)    # a warm afternoon sun
+		sun.light_energy = 1.45
+		sun.light_volumetric_fog_energy = 1.5
 	root.add_child(sun)
 	sun.look_at_from_position(Vector3(-8, 10, 9), Vector3.ZERO)
 	if night:
@@ -69,9 +82,10 @@ static func build(look: String, night: bool, tint: Color) -> Dictionary:
 	land.seed = rng.randi()
 	land.frequency = 0.06
 	root.add_child(_ground(look, land, rng))
-	_tufts(root, look, land, rng)
+	Grass3D.plant(root, look, night, land, rng)
 	_stones(root, land, rng)
 	_trees(root, look, land, rng)
+	Scenery3D.dress(root, look, night, setting, land, rng)
 	return {"root": root, "sun": sun, "env": env}
 
 # --- Ground -------------------------------------------------------------------
@@ -94,8 +108,8 @@ static func _ground(look: String, noise: FastNoiseLite, rng: RandomNumberGenerat
 	var base: Color = GROUND.forest if look == "forest" else GROUND.grass
 	var st := SurfaceTool.new()
 	st.begin(Mesh.PRIMITIVE_TRIANGLES)
-	st.set_smooth_group(0xFFFFFFFF)    # flat: one facet per triangle
-	var step := 0.8
+	st.set_smooth_group(0)             # smooth, rolling ground
+	var step := 0.5
 	var x0 := -44.0
 	var z0 := -48.0
 	var nx := int(88.0 / step)
@@ -110,17 +124,17 @@ static func _ground(look: String, noise: FastNoiseLite, rng: RandomNumberGenerat
 			var b: Vector3 = p.call(i + 1, k)
 			var c: Vector3 = p.call(i, k + 1)
 			var d: Vector3 = p.call(i + 1, k + 1)
-			for tri in [[a, c, b], [b, c, d]]:
-				var mid: Vector3 = (tri[0] + tri[1] + tri[2]) / 3.0
-				st.set_color(_ground_color(mid, look, base, grain))
+			for tri in [[a, b, c], [b, d, c]]:   # wound to face up
 				for v in tri:
+					st.set_color(_ground_color(v, look, base, grain))   # per vertex: soft edges
 					st.add_vertex(v)
 	st.generate_normals()
 	var mi := MeshInstance3D.new()
 	mi.mesh = st.commit()
 	var m := StandardMaterial3D.new()
 	m.vertex_color_use_as_albedo = true
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.vertex_color_is_srgb = true
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.roughness = 1.0
 	mi.material_override = m
@@ -142,7 +156,7 @@ static func _ground_color(at: Vector3, look: String, base: Color, grain: FastNoi
 	elif n < -0.35:
 		c = c.darkened(0.1)
 	# Hilltops a touch paler and drier
-	c = c.lerp(Color("#8a8a5a"), clampf(at.y / 9.0, 0.0, 0.3))
+	c = c.lerp(Color("#7d8a4a"), clampf(at.y / 9.0, 0.0, 0.15))
 	return c
 
 # --- Scatter ------------------------------------------------------------------
@@ -151,43 +165,13 @@ static func _toon(color: Color, use_vertex: bool = false) -> StandardMaterial3D:
 	var m := StandardMaterial3D.new()
 	m.albedo_color = color
 	m.vertex_color_use_as_albedo = use_vertex
-	m.diffuse_mode = BaseMaterial3D.DIFFUSE_TOON
+	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.roughness = 1.0
 	return m
 
 static func _off_road(look: String, x: float, z: float) -> bool:
 	return look != "road" or absf(z - road_z(x)) > 1.45
-
-## Tufts of grass, thick near the fight and thinning out
-static func _tufts(root: Node3D, look: String, land: FastNoiseLite, rng: RandomNumberGenerator) -> void:
-	var cone := CylinderMesh.new()
-	cone.top_radius = 0.0
-	cone.bottom_radius = 0.045
-	cone.height = 0.15
-	cone.radial_segments = 4
-	cone.rings = 1
-	var mm := MultiMesh.new()
-	mm.transform_format = MultiMesh.TRANSFORM_3D
-	mm.use_colors = true
-	mm.mesh = cone
-	var spots: Array = []
-	var base: Color = GROUND.forest if look == "forest" else GROUND.grass
-	for i in 1400:
-		var x := rng.randf_range(-16.0, 16.0)
-		var z := rng.randf_range(-12.0, 2.5)
-		if _off_road(look, x, z):
-			spots.append(Vector3(x, height(x, z, land) + 0.06, z))
-	mm.instance_count = spots.size()
-	for i in spots.size():
-		var tf := Transform3D(Basis(Vector3.UP, rng.randf() * TAU).scaled(Vector3.ONE * rng.randf_range(0.6, 1.2)), spots[i])
-		mm.set_instance_transform(i, tf)
-		mm.set_instance_color(i, base.darkened(rng.randf_range(0.05, 0.35)).lerp(Color("#8a8a4a"), rng.randf() * 0.2))
-	var mmi := MultiMeshInstance3D.new()
-	mmi.multimesh = mm
-	mmi.material_override = _toon(Color.WHITE, true)
-	mmi.cast_shadow = GeometryInstance3D.SHADOW_CASTING_SETTING_OFF
-	root.add_child(mmi)
 
 static func _stones(root: Node3D, land: FastNoiseLite, rng: RandomNumberGenerator) -> void:
 	var mat := _toon(Color("#6e6c64"))
@@ -232,7 +216,7 @@ static func _trees(root: Node3D, look: String, noise: FastNoiseLite, rng: Random
 		var z: float = s.y
 		if not _off_road(look, x, z):
 			continue
-		var t := tree(rng, 0.4 if look == "forest" else 0.25)
+		var t := leafy_tree(rng, 0.4 if look == "forest" else 0.25)
 		t.position = Vector3(x, height(x, z, noise) - 0.05, z)
 		t.scale = Vector3.ONE * rng.randf_range(0.8, 1.4)
 		root.add_child(t)
@@ -252,7 +236,7 @@ static func tree(rng: RandomNumberGenerator, pine_chance: float, outline: Materi
 	trunk.top_radius = 0.1
 	trunk.bottom_radius = 0.17
 	trunk.height = 1.6
-	trunk.radial_segments = 6
+	trunk.radial_segments = 10
 	trunk.rings = 1
 	_put(t, trunk, _tree_mats.trunk, Vector3(0, 0.8, 0), outline)
 	if rng.randf() < pine_chance:
@@ -261,7 +245,7 @@ static func tree(rng: RandomNumberGenerator, pine_chance: float, outline: Materi
 			cone.top_radius = 0.0
 			cone.bottom_radius = 1.1 - k * 0.28
 			cone.height = 1.3
-			cone.radial_segments = 7
+			cone.radial_segments = 14
 			cone.rings = 1
 			_put(t, cone, _tree_mats.pine, Vector3(0, 1.5 + k * 0.75, 0), outline)
 	else:
@@ -270,13 +254,98 @@ static func tree(rng: RandomNumberGenerator, pine_chance: float, outline: Materi
 			var r := rng.randf_range(0.75, 1.1)
 			blob.radius = r
 			blob.height = r * 1.8
-			blob.radial_segments = 7
-			blob.rings = 4
+			blob.radial_segments = 16
+			blob.rings = 8
 			var leaf: Array = _tree_mats.leaf
 			_put(t, blob, leaf[rng.randi() % 3], Vector3(rng.randf_range(-0.5, 0.5), 2.2 + rng.randf_range(0.0, 0.7), rng.randf_range(-0.5, 0.5)), outline)
 	return t
 
 static var _tree_mats: Dictionary = {}
+static var _sky_shader: Shader
+
+## The day sky: deep blue overhead fading to a warm horizon, a soft glow round the
+## sun, and drifting painted clouds lit warm on top and grey-blue beneath
+static func _painted_sky() -> ShaderMaterial:
+	if _sky_shader == null:
+		_sky_shader = Shader.new()
+		_sky_shader.code = """
+shader_type sky;
+
+uniform vec3 top_color : source_color = vec3(0.30, 0.52, 0.80);
+uniform vec3 horizon_color : source_color = vec3(0.93, 0.87, 0.74);
+uniform vec3 ground_color : source_color = vec3(0.32, 0.40, 0.25);
+uniform vec3 cloud_light : source_color = vec3(1.0, 0.96, 0.88);
+uniform vec3 cloud_shade : source_color = vec3(0.62, 0.66, 0.76);
+
+float hash(vec2 p) { return fract(sin(dot(p, vec2(127.1, 311.7))) * 43758.5453); }
+float noise(vec2 p) {
+	vec2 i = floor(p);
+	vec2 f = fract(p);
+	f = f * f * (3.0 - 2.0 * f);
+	return mix(mix(hash(i), hash(i + vec2(1, 0)), f.x), mix(hash(i + vec2(0, 1)), hash(i + vec2(1, 1)), f.x), f.y);
+}
+float fbm(vec2 p) {
+	float v = 0.0;
+	float a = 0.5;
+	for (int i = 0; i < 5; i++) { v += a * noise(p); p = p * 2.03 + 17.0; a *= 0.5; }
+	return v;
+}
+
+void sky() {
+	vec3 d = EYEDIR;
+	if (d.y < 0.0) {
+		COLOR = mix(horizon_color * 0.8, ground_color, smoothstep(0.0, 0.25, -d.y));
+	} else {
+		vec3 c = mix(horizon_color, top_color, pow(smoothstep(0.0, 0.6, d.y), 0.7));
+		float sun = max(dot(d, LIGHT0_DIRECTION), 0.0);
+		c += LIGHT0_COLOR * (pow(sun, 8.0) * 0.25 + pow(sun, 400.0) * 2.0);
+		// Clouds on a dome: flattened toward the horizon, drifting slowly
+		vec2 uv = d.xz / (d.y + 0.15) * 1.2 + vec2(TIME * 0.006, TIME * 0.002);
+		float n = fbm(uv);
+		float cover = smoothstep(0.5, 0.75, n);
+		float lit = smoothstep(0.45, 0.85, fbm(uv + vec2(0.05, 0.03)));
+		vec3 cloud = mix(cloud_light, cloud_shade, lit * 0.8);
+		cloud += LIGHT0_COLOR * pow(sun, 6.0) * 0.3;
+		c = mix(c, cloud, cover * smoothstep(0.0, 0.12, d.y) * 0.95);
+		COLOR = c;
+	}
+}
+"""
+	var m := ShaderMaterial.new()
+	m.shader = _sky_shader
+	return m
+
+## A close-up tree about 4 m tall, to stand beside the grass: a streaked trunk under a
+## crown of hundreds of fluttering leaves (Foliage3D), or a pine of needle tiers
+static func leafy_tree(rng: RandomNumberGenerator, pine_chance: float) -> Node3D:
+	var t := Node3D.new()
+	t.rotation.y = rng.randf() * TAU
+	var trunk := CylinderMesh.new()
+	trunk.top_radius = 0.09
+	trunk.bottom_radius = 0.2
+	trunk.height = 2.6
+	trunk.radial_segments = 12
+	trunk.rings = 2
+	var mi := MeshInstance3D.new()
+	mi.mesh = trunk
+	mi.material_override = Foliage3D.bark()
+	mi.position = Vector3(0, 1.3, 0)
+	t.add_child(mi)
+	var crown := MeshInstance3D.new()
+	var v := rng.randi() % 3
+	if rng.randf() < pine_chance:
+		crown.mesh = Foliage3D.pine("pine_near", 0.22, 70.0, 11)
+		crown.material_override = Foliage3D.material(Foliage3D.PINE.darkened(v * 0.06), 0.03)
+	else:
+		var shapes := [
+			[[Vector3(0, 2.7, 0), 1.05], [Vector3(0.6, 2.35, 0.25), 0.8], [Vector3(-0.5, 3.2, -0.2), 0.75]],
+			[[Vector3(0, 2.6, 0), 0.95], [Vector3(-0.65, 2.4, 0.3), 0.75], [Vector3(0.35, 3.3, 0.1), 0.7], [Vector3(0.5, 2.5, -0.5), 0.6]],
+			[[Vector3(0, 2.9, 0), 1.15], [Vector3(0.2, 2.3, 0.6), 0.7]],
+		]
+		crown.mesh = Foliage3D.crown("broad_near_%d" % v, shapes[v], 0.15, 75.0, 20 + v)
+		crown.material_override = Foliage3D.material(Foliage3D.BROAD.lerp([Color("#56783a"), Color("#3f6229"), Color("#4d7231")][v], 0.6))
+	t.add_child(crown)
+	return t
 
 static func _put(parent: Node3D, mesh: Mesh, mat: Material, at: Vector3, outline: Material = null) -> void:
 	var mi := MeshInstance3D.new()

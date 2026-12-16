@@ -20,7 +20,6 @@ class_name BattleView3D
 ## screen pixel pair, as on the 2D map. 2D world pixel p maps to (p.x, p.y) / 64 on the
 ## ground: one grid cell is one metre.
 
-const SHRINK := 2
 const CELL := float(Constants.GRID_CELL_SIZE)
 const PITCH := 40.0              # degrees the camera looks down
 const FOV := 20.0              # narrow, so the back rows aren't shrunk much by distance
@@ -30,7 +29,7 @@ var battle: Node                 # BattleController
 var grid: GridManager
 var cam2d: Camera2D
 var _view: SubViewport
-var _container: SubViewportContainer
+var _container: View3D
 var _cam: Camera3D
 var _world: Node3D
 var _overlay: Overlay
@@ -74,17 +73,9 @@ func _build() -> void:
 		if area:
 			area.input_pickable = false
 
-	_container = SubViewportContainer.new()
-	_container.stretch = true
-	_container.stretch_shrink = SHRINK
-	_container.size = Vector2(1280, 720)
-	_container.texture_filter = CanvasItem.TEXTURE_FILTER_NEAREST
-	_container.mouse_filter = Control.MOUSE_FILTER_IGNORE
+	_container = View3D.new()
 	add_child(_container)
-	_view = SubViewport.new()
-	_view.own_world_3d = true
-	_view.msaa_3d = Viewport.MSAA_DISABLED
-	_container.add_child(_view)
+	_view = _container.view
 	_world = Node3D.new()
 	_view.add_child(_world)
 
@@ -322,8 +313,9 @@ func cell_at(screen: Vector2) -> Vector2i:
 	var cell := Vector2i(floori(hit.x), floori(hit.z))
 	return cell if grid.is_valid_position(cell) else Vector2i(-1, -1)
 
+## Canvas units per viewport pixel
 func _scale() -> Vector2:
-	return Vector2(_container.size) / Vector2(_view.size)
+	return View3D.CANVAS / Vector2(_view.size)
 
 ## Where a point in the scene lands on the screen
 func screen_of(p: Vector3) -> Vector2:
@@ -427,11 +419,11 @@ class UnitMirror extends Node3D:
 		else:
 			pivot = Node3D.new()
 			add_child(pivot)
-			figure = Figure3D.new()
+			figure = Figure3D.make(cfg)
 			pivot.add_child(figure)
 			figure.setup(cfg, 1.0 if u.is_player_controlled else -1.0)
 			figure.team = u.team_color()
-			figure.use_outline(Map3D._ink(0.03 / FIG_SCALE))
+			figure.use_outline(Map3D._ink(0.014 / FIG_SCALE))
 			# Party face east, enemies west, both turned a little toward the camera
 			_heading = -REST_YAW if u.is_player_controlled else PI + REST_YAW
 			_hp = u.stats.current_hp
