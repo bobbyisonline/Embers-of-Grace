@@ -12,17 +12,23 @@ const HORSE_FIGURE := preload("res://scripts/world/HorseFigure2D.gd")
 const FIGURE_GAP := 40.0
 const FIGURE_GAP_BELOW := 54.0
 const FIGURE_PASSED := 20.0  # this near, it forgets the path rather than doubling back along it
+const GAP_3D := 18.0         # the same in an AreaView3D area
+const GAP_3D_BELOW := 24.0
 
 var target: Node2D
 var sprite_kind: String = "horse"
 var rigged: bool = false    # draw it as the rigged horse (a follower's "figure_3d")
 var moved := Vector2.ZERO   # map pixels a second, this physics step
+var shown_3d: bool = false  # AreaView3D draws it: nothing drawn here
+var heading := Vector2.RIGHT    # the way it last went
 
 var _sprite: Sprite2D
 var _trail: Array[Vector2] = []
 var _figure: Node2D
 
 func _ready() -> void:
+	if shown_3d:
+		return
 	if rigged:
 		_figure = HORSE_FIGURE.new()
 		add_child(_figure)
@@ -46,11 +52,14 @@ func _physics_process(delta: float) -> void:
 		keep = lerpf(FIGURE_GAP, FIGURE_GAP_BELOW, below)
 		if gap < FIGURE_PASSED:
 			_trail.clear()
+	elif shown_3d:
+		# The figures are smaller than the 2D sprites; the horse still needs room
+		keep = lerpf(GAP_3D, GAP_3D_BELOW, below) * (1.6 if sprite_kind == "horse" else 1.0)
 	if gap <= keep or _trail.is_empty():
 		return
 
 	# Catch up a little faster if it has fallen well behind
-	var speed := Player.SPEED * (1.35 if gap > keep * 2.0 else 1.0)
+	var speed := Player.pace * (1.35 if gap > keep * 2.0 else 1.0)
 	var step := speed * delta
 	var was := position
 	while step > 0.0 and not _trail.is_empty():
@@ -62,8 +71,13 @@ func _physics_process(delta: float) -> void:
 			position = position.move_toward(_trail[0], step)
 			step = 0.0
 	moved = (position - was) / delta
+	if moved != Vector2.ZERO:
+		heading = moved.normalized()
 
 ## Where to talk to it from: a horse is long, so anywhere along it
 func talk_point(from: Vector2) -> Vector2:
+	if shown_3d and sprite_kind == "horse":
+		var along := heading * 12.0
+		return Geometry2D.get_closest_point_to_segment(from, position - along, position + along)
 	return _figure.nearest(from) if _figure else position + Vector2(0, -6)
 

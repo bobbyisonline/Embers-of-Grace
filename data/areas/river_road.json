@@ -1,5 +1,6 @@
 {
 	"name": "The River Road",
+	"map_3d": true,
 	"music": "river_road",
 	"map": [
 		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",

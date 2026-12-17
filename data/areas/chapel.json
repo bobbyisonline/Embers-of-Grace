@@ -1,5 +1,6 @@
 {
 	"name": "The Chapel of St. Brigid",
+	"map_3d": true,
 	"player_3d": true,
 	"tint": "#c9b89a",
 	"map": [

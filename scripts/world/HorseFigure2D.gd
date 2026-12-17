@@ -50,6 +50,7 @@ func _build() -> void:
 	var model: Node3D = _horse.instantiate()
 	model.rotation.y = PI / 2.0         # the model looks along +Z; yaw 0 is screen right
 	_pivot.add_child(model)
+	_tone(model)
 	_ap = model.find_children("*", "AnimationPlayer", true, false)[0]
 	for clip in ["idle", "trot"]:
 		_ap.get_animation(clip).loop_mode = Animation.LOOP_LINEAR
@@ -73,6 +74,23 @@ func _build() -> void:
 	_shown.position = -Vector2(HORSE_BOX / 2.0, HORSE_FEET)
 	add_child(_shown)
 	_fit()
+
+## Toned like Aldric (RiggedFigure3D.matte, without its brightening, which is for steel):
+## a matte hide, the buckles satin rather than mirror; the eyes keep a little wet shine
+func _tone(model: Node3D) -> void:
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var mesh: Mesh = (mi as MeshInstance3D).mesh
+		for i in mesh.get_surface_count():
+			var src := mesh.surface_get_material(i) as StandardMaterial3D
+			if src == null:
+				continue
+			var m: StandardMaterial3D = src.duplicate()
+			var c := m.albedo_color
+			RiggedFigure3D.matte(m)
+			if m.metallic < 0.1:
+				m.albedo_color = c
+				m.roughness = maxf(m.roughness, 0.9) if m.roughness >= 0.5 else 0.4
+			(mi as MeshInstance3D).set_surface_override_material(i, m)
 
 func _fit() -> void:
 	var k := (get_viewport().get_screen_transform() * get_global_transform_with_canvas()).get_scale().x

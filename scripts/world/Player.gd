@@ -4,6 +4,8 @@ class_name Player
 ## Top-down player character for exploration areas.
 
 const SPEED := 72.0
+## How fast he walks in this area (AreaView3D's areas match it to the figure's stride)
+static var pace := SPEED
 const HERO_FIGURE := preload("res://scripts/world/HeroFigure2D.gd")
 
 var facing: Vector2 = Vector2.DOWN
@@ -56,7 +58,7 @@ func _physics_process(delta: float) -> void:
 		if _figure:
 			_figure.face(dir)
 
-	velocity = dir * SPEED
+	velocity = dir * pace
 	move_and_slide()
 
 ## The point in front of the player used to find things to examine

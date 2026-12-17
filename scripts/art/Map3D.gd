@@ -29,7 +29,8 @@ const WALL_H := 1.3                # metres of wall up to the eaves
 const EAVE := 0.2                  # how far roofs hang past the walls
 const INSET := 0.06                # walls stand this far in from their tiles' edges
 const PX := 1.0 / WorldArt.TILE    # metres per map-art pixel
-const MODELS := "TCbWgc"            # map tiles built as 3D models rather than sprites
+const MODELS := "TCbWgciBLovmuPH+s" # map tiles built as 3D models rather than sprites (Town3D the rest)
+const BARE := "~sPLH"               # built on bare ground: no grass (water, the bridge, walls)
 const TREE_SCALE := 0.5             # Stage3D's 4 m trees, brought down to the grid
 const MARGIN := 16                  # tiles of ground mask beyond the map on every side
 const GRASS_H := 0.42               # Grass3D's clumps, cut to the grid
@@ -40,18 +41,31 @@ const ROAD := "=_"
 ##   tall enough to hide what stands just north of it; `rect` is the tiles it can hide
 ##   (BattleView3D fades it). Doors are lit doorways (BattleView3D lamps them at night).
 static func build(rows: Array, night := false) -> Dictionary:
+	if "".join(rows).contains("w"):
+		return Town3D.interior(rows, night)
 	var root := Node3D.new()
-	var map := WorldArt._Map.new(rows)
+	var models := WorldArt._Map.new(rows)
+	# The ground is drawn as if water, the bridge and the walls were bare earth
+	var land: Array = []
+	for r in rows:
+		var line: String = r
+		for ch in BARE:
+			line = line.replace(ch, "_")
+		land.append(line)
+	var map := WorldArt._Map.new(land)
 	var occluders: Array = []
 	var doors: Array = []
 	var rng := RandomNumberGenerator.new()
 	rng.seed = map.w * 17 + map.h * 3
-	var land := FastNoiseLite.new()
-	land.seed = map.w * 131 + map.h
-	land.frequency = 0.09
+	var land_noise := FastNoiseLite.new()
+	land_noise.seed = map.w * 131 + map.h
+	land_noise.frequency = 0.09
 
 	var g := Ground.new(map)
-	root.add_child(_terrain(map, land, g, night))
+	root.add_child(_terrain(map, land_noise, g, night))
+	var water: MeshInstance3D = Town3D.water(rows)
+	if water:
+		root.add_child(water)
 
 	# Houses on the map
 	var seen := {}
@@ -75,24 +89,35 @@ static func build(rows: Array, night := false) -> Dictionary:
 	# Trees and props as models; anything without one stays an upright sprite
 	for y in map.h:
 		for x in map.w:
-			var model := _prop(map.at(x, y), x, y, rng)
+			var ch: String = models.at(x, y)
+			var model := _prop(ch, x, y, rng)
+			if model == null and MODELS.contains(ch):
+				model = Town3D.prop(ch, models, x, y, rng)
 			if model == null:
 				continue
 			model.position += Vector3(x + 0.5, 0, y + 0.5)
 			root.add_child(model)
-			if map.at(x, y) == "T":
-				occluders.append({"node": model, "rect": Rect2i(x, y - 1, 1, 2), "kind": "model"})
-	_woods(root, map, land, g, rng, blocked)
-	_grass(root, map, land, g, rng, night, blocked)
-	_flowers(root, map, land, g, rng, night, blocked)
+			if ch == "T":
+				occluders.append({"node": model, "rect": Rect2i(x - 1, y - 1, 3, 2), "kind": "model"})
+			elif ch == "H":
+				# The town wall hides whoever walks along behind it
+				var run := 1
+				while models.at(x + run, y) == "H":
+					run += 1
+				occluders.append({"node": model, "rect": Rect2i(x, y - 3, run, 3), "kind": "model"})
+			elif ch in ["v", "m"]:
+				occluders.append({"node": model, "rect": Rect2i(x, y - 1, 2, 1), "kind": "model"})
+	_woods(root, map, land_noise, g, rng, blocked)
+	_grass(root, map, land_noise, g, rng, night, blocked)
+	_flowers(root, map, land_noise, g, rng, night, blocked)
 
 	var objects: Array = []
-	WorldArt._collect_objects(map, objects, [])
+	WorldArt._collect_objects(models, objects, [])
 	for o in objects:
 		var base: Vector2 = o.base
 		var tile := Vector2i(int(base.x / WorldArt.TILE), int((base.y - 1.0) / WorldArt.TILE))
-		var ch: String = map.at(tile.x, tile.y)
-		if WorldArt.BUILDING.contains(ch) or MODELS.contains(ch):
+		var ch: String = models.at(tile.x, tile.y)
+		if WorldArt.BUILDING.contains(ch) or MODELS.contains(ch) or Town3D.RUNS.contains(ch):
 			continue   # a house or a model: built above
 		var img: Image = o.image
 		var s := standing_sprite(ImageTexture.create_from_image(img), PX)
@@ -324,7 +349,7 @@ shader_type spatial;
 render_mode diffuse_burley;
 
 uniform sampler2D mask : filter_linear, repeat_disable;
-uniform sampler2D grain : filter_linear_mipmap, repeat_enable;
+uniform sampler2D grain : filter_linear_mipmap_anisotropic, repeat_enable;
 uniform vec2 mask_origin;
 uniform vec2 mask_size;
 uniform vec3 grass_a : source_color = vec3(0.30, 0.42, 0.19);
@@ -336,13 +361,20 @@ uniform vec3 mud_b : source_color = vec3(0.42, 0.33, 0.23);
 uniform float wet = 0.0;
 
 varying vec3 world;
-
-void vertex() {
-	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
-}
+varying vec3 world_normal;
 
 float g(vec2 uv) {
 	return texture(grain, uv).r;
+}
+
+void vertex() {
+	world = (MODEL_MATRIX * vec4(VERTEX, 1.0)).xyz;
+	world_normal = normalize((MODEL_MATRIX * vec4(NORMAL, 0.0)).xyz);
+}
+
+// A little height for the surface's relief: clods and ruts in the mud, tufts in the turf
+float relief(vec2 p) {
+	return g(p * 1.3 + vec2(0.71, 0.53)) * 0.55 + g(p * 5.1 + vec2(0.19, 0.83)) * 0.45;
 }
 
 void fragment() {
@@ -374,6 +406,13 @@ void fragment() {
 	// still water: dark, catching a little of the sky
 	col = mix(col, mix(mud_a * 0.4, vec3(0.2, 0.23, 0.26), 0.3), pud * 0.9);
 	ALBEDO = col;
+	// Relief: strong in the mud, gentle in the turf, none on still water
+	float e = 0.02;
+	float h0 = relief(p);
+	vec2 slope = vec2(relief(p + vec2(e, 0.0)) - h0, relief(p + vec2(0.0, e)) - h0) / e;
+	float depth = mix(mix(0.012, 0.02, worn), 0.05, road) * (1.0 - pud);
+	vec3 n = normalize(world_normal - vec3(slope.x, 0.0, slope.y) * depth);
+	NORMAL = normalize((VIEW_MATRIX * vec4(n, 0.0)).xyz);
 	ROUGHNESS = mix(1.0, 0.2, pud);
 	SPECULAR = mix(0.15, 0.35, pud);
 }
@@ -771,7 +810,7 @@ static func _cottage(cols: int, depth: int, opts: Dictionary) -> Dictionary:
 	n.add_child(roof)
 	var under_mat := roof_mat.duplicate() as StandardMaterial3D
 	under_mat.cull_mode = BaseMaterial3D.CULL_FRONT
-	under_mat.albedo_color = Color(0.55, 0.55, 0.55)
+	under_mat.albedo_color = roof_mat.albedo_color * Color(0.55, 0.55, 0.55)
 	var under := MeshInstance3D.new()
 	under.mesh = roof_mesh
 	under.material_override = under_mat
@@ -785,7 +824,7 @@ static func _cottage(cols: int, depth: int, opts: Dictionary) -> Dictionary:
 		_part(n, Scenery3D._box(Vector3(xb - xa, thick, length)), roof_mat, mid, Vector3(s * slope, 0, 0))
 	# Courses: the thatch laid in bands down each slope, the lower edge of each a shade darker
 	var course := roof_mat.duplicate() as StandardMaterial3D
-	course.albedo_color = Color(0.8, 0.78, 0.74)
+	course.albedo_color = roof_mat.albedo_color * Color(0.8, 0.78, 0.74)
 	for s in [-1.0, 1.0]:
 		for f in ([0.3, 0.55, 0.8] if not stone else [0.25, 0.5, 0.75]):
 			var along := Vector3(W / 2.0, top - (rise + drop) * f + 0.012, D / 2.0 + s * (run + EAVE) * f)
@@ -877,8 +916,8 @@ static func _lived_in(n: Node3D, W: float, D: float, free: Dictionary, rng: Rand
 		elif rng.randf() < 0.6:
 			var sack := Scenery3D._surface("cloth", Color("#a89070"))
 			var sx := (I + 0.25) if corner > 0 else (W - I - 0.25)
-			_part(n, Scenery3D._blob(0.11, 1.2, 8), sack, Vector3(sx, 0.11, front + 0.13))
-			_part(n, Scenery3D._blob(0.09, 1.2, 8), sack, Vector3(sx + 0.17, 0.09, front + 0.12), Vector3(0, 0, 0.3))
+			_part(n, Scenery3D._blob(0.11, 1.2, 14), sack, Vector3(sx, 0.11, front + 0.13))
+			_part(n, Scenery3D._blob(0.09, 1.2, 14), sack, Vector3(sx + 0.17, 0.09, front + 0.12), Vector3(0, 0, 0.3))
 	if not sides.is_empty() and rng.randf() < 0.45:
 		# A ladder up the other gable to the eaves
 		var s2: float = sides[0]
@@ -915,14 +954,14 @@ static func _woodpile(n: Node3D, at: Vector3, length: float) -> void:
 			log_m.top_radius = 0.055
 			log_m.bottom_radius = 0.06
 			log_m.height = length
-			log_m.radial_segments = 6
+			log_m.radial_segments = 10
 			log_m.rings = 1
 			_part(n, log_m, bark, at + Vector3(off * 0.35, y, 0), Vector3(PI / 2.0, 0, 0))
 			var end := CylinderMesh.new()
 			end.top_radius = 0.052
 			end.bottom_radius = 0.052
 			end.height = 0.01
-			end.radial_segments = 6
+			end.radial_segments = 10
 			end.rings = 1
 			_part(n, end, cut, at + Vector3(off * 0.35, y, length / 2.0 + 0.003), Vector3(PI / 2.0, 0, 0))
 	# A little roof of boards over it
@@ -1024,7 +1063,7 @@ static func _garden(root: Node3D, r: Rect2, rng: RandomNumberGenerator) -> void:
 	while z < r.end.y - 0.1:
 		var x := r.position.x + 0.15
 		while x < r.end.x - 0.1:
-			_part(root, Scenery3D._blob(rng.randf_range(0.06, 0.085), 0.75, 7), leaf if rng.randf() < 0.6 else pale, Vector3(x, 0.06, z))
+			_part(root, Scenery3D._blob(rng.randf_range(0.06, 0.085), 0.75, 10), leaf if rng.randf() < 0.6 else pale, Vector3(x, 0.06, z))
 			x += 0.22
 		z += 0.3
 	var wattle := Scenery3D._surface("wood", Color("#6a5a40"))
@@ -1037,9 +1076,9 @@ static func _haystack(root: Node3D, at: Vector3) -> void:
 	body.top_radius = 0.38
 	body.bottom_radius = 0.45
 	body.height = 0.5
-	body.radial_segments = 10
+	body.radial_segments = 20
 	_part(root, body, hay, at + Vector3(0, 0.25, 0))
-	_part(root, Scenery3D._cone(0.48, 0.55, 10), hay, at + Vector3(0, 0.77, 0))
+	_part(root, Scenery3D._cone(0.48, 0.55, 20), hay, at + Vector3(0, 0.77, 0))
 
 ## Posts and two rails from a to b on the ground, a gap here and there, the odd post leaning
 static func _fence(root: Node3D, a: Vector2, b: Vector2, rng: RandomNumberGenerator, g: Ground) -> void:
@@ -1104,23 +1143,23 @@ static func _country(root: Node3D, map, g: Ground, rng: RandomNumberGenerator, b
 			stump.top_radius = 0.11
 			stump.bottom_radius = 0.15
 			stump.height = 0.18
-			stump.radial_segments = 7
+			stump.radial_segments = 14
 			_part(root, stump, bark, Vector3(x, 0.08, z))
 			var top := CylinderMesh.new()
 			top.top_radius = 0.1
 			top.bottom_radius = 0.1
 			top.height = 0.01
-			top.radial_segments = 7
+			top.radial_segments = 14
 			_part(root, top, cut, Vector3(x, 0.175, z))
 		else:
-			_part(root, Scenery3D._blob(rng.randf_range(0.08, 0.16), 0.6, 6), stone, Vector3(x, 0.02, z), Vector3(0, rng.randf() * TAU, 0))
+			_part(root, Scenery3D._blob(rng.randf_range(0.08, 0.16), 0.6, 10), stone, Vector3(x, 0.02, z), Vector3(0, rng.randf() * TAU, 0))
 		placed += 1
 	# A fallen log off one flank
 	var log_m := CylinderMesh.new()
 	log_m.top_radius = 0.09
 	log_m.bottom_radius = 0.11
 	log_m.height = 1.2
-	log_m.radial_segments = 7
+	log_m.radial_segments = 14
 	_part(root, log_m, bark, Vector3(-2.2, 0.09, map.h - 1.6), Vector3(0, 0.5, PI / 2.0))
 	blocked.append(Rect2(-2.9, map.h - 2.1, 1.4, 1.0))
 	# A milestone by the road where it leaves the map
@@ -1181,12 +1220,10 @@ static func _prop_mat(color: String, kind := "wood") -> Material:
 		return Stage3D._toon(Color(color))
 	return Scenery3D._surface(kind, Color(color))
 
-static func _box(size: Vector3) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = size
-	return b
+static func _box(size: Vector3) -> Mesh:
+	return Scenery3D._box(size)
 
-static func _cyl(r_top: float, r_bottom: float, h: float, sides := 8) -> CylinderMesh:
+static func _cyl(r_top: float, r_bottom: float, h: float, sides := 16) -> CylinderMesh:
 	var c := CylinderMesh.new()
 	c.top_radius = r_top
 	c.bottom_radius = r_bottom
@@ -1207,33 +1244,33 @@ static func _cart(ink: Material) -> Node3D:
 	_mesh(n, _box(Vector3(1.05, 0.22, 0.05)), wood, Vector3(-0.07, 0.4, 0.3), tilt, ink, "planks")        # sides
 	_mesh(n, _box(Vector3(1.05, 0.22, 0.05)), wood, Vector3(-0.07, 0.4, -0.3), tilt, ink, "planks")
 	_mesh(n, _box(Vector3(0.05, 0.22, 0.62)), wood, Vector3(-0.56, 0.28, 0), tilt, ink, "planks")         # tailboard
-	_mesh(n, _cyl(0.24, 0.24, 0.05, 10), dark, Vector3(-0.25, 0.24, 0.36), Vector3(PI / 2, 0, 0), ink)   # standing wheel
-	_mesh(n, _cyl(0.24, 0.24, 0.05, 10), dark, Vector3(0.62, 0.03, -0.35), Vector3.ZERO, ink)   # wheel in the mud
+	_mesh(n, _cyl(0.24, 0.24, 0.05, 24), dark, Vector3(-0.25, 0.24, 0.36), Vector3(PI / 2, 0, 0), ink)   # standing wheel
+	_mesh(n, _cyl(0.24, 0.24, 0.05, 24), dark, Vector3(0.62, 0.03, -0.35), Vector3.ZERO, ink)   # wheel in the mud
 	_mesh(n, _box(Vector3(0.8, 0.04, 0.04)), dark, Vector3(0.78, 0.2, 0.18), Vector3(0, 0.1, deg_to_rad(-22)), ink)   # shafts
 	_mesh(n, _box(Vector3(0.8, 0.04, 0.04)), dark, Vector3(0.78, 0.2, -0.18), Vector3(0, -0.1, deg_to_rad(-22)), ink)
-	var sack := Scenery3D._blob(0.12, 0.7, 8)
+	var sack := Scenery3D._blob(0.12, 0.7, 14)
 	_mesh(n, sack, "#b8a074", Vector3(-0.72, 0.06, 0.18), Vector3(0, 0, 0.4), null, "cloth")
 	_mesh(n, sack, "#a89068", Vector3(-0.82, 0.05, -0.05), Vector3(0, 0.6, -0.2), null, "cloth")
 	return n
 
 static func _barrel(ink: Material) -> Node3D:
 	var n := Node3D.new()
-	_mesh(n, _cyl(0.2, 0.2, 0.6, 12), "#7c5634", Vector3(0, 0.3, 0), Vector3.ZERO, ink, "planks")
-	_mesh(n, _cyl(0.225, 0.225, 0.3, 12), "#7c5634", Vector3(0, 0.3, 0), Vector3.ZERO, null, "planks")   # the bulge
-	_mesh(n, _cyl(0.215, 0.215, 0.05, 12), "#4c4c54", Vector3(0, 0.1, 0), Vector3.ZERO, null, "flat")
-	_mesh(n, _cyl(0.215, 0.215, 0.05, 12), "#4c4c54", Vector3(0, 0.5, 0), Vector3.ZERO, null, "flat")
+	_mesh(n, _cyl(0.2, 0.2, 0.6, 24), "#7c5634", Vector3(0, 0.3, 0), Vector3.ZERO, ink, "planks")
+	_mesh(n, _cyl(0.225, 0.225, 0.3, 24), "#7c5634", Vector3(0, 0.3, 0), Vector3.ZERO, null, "planks")   # the bulge
+	_mesh(n, _cyl(0.215, 0.215, 0.05, 24), "#4c4c54", Vector3(0, 0.1, 0), Vector3.ZERO, null, "flat")
+	_mesh(n, _cyl(0.215, 0.215, 0.05, 24), "#4c4c54", Vector3(0, 0.5, 0), Vector3.ZERO, null, "flat")
 	return n
 
 static func _well(ink: Material) -> Node3D:
 	var n := Node3D.new()
-	_mesh(n, _cyl(0.42, 0.45, 0.45, 10), "#8e8880", Vector3(0, 0.22, 0), Vector3.ZERO, ink, "stone")
-	_mesh(n, _cyl(0.32, 0.32, 0.02, 10), "#111820", Vector3(0, 0.455, 0), Vector3.ZERO, null, "flat")
+	_mesh(n, _cyl(0.42, 0.45, 0.45, 24), "#8e8880", Vector3(0, 0.22, 0), Vector3.ZERO, ink, "stone")
+	_mesh(n, _cyl(0.32, 0.32, 0.02, 24), "#111820", Vector3(0, 0.455, 0), Vector3.ZERO, null, "flat")
 	for side in [-1.0, 1.0]:
 		_mesh(n, _box(Vector3(0.07, 1.0, 0.07)), "#6a4a30", Vector3(side * 0.36, 0.7, 0), Vector3.ZERO, ink)
-	_mesh(n, _cyl(0.035, 0.035, 0.8, 6), "#6a4a30", Vector3(0, 1.05, 0), Vector3(0, 0, PI / 2), ink)
-	_mesh(n, _cyl(0.07, 0.06, 0.12, 8), "#6a4a30", Vector3(0.1, 0.75, 0), Vector3.ZERO, ink, "planks")   # bucket
+	_mesh(n, _cyl(0.035, 0.035, 0.8, 12), "#6a4a30", Vector3(0, 1.05, 0), Vector3(0, 0, PI / 2), ink)
+	_mesh(n, _cyl(0.07, 0.06, 0.12, 16), "#6a4a30", Vector3(0.1, 0.75, 0), Vector3.ZERO, ink, "planks")   # bucket
 	_mesh(n, _box(Vector3(0.006, 0.3, 0.006)), "#9a8a6a", Vector3(0.1, 0.92, 0), Vector3.ZERO, null, "flat")  # rope
-	_mesh(n, _cyl(0.0, 0.62, 0.45, 10), "#a8844a", Vector3(0, 1.38, 0), Vector3.ZERO, ink, "thatch")        # thatch cap
+	_mesh(n, _cyl(0.0, 0.62, 0.45, 20), "#a8844a", Vector3(0, 1.38, 0), Vector3.ZERO, ink, "thatch")        # thatch cap
 	return n
 
 ## A fresh grave: a mound of turned earth and a wooden cross; on some, a few
@@ -1244,8 +1281,8 @@ static func _grave(ink: Material, seed_value: int) -> Node3D:
 	var mound := SphereMesh.new()
 	mound.radius = 0.34
 	mound.height = 0.24
-	mound.radial_segments = 10
-	mound.rings = 4
+	mound.radial_segments = 20
+	mound.rings = 8
 	var m := _mesh(n, mound, "#5c4632", Vector3(0, 0.0, 0.05), Vector3.ZERO, null, "cloth")
 	m.scale = Vector3(0.8, 1, 1.25)
 	_mesh(n, _box(Vector3(0.06, 0.62, 0.06)), "#7a6046", Vector3(0, 0.31, -0.25), Vector3.ZERO, ink)

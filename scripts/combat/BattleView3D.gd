@@ -80,6 +80,7 @@ func _build() -> void:
 	_world = Node3D.new()
 	_view.add_child(_world)
 
+	AreaView3D.settle()          # an area being built ahead shares Map3D's caches
 	var built := Map3D.build(cfg.get("map", []), _night)
 	_world.add_child(built.root)
 	_occluders = built.occluders
@@ -133,7 +134,7 @@ func _light(doors: Array) -> void:
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40.0
-	sun.shadow_blur = 0.6
+	sun.shadow_blur = 0.35           # the shadow map is 8192 now (project settings): keep its edge
 	if _night:
 		sky_mat.sky_top_color = Color("#06080f")
 		sky_mat.sky_horizon_color = Color("#232b4c")

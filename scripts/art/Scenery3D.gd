@@ -11,6 +11,11 @@ extends RefCounted
 const KEEP_OUT := Rect2(-4.0, -1.8, 8.0, 3.6)   # x/z round the fight: nothing stands here
 const PROP_SCALE := 1.6                          # Map3D's props, made for the grid, to life size
 
+const RES := 1024                                # surface textures, pixels square
+## How deep each surface's relief is (NoiseTexture2D.bump_strength)
+const RELIEF := {"plaster": 3.0, "stone": 9.0, "thatch": 10.0, "wood": 6.0, "planks": 7.0,
+	"bark": 10.0, "rings": 3.0, "cloth": 2.5}
+
 static var _flier_shader: Shader
 static var _surfaces: Dictionary = {}
 static var _puff_tex: Texture2D
@@ -59,10 +64,81 @@ static func _clear(look: String, x: float, z: float, margin := 0.0) -> bool:
 static func _at(land: FastNoiseLite, x: float, z: float) -> Vector3:
 	return Vector3(x, Stage3D.height(x, z, land), z)
 
-static func _box(size: Vector3) -> BoxMesh:
-	var b := BoxMesh.new()
-	b.size = size
-	return b
+static var _boxes: Dictionary = {}
+
+## A box with its edges and corners chamfered, so they catch the light as a thin bright
+## line the way worked wood and dressed stone do, rather than meeting razor-sharp.
+## Flat-shaded; no UVs (the surfaces are triplanar). Cached by size.
+static func _box(size: Vector3) -> Mesh:
+	var key := "%.4f_%.4f_%.4f" % [size.x, size.y, size.z]
+	if _boxes.has(key):
+		return _boxes[key]
+	var e := size / 2.0
+	var b := clampf(minf(size.x, minf(size.y, size.z)) * 0.2, 0.002, 0.025)
+	var st := SurfaceTool.new()
+	st.begin(Mesh.PRIMITIVE_TRIANGLES)
+	# The point of face `axis` nearest the corner with signs s (that face's inset corner)
+	var fv := func(axis: int, s: Vector3) -> Vector3:
+		var p := Vector3(s.x * (e.x - b), s.y * (e.y - b), s.z * (e.z - b))
+		p[axis] = s[axis] * e[axis]
+		return p
+	var signs: Array = []
+	for sx in [-1.0, 1.0]:
+		for sy in [-1.0, 1.0]:
+			for sz in [-1.0, 1.0]:
+				signs.append(Vector3(sx, sy, sz))
+	# Faces
+	for axis in 3:
+		for s in [-1.0, 1.0]:
+			var u := (axis + 1) % 3
+			var v := (axis + 2) % 3
+			var q: Array = []
+			for c in [[-1.0, -1.0], [1.0, -1.0], [1.0, 1.0], [-1.0, 1.0]]:
+				var sg := Vector3.ZERO
+				sg[axis] = s
+				sg[u] = c[0]
+				sg[v] = c[1]
+				q.append(fv.call(axis, sg))
+			_out_tri(st, q[0], q[1], q[2])
+			_out_tri(st, q[0], q[2], q[3])
+	# Edges: a strip between the two faces either side, along the third axis
+	for axis in 3:
+		var u := (axis + 1) % 3
+		var v := (axis + 2) % 3
+		for su in [-1.0, 1.0]:
+			for sv in [-1.0, 1.0]:
+				var lo := Vector3.ZERO
+				lo[axis] = -1.0
+				lo[u] = su
+				lo[v] = sv
+				var hi := lo
+				hi[axis] = 1.0
+				var a: Vector3 = fv.call(u, lo)
+				var b2: Vector3 = fv.call(v, lo)
+				var c: Vector3 = fv.call(v, hi)
+				var d: Vector3 = fv.call(u, hi)
+				_out_tri(st, a, b2, c)
+				_out_tri(st, a, c, d)
+	# Corners
+	for s in signs:
+		_out_tri(st, fv.call(0, s), fv.call(1, s), fv.call(2, s))
+	var mesh := st.commit()
+	_boxes[key] = mesh
+	return mesh
+
+## A triangle of a convex shape round the origin, wound to face outward (Godot's front
+## faces run clockwise as seen), flat-shaded
+static func _out_tri(st: SurfaceTool, a: Vector3, b: Vector3, c: Vector3) -> void:
+	var n := (b - a).cross(c - a)
+	if n.dot(a + b + c) > 0.0:
+		var t := b
+		b = c
+		c = t
+		n = -n
+	n = -n.normalized()
+	for p in [a, b, c]:
+		st.set_normal(n)
+		st.add_vertex(p)
 
 static func _part(parent: Node3D, mesh: Mesh, mat: Material, at: Vector3, rot := Vector3.ZERO) -> MeshInstance3D:
 	var mi := MeshInstance3D.new()
@@ -361,64 +437,92 @@ static func _surface(kind: String, base: Color) -> StandardMaterial3D:
 	var key := "%s_%s" % [kind, base.to_html()]
 	if _surfaces.has(key):
 		return _surfaces[key]
-	var noise := FastNoiseLite.new()
-	noise.seed = hash(kind)
-	var ramp := Gradient.new()
-	var scale := Vector3.ONE
-	var lo := base.darkened(0.18)
-	var hi := base.lightened(0.08)
-	match kind:
-		"plaster":
-			noise.frequency = 0.02
-			noise.fractal_octaves = 4
-			lo = base.darkened(0.1)
-			hi = base.lightened(0.04)
-			scale = Vector3.ONE * 0.5
-		"stone":
-			noise.noise_type = FastNoiseLite.TYPE_CELLULAR
-			noise.frequency = 0.05
-			noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
-			lo = base.darkened(0.45)
-			hi = base.lightened(0.1)
-			scale = Vector3.ONE * 0.9
-		"thatch":
-			noise.frequency = 0.06
-			noise.fractal_octaves = 3
-			lo = base.darkened(0.35)
-			hi = base.lightened(0.12)
-			scale = Vector3(5.0, 0.35, 0.35)      # fine across, long down the slope
-		"wood", "bark", "planks":
-			noise.frequency = 0.05
-			noise.fractal_octaves = 3
-			lo = base.darkened(0.3)
-			hi = base.lightened(0.1)
-			scale = Vector3(0.5, 4.0, 0.5) if kind != "planks" else Vector3(3.0, 0.3, 3.0)
-		"rings":
-			noise.frequency = 0.15
-			scale = Vector3(2.0, 2.0, 2.0)
-		"cloth":
-			noise.frequency = 0.3
-			lo = base.darkened(0.1)
-			hi = base.lightened(0.05)
-			scale = Vector3.ONE * 2.0
-	ramp.set_color(0, lo)
-	ramp.set_color(1, hi)
-	var tex := NoiseTexture2D.new()
-	tex.noise = noise
-	tex.width = 256
-	tex.height = 256
-	tex.seamless = true
-	tex.color_ramp = ramp
+	var look := _surface_textures(kind)
 	var m := StandardMaterial3D.new()
-	m.albedo_texture = tex
+	m.albedo_texture = look.tex
+	m.albedo_color = base.lightened(look.light)
+	m.normal_enabled = true
+	m.normal_texture = look.bump
 	m.uv1_triplanar = true
-	m.uv1_scale = scale
+	m.uv1_scale = look.scale
 	m.diffuse_mode = BaseMaterial3D.DIFFUSE_BURLEY
 	m.specular_mode = BaseMaterial3D.SPECULAR_DISABLED
 	m.roughness = 1.0
 	m.texture_filter = BaseMaterial3D.TEXTURE_FILTER_LINEAR_WITH_MIPMAPS_ANISOTROPIC
 	_surfaces[key] = m
 	return m
+
+static var _surface_looks: Dictionary = {}
+
+## One grey texture and one relief map per kind of surface, shared by every colour of
+## it (the colour tints the grey): {tex, bump, scale, light}
+static func _surface_textures(kind: String) -> Dictionary:
+	if _surface_looks.has(kind):
+		return _surface_looks[kind]
+	var noise := FastNoiseLite.new()
+	noise.seed = hash(kind)
+	var scale := Vector3.ONE
+	var dark := 0.18                  # how far the darkest grain falls below the colour
+	var light := 0.08                 # and the lightest rises above it
+	match kind:
+		"plaster":
+			noise.frequency = 0.02
+			noise.fractal_octaves = 4
+			dark = 0.1
+			light = 0.04
+			scale = Vector3.ONE * 0.5
+		"stone":
+			noise.noise_type = FastNoiseLite.TYPE_CELLULAR
+			noise.frequency = 0.05
+			noise.cellular_return_type = FastNoiseLite.RETURN_DISTANCE2_SUB
+			dark = 0.45
+			light = 0.1
+			scale = Vector3.ONE * 0.9
+		"thatch":
+			noise.frequency = 0.06
+			noise.fractal_octaves = 3
+			dark = 0.35
+			light = 0.12
+			scale = Vector3(5.0, 0.35, 0.35)      # fine across, long down the slope
+		"wood", "bark", "planks":
+			noise.frequency = 0.05
+			noise.fractal_octaves = 3
+			dark = 0.3
+			light = 0.1
+			scale = Vector3(0.5, 4.0, 0.5) if kind != "planks" else Vector3(3.0, 0.3, 3.0)
+		"rings":
+			noise.frequency = 0.15
+			scale = Vector3(2.0, 2.0, 2.0)
+		"cloth":
+			noise.frequency = 0.3
+			dark = 0.1
+			light = 0.05
+			scale = Vector3.ONE * 2.0
+	# At four times the old size, the features kept the same size and two more octaves
+	# of fine grain, so surfaces stay crisp up close and at the map's distance
+	noise.frequency /= RES / 256.0
+	noise.fractal_octaves += 2
+	var ramp := Gradient.new()
+	ramp.set_color(0, Color.WHITE.darkened((dark + light) / (1.0 + light)))
+	ramp.set_color(1, Color.WHITE)
+	var tex := NoiseTexture2D.new()
+	tex.noise = noise
+	tex.width = RES
+	tex.height = RES
+	tex.seamless = true
+	tex.color_ramp = ramp
+	# Relief from the same noise: the grain of plaster, the streaks of thatch and wood,
+	# the joints between stones catch the light rather than lying flat
+	var bump := NoiseTexture2D.new()
+	bump.noise = noise
+	bump.width = RES
+	bump.height = RES
+	bump.seamless = true
+	bump.as_normal_map = true
+	bump.bump_strength = RELIEF.get(kind, 4.0)
+	var look := {"tex": tex, "bump": bump, "scale": scale, "light": light}
+	_surface_looks[kind] = look
+	return look
 
 # --- Critters and smoke ---------------------------------------------------------
 

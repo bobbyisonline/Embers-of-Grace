@@ -1,4 +1,4 @@
-class_name RiggedFigure3D
+﻿class_name RiggedFigure3D
 extends Figure3D
 
 ## A clash fighter that is a skinned, animated model rather than Figure3D's code-built
@@ -29,7 +29,19 @@ const CLIPS := {
 }
 const LOOPS := ["Sword_Idle", "Jog_Fwd", "Walk", "Crouch_Idle", "Idle"]
 
+## How far matte() tones the scanned materials down. The steel stays steel (its dark
+## albedo needs the reflections to read as metal) but turns satin rather than mirror.
+const MATTE_METAL := 0.7          # of the metal kept: the rest shows the plain steel colour
+const MATTE_ROUGH := 0.4          # no part of it shinier than this (0 is a mirror)
+const MATTE_SPECULAR := 0.3       # the shine of what isn't metal (0.5 is the default)
+const MATTE_RELIEF := 0.6         # of the surface relief kept
+const MATTE_TINT := Color(1.0, 1.0, 1.0)
+
 static var _lib: AnimationLibrary
+## Models, meshes and skins once loaded, kept for the run: without a hold on them they
+## drop out of the cache with the scene that used them, and every area and fight would
+## read and import them again (about half a second for Aldric)
+static var _kept := {}
 
 var _rig: Dictionary
 var _body: Node3D
@@ -46,15 +58,15 @@ func setup(c: Dictionary, facing: float) -> void:
 	rotation.y = 0.0 if facing > 0 else PI
 	style = BattleFigure.style_of(c)
 	_rig = c.rig
-	_body = (load(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
+	_body = (kept(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
 	add_child(_body)
 	var sk: Skeleton3D = _body.find_child("Skeleton3D", true, false)
 	sk.get_node("Mannequin").free()
 	_body.find_child("AnimationPlayer", true, false).free()
 	PlateRig.fit(sk)
 	var suit := MeshInstance3D.new()
-	suit.mesh = load(_rig.mesh)
-	suit.skin = load(_rig.skin)
+	suit.mesh = kept(_rig.mesh)
+	suit.skin = kept(_rig.skin)
 	sk.add_child(suit)
 	suit.skeleton = suit.get_path_to(sk)
 	_own(suit)
@@ -70,17 +82,44 @@ func setup(c: Dictionary, facing: float) -> void:
 	loop("idle")
 	_ap.seek(randf() * 1.2, true)      # so two idle figures don't breathe in step
 
-## Give every surface its own material, so flash and fade touch only this figure
+## A resource loaded once and held for the run (see _kept)
+static func kept(path: String) -> Resource:
+	if not _kept.has(path):
+		_kept[path] = load(path)
+	return _kept[path]
+
+## Give every surface its own material, so flash and fade touch only this figure, toned
+## (matte). No ink outline: pushed out along the scan's normals it shrouds the suit.
 func _own(mi: MeshInstance3D) -> void:
 	for i in mi.mesh.get_surface_count():
 		var src := mi.mesh.surface_get_material(i) as StandardMaterial3D
 		if src == null:
 			continue
 		var m: StandardMaterial3D = src.duplicate()
+		matte(m)
 		m.emission_enabled = true
 		m.emission = Color.BLACK
 		mi.set_surface_override_material(i, m)
 		_mats.append(m)
+
+## Tone a sculpted, scanned material down to sit with the code-built figures and world:
+## metal satin rather than mirror, its dents and engraving shallower.
+## Shared with Gristle (HorseFigure2D), so the two match.
+static func matte(m: StandardMaterial3D) -> void:
+	m.metallic *= MATTE_METAL
+	# The scanned roughness map stays: it holds the wear (bright scuffs, dull dents), and
+	# without it the suit reflects only the dark ground and goes black
+	if m.roughness_texture == null:
+		m.roughness = maxf(m.roughness, MATTE_ROUGH)
+	m.metallic_specular = MATTE_SPECULAR
+	if m.normal_enabled:
+		m.normal_scale *= MATTE_RELIEF
+	var c := m.albedo_color
+	m.albedo_color = Color(c.r * MATTE_TINT.r, c.g * MATTE_TINT.g, c.b * MATTE_TINT.b, c.a)
+
+## The other figures' ink outline: not for the scanned suit (see _own)
+func use_outline(_ink: Material) -> void:
+	pass
 
 ## The sword in the right hand: its grip in the fist, blade out past the thumb
 func _hold(sk: Skeleton3D) -> void:
@@ -88,7 +127,7 @@ func _hold(sk: Skeleton3D) -> void:
 	slot.bone_name = "hand_r"
 	sk.add_child(slot)
 	var w: Dictionary = _rig.weapon
-	var item: Node3D = (load(w.scene) as PackedScene).instantiate()
+	var item: Node3D = (kept(w.scene) as PackedScene).instantiate()
 	var k: float = float(w.length) / float(w.size)
 	item.basis = Basis(Vector3(1, 0, 0), -PI / 2.0) * Basis.from_scale(Vector3.ONE * k)
 	item.position = Vector3(-0.03, 0.085, float(w.grip) * k)

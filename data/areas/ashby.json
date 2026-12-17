@@ -1,5 +1,6 @@
 {
 	"name": "Ashby",
+	"map_3d": true,
 	"player_3d": true,
 	"map": [
 		"TTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTTT",

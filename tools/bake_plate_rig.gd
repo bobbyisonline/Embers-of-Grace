@@ -12,10 +12,13 @@ const SUIT := "res://assets/models/aldric_armour/knight-breastplate.glb"
 const UAL := "res://assets/models/ual/UAL1_Standard.glb"
 const OUT := "res://assets/models/aldric/"
 
-## [bone, end (child bone, or a length along the bone's +Y), body radius there (m)]
+## [bone, end (child bone, or a length along the bone's +Y), body radius there (m)].
+## The torso's are the armour's, not the body's: thinner, and the breast- and backplate
+## were seeded by nothing, so the arms' labels flooded over them and the plates
+## ballooned out when the arms swung.
 const SEGMENTS := [
-	["pelvis", "spine_01", 0.17], ["spine_01", "spine_02", 0.18], ["spine_02", "spine_03", 0.18],
-	["spine_03", "neck_01", 0.19], ["neck_01", "Head", 0.08], ["Head", 0.22, 0.12],
+	["pelvis", "spine_01", 0.2], ["spine_01", "spine_02", 0.21], ["spine_02", "spine_03", 0.21],
+	["spine_03", "neck_01", 0.21], ["neck_01", "Head", 0.09], ["Head", 0.22, 0.12],
 	["clavicle_l", "upperarm_l", 0.07], ["upperarm_l", "lowerarm_l", 0.075],
 	["lowerarm_l", "hand_l", 0.065], ["hand_l", "middle_01_l", 0.06],
 	["clavicle_r", "upperarm_r", 0.07], ["upperarm_r", "lowerarm_r", 0.075],
@@ -23,6 +26,20 @@ const SEGMENTS := [
 	["thigh_l", "calf_l", 0.095], ["calf_l", "foot_l", 0.075], ["foot_l", "ball_l", 0.06], ["ball_l", "ball_leaf_l", 0.05],
 	["thigh_r", "calf_r", 0.095], ["calf_r", "foot_r", 0.075], ["foot_r", "ball_r", 0.06], ["ball_r", "ball_leaf_r", 0.05],
 ]
+
+const TORSO := ["pelvis", "spine_01", "spine_02", "spine_03", "neck_01"]
+
+## The scan is one welded surface: the arms' plates are joined to the torso's and the
+## thighs' where they touch in its stance. Triangles joining an "arm" bone's vertices to a
+## "body" bone's are cut (they'd stretch into a web as the arm swings away), and the
+## weights aren't smoothed across the cut. The clavicles are neither: the shoulder bends.
+static func _kind(bone: String) -> String:
+	for a in ["upperarm", "lowerarm", "hand"]:
+		if bone.begins_with(a):
+			return "arm"
+	if bone.begins_with("clavicle"):
+		return ""
+	return "body"
 
 func _ready() -> void:
 	var preview := ""
@@ -47,7 +64,10 @@ func _ready() -> void:
 			end = sk.get_bone_global_pose(sk.find_bone(s[1])).origin
 		else:
 			end = g.origin + g.basis.y.normalized() * float(s[1])
-		segs.append([b, g.origin, end, float(s[2])])
+		# Torso bones don't compete with each other for a seed: neighbours along the spine
+		# are always about as near as each other, so no breastplate vertex was ever seeded
+		var group: String = "torso" if s[0] in TORSO else s[0]
+		segs.append([b, g.origin, end, float(s[2]), group, _kind(s[0])])
 
 	var suit_root: Node3D = (load(SUIT) as PackedScene).instantiate()
 	var src: MeshInstance3D = suit_root.find_children("*", "MeshInstance3D", true, false)[0]
@@ -64,7 +84,9 @@ func _ready() -> void:
 		for vi in vs.size():
 			vs[vi] = vs[vi] * k
 		var idx: PackedInt32Array = arr[Mesh.ARRAY_INDEX] if arr[Mesh.ARRAY_INDEX] != null else PackedInt32Array()
-		var ws := _surface_weights(segs, vs, idx)
+		var got := _surface_weights(segs, vs, idx)
+		var ws: Array = got[0]
+		arr[Mesh.ARRAY_INDEX] = got[1]
 		for vi in vs.size():
 			var best: Array = ws[vi]
 			for q in 4:
@@ -98,6 +120,10 @@ func _ready() -> void:
 ## the hip's. The labels are then smoothed along the surface, which blends them at joints.
 ## Pieces no seed reaches fall back to the nearest bone.
 static func _surface_weights(segs: Array, vs: PackedVector3Array, idx: PackedInt32Array) -> Array:
+	## Returns [weights per vertex, the index array with the cut triangles gone]
+	var kind := {}
+	for sg in segs:
+		kind[sg[0]] = sg[5]
 	var n := vs.size()
 	# Weld duplicates (UV seams) so the flood crosses them
 	var weld := PackedInt32Array()
@@ -137,7 +163,12 @@ static func _surface_weights(segs: Array, vs: PackedVector3Array, idx: PackedInt
 			continue
 		var d := _distances(segs, vs[i])
 		near[i] = d
-		if d[0][1] < 1.1 and d[1][1] > d[0][1] * 1.6:
+		var rival: Array = d[1]
+		for e in d:
+			if e[2] != d[0][2]:
+				rival = e
+				break
+		if d[0][1] < 1.1 and rival[1] > d[0][1] * 1.6:
 			label[i] = d[0][0]
 			dist[i] = 0.0
 			heap.append([0.0, i])
@@ -187,6 +218,51 @@ static func _surface_weights(segs: Array, vs: PackedVector3Array, idx: PackedInt
 		sizes.append(piece.size())
 	sizes.sort()
 	print("bake: ", pieces, " loose pieces bound whole; largest ", sizes.slice(-8), " singles ", sizes.count(1))
+	# Specks: a vertex whose neighbours are mostly the other side of the arm/body line
+	# joins them (else it'd be cut loose as a shard)
+	for it in 6:
+		var flips := {}
+		for i in n:
+			if weld[i] != i or kind.get(label[i], "") == "":
+				continue
+			var tally := {}
+			for j in nbr[i]:
+				var kj: String = kind.get(label[j], "")
+				if kj != "":
+					tally[kj] = tally.get(kj, 0) + 1
+			var mine: String = kind[label[i]]
+			var other := "body" if mine == "arm" else "arm"
+			if tally.get(other, 0) > tally.get(mine, 0):
+				for j in nbr[i]:
+					if kind.get(label[j], "") == other:
+						flips[i] = label[j]
+						break
+		for i in flips:
+			label[i] = flips[i]
+		if flips.is_empty():
+			break
+	# Cut where an arm's plates meet the body's
+	var apart := func(a: int, b: int) -> bool:
+		var ka: String = kind.get(label[a], "")
+		var kb: String = kind.get(label[b], "")
+		return ka != "" and kb != "" and ka != kb
+	var kept := PackedInt32Array()
+	var cut := 0
+	for t in range(0, idx.size(), 3):
+		var a := weld[idx[t]]
+		var b := weld[idx[t + 1]]
+		var c := weld[idx[t + 2]]
+		if apart.call(a, b) or apart.call(b, c) or apart.call(a, c):
+			cut += 1
+			continue
+		kept.append_array([idx[t], idx[t + 1], idx[t + 2]])
+	print("bake: cut ", cut, " of ", idx.size() / 3, " triangles between arms and body")
+	idx.resize(kept.size())
+	for q in kept.size():
+		idx[q] = kept[q]
+	for i in n:
+		if weld[i] == i:
+			nbr[i] = (nbr[i] as Array).filter(func(j): return not apart.call(i, j))
 	var w := []
 	w.resize(n)
 	for i in n:
@@ -210,7 +286,7 @@ static func _surface_weights(segs: Array, vs: PackedVector3Array, idx: PackedInt
 	out.resize(n)
 	for i in n:
 		out[i] = _top4(w[weld[i]])
-	return out
+	return [out, idx]
 
 static func _top4(d: Dictionary) -> Array:
 	var items := []
@@ -236,7 +312,7 @@ static func _distances(segs: Array, p: Vector3) -> Array:
 		var a: Vector3 = s[1]
 		var ab: Vector3 = s[2] - a
 		var t := clampf((p - a).dot(ab) / maxf(ab.length_squared(), 1e-8), 0.0, 1.0)
-		found.append([s[0], maxf(p.distance_to(a + ab * t) / float(s[3]), 0.05)])
+		found.append([s[0], maxf(p.distance_to(a + ab * t) / float(s[3]), 0.05), s[4]])
 	found.sort_custom(func(x, y): return x[1] < y[1])
 	return found
 

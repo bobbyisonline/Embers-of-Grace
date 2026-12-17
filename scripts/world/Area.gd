@@ -9,6 +9,8 @@ extends Node2D
 ##   "triggers": tile rectangles that fire when walked into: {"rect": [x,y,w,h], "if"?, "once"?, ...}
 ##   "on_enter": entries that run on arrival (each may have "if" and "once")
 ##   "player_3d": true draws Aldric as his rigged, animated figure (HeroFigure2D); trial
+##   "map_3d": true shows the whole area in 3D (AreaView3D), in the battle maps' style:
+##     the map, Aldric, his followers and everyone in it; the 2D area runs on unseen
 ##   "followers": who walks behind Aldric: [{"sprite", "id", "if"?, "talk"?: [entries]}]
 ##     a horse with "figure_3d": true is drawn as the rigged horse (HorseFigure2D)
 ## People with something new to say have a "!" over them until they've said it.
@@ -29,6 +31,9 @@ var entities: Node2D
 var interactables: Array = []  # [{ "point": Vector2, "def": Dictionary }]
 var prop_nodes: Dictionary = {}  # prop "id" -> Node2D, for props that move
 var busy: bool = false
+var in_3d: bool = false          # drawn by AreaView3D
+var view_3d: AreaView3D
+var bubble_target = null         # what the examine bubble is over, for AreaView3D
 
 var _world_objects: Array = []
 var _bubble: Sprite2D            # over the object you're about to examine
@@ -41,22 +46,30 @@ func _ready() -> void:
 	rows = data.get("map", ["."])
 	map_h = rows.size()
 	map_w = rows[0].length()
+	in_3d = data.get("map_3d", false)
+	Player.pace = AreaView3D.pace() if in_3d else Player.SPEED
 	Sound.play_music_for(data)
 
-	_build_ground()
+	if not in_3d:
+		_build_ground()
 	_build_collision()
 
 	entities = Node2D.new()
 	entities.y_sort_enabled = true
 	add_child(entities)
 
-	_spawn_world_objects()
+	if not in_3d:
+		_spawn_world_objects()
 	_spawn_props()
 	_spawn_player()
 	_spawn_followers()
 	_build_ui()
+	if in_3d:
+		# The 2D area runs on underneath, unseen (and its collision with it)
+		entities.visible = false
+		view_3d = AreaView3D.attach(self)
 
-	if data.has("tint"):
+	if data.has("tint") and not in_3d:
 		var tint := CanvasModulate.new()
 		tint.color = Color(data.tint)
 		add_child(tint)
@@ -214,7 +227,7 @@ func _make_bubble() -> Sprite2D:
 
 func _spawn_player() -> void:
 	player = Player.new()
-	player.rigged = data.get("player_3d", false)
+	player.rigged = data.get("player_3d", false) and not in_3d
 	var spawns: Dictionary = data.get("spawns", {})
 	var spawn = spawns.get(GameState.current_spawn, spawns.get("start", [1, 1]))
 	player.position = (Vector2(spawn[0], spawn[1]) + Vector2(0.5, 1.0)) * TILE - Vector2(0, 2)
@@ -223,6 +236,8 @@ func _spawn_player() -> void:
 		player.position = GameState.pending_position
 		GameState.pending_position = null
 	entities.add_child(player)
+	if in_3d:
+		player.camera.zoom = Vector2.ONE * AreaView3D.ZOOM
 
 	# Keep the camera inside the map; on an axis where the map is smaller
 	# than the screen, pin the camera so the map sits centered
@@ -250,11 +265,17 @@ func _spawn_followers() -> void:
 		var follower := Follower.new()
 		follower.target = ahead
 		follower.sprite_kind = def.sprite
-		follower.rigged = def.sprite == "horse" and def.get("figure_3d", false)
+		follower.rigged = def.sprite == "horse" and def.get("figure_3d", false) and not in_3d
+		follower.shown_3d = in_3d
 		var back := -26.0 if def.sprite == "horse" else -18.0
 		if follower.rigged:
 			back = -Follower.FIGURE_GAP
 		follower.position = ahead.position + Vector2(back, -1)
+		# Not inside a wall (a follower has no collision): then start where Aldric does
+		var tile := Vector2i(floori(follower.position.x / TILE), floori((follower.position.y - 2.0) / TILE))
+		if tile.y < 0 or tile.y >= map_h or tile.x < 0 or tile.x >= map_w \
+				or TileArt.is_solid((rows[tile.y] as String)[tile.x]):
+			follower.position = player.position
 		entities.add_child(follower)
 		if def.has("talk"):
 			interactables.append({"point": follower.position, "def": def, "node": follower})
@@ -357,6 +378,9 @@ func _move_props(moves: Dictionary) -> void:
 func _process(_delta: float) -> void:
 	var target = _find_interactable()
 	_bubble.visible = target != null and not _is_person(target.def) and player.can_move() and not busy
+	bubble_target = target
+	if in_3d:
+		_bubble.self_modulate.a = 0.0     # AreaView3D draws it, over the figure
 	if _bubble.visible:
 		var tall: bool = target.get("node") is Follower and target.node.rigged
 		_bubble.position = target.point + Vector2(0, -18)
