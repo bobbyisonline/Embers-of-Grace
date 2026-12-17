@@ -37,6 +37,8 @@ func _ready() -> void:
 	set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)
 	GameState.in_game = false
 	Sound.play_music("embers")
+	# The people's 3D models, loaded and cut while the title shows (see KitFigure3D.warm)
+	WorkerThreadPool.add_task(KitFigure3D.warm, false, "warm kit figures")
 
 	var paint := _pixel_rect(ImageTexture.create_from_image(TitleArt.build()))
 	paint.set_anchors_and_offsets_preset(Control.PRESET_FULL_RECT)

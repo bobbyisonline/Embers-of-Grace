@@ -99,6 +99,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#4a3a2c"), "boots": _c("#2e2018"), "hands": _c("#c48c6c"),
 				"thin": true, "weapon": "axe",
+				"rig": {"kit": "brigand"},
 			}
 		"brigand2":
 			# The Thin Brigand: bareheaded, cropped hair, a boar spear.
@@ -109,6 +110,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#3c3a30"), "boots": _c("#2e2018"), "hands": _c("#d4a080"),
 				"thin": true, "tall": true, "weapon": "spear",
+				"rig": {"kit": "brigand2"},
 			}
 		"risen":
 			# The dead, walking: grave-pale skin, a torn shroud, arms reaching.
@@ -119,6 +121,7 @@ static func _config(kind: String) -> Dictionary:
 				"skirt": _c("#b5ae98"), "skirt_ragged": 7,
 				"hose": _c("#8f9e86"), "boots": _c("#6f7c68"), "hands": _c("#8f9e86"),
 				"hunch": true, "reach": true, "thin": true,
+				"rig": {"kit": "risen"},       # or "risen_f": see BattleFigure.config_for
 			}
 		"priest":
 			# Father Osric: black cassock, white collar, tonsure, eyes like coals.
@@ -133,14 +136,15 @@ static func _config(kind: String) -> Dictionary:
 				"rig": {"kit": "osric"},
 			}
 		"woman":
-			# Maud: an older village woman in a wimple, apron over a plum dress.
+			# Maud: an older village woman in a wimple, apron over a russet wool dress.
 			return {
 				"build": "woman",
 				"skin": _c("#e0ae8e"), "eye": _c("#2a1d1a"), "brow": _c("#6a5a50"),
 				"head": "wimple", "wimple": _c("#ebe4d2"),
-				"top": _c("#6e4256"), "sleeve": _c("#6e4256"),
-				"skirt": _c("#6e4256"), "apron": _c("#cfc4a6"),
-				"hose": _c("#6e4256"), "boots": _c("#3a2a22"), "hands": _c("#e0ae8e"),
+				"top": _c("#6e5040"), "sleeve": _c("#6e5040"),
+				"skirt": _c("#5e4436"), "apron": _c("#cfc4a6"),
+				"hose": _c("#5e4436"), "boots": _c("#3a2a22"), "hands": _c("#e0ae8e"),
+				"rig": {"kit": "woman"},
 			}
 		"gravedigger":
 			# The gravedigger: felt cap, grey stubble, earth-stained clothes, a spade.
@@ -153,6 +157,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#4a4236"), "boots": _c("#3a2a1c"), "hands": _c("#c99878"),
 				"weapon": "spade",
+				"rig": {"kit": "gravedigger"},
 			}
 		"perrin":
 			# Perrin: a bridge guard in a quilted coat too big for her, cropped dark hair, a spear.
@@ -262,6 +267,16 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#6a4a2a"),
 				"hose": _c("#f0c09c"), "hose_kind": "skin", "boots": _c("#6a4a2a"), "hands": _c("#f0c09c"),
 				"weapon": "bread",
+				"rig": {"kit": "boy"},
+			}
+		"sick_man":
+			# Drawn by _sick_man in 2D; in 3D, lying on a pallet under a blanket
+			return {
+				"skin": _c("#cdb092"), "eye": _c("#2a1d1a"), "brow": _c("#4a3a2c"),
+				"hair": "short", "hair_c": _c("#4a3a2c"),
+				"top": _c("#a8a090"), "sleeve": _c("#a8a090"),
+				"hose": _c("#8e8676"), "boots": _c("#8e8676"), "hands": _c("#cdb092"),
+				"rig": {"kit": "sick_man"},
 			}
 	return {
 		"skin": _c("#d9a27e"), "eye": _c("#2a1d1a"), "brow": _c("#4a3226"),

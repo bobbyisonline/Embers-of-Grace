@@ -234,6 +234,8 @@ static func prepare_async(figures: Array, host: Node) -> void:
 		if not _cache.has(key):
 			_cache[key] = frames[key]
 
+static var _risen_count := 0
+
 ## The design a unit is drawn from: party members wear their gear
 static func config_for(unit: Unit) -> Dictionary:
 	var kind := unit.sprite_kind
@@ -241,7 +243,14 @@ static func config_for(unit: Unit) -> Dictionary:
 		var id: String = unit.get_meta("entry").get("unit", "")
 		if GameState.is_party_unit(id):
 			return CharacterDesigns.dressed_config(kind, GameState.gear_look(GameState.equipped(id)))
-	return CharacterDesigns._config(kind)
+	var cfg := CharacterDesigns._config(kind)
+	if kind == "risen":
+		# Every other one a woman, kept with the unit so it's the same one in every scene
+		if not unit.has_meta("kit"):
+			unit.set_meta("kit", "risen_f" if _risen_count % 2 == 1 else "risen")
+			_risen_count += 1
+		cfg.rig = {"kit": unit.get_meta("kit")}
+	return cfg
 
 # --- The body --------------------------------------------------------------
 

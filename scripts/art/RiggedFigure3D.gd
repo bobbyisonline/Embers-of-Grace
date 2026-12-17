@@ -24,13 +24,19 @@ const WALK_RATE := 3.6            # how fast that clip plays; the move's speed f
 
 ## Attack clips: [clip, end of the wind-up, impact, end of the follow-through] (seconds:
 ## where the sword hand is highest and furthest back, then furthest forward)
-const ATTACKS := {"sword": ["Sword_Attack", 0.33, 0.45, 0.55]}
+const ATTACKS := {"sword": ["Sword_Attack", 0.33, 0.45, 0.55],
+	# The Risen rake with the right hand: drawn back high, then down across
+	"claw": ["Zombie_Scratch", 0.5, 0.6, 0.85]}
+const SHAMBLE_STRIDE := 0.87      # as WALK_STRIDE, for the Risen's Zombie_Walk_Fwd
+const SHAMBLE_RATE := 2.6         # slower than the living walk
 const CLIPS := {
 	"UAL1_Standard": ["Sword_Idle", "Sword_Attack", "Jog_Fwd", "Walk", "Hit_Chest", "Death01",
-		"Crouch_Idle", "Idle", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit"],
-	"UAL2_Standard": ["Sword_Block", "Hit_Knockback"],
+		"Crouch_Idle", "Idle", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit",
+		"Idle_Talking"],
+	"UAL2_Standard": ["Sword_Block", "Hit_Knockback", "Zombie_Idle", "Zombie_Walk_Fwd",
+		"Zombie_Scratch", "LayToIdle"],
 }
-const LOOPS := ["Sword_Idle", "Jog_Fwd", "Walk", "Crouch_Idle", "Idle"]
+const LOOPS := ["Sword_Idle", "Jog_Fwd", "Walk", "Crouch_Idle", "Idle", "Zombie_Idle", "Zombie_Walk_Fwd"]
 
 ## How far matte() tones the scanned materials down. The steel stays steel (its dark
 ## albedo needs the reflections to read as metal) but turns satin rather than mirror.
@@ -41,6 +47,7 @@ const MATTE_RELIEF := 0.6         # of the surface relief kept
 const MATTE_TINT := Color(1.0, 1.0, 1.0)
 
 static var _lib: AnimationLibrary
+static var _lib_lock := Mutex.new()
 ## Models, meshes and skins once loaded, kept for the run: without a hold on them they
 ## drop out of the cache with the scene that used them, and every area and fight would
 ## read and import them again (about half a second for Aldric)
@@ -59,6 +66,7 @@ var _orb: Node3D                  # a kit figure's staff orb
 var _staff: Node3D                # and the staff, which leans out toward the patient as she heals
 const STAFF_LEAN := 0.75          # radians from upright, at full stretch
 var _shaded: Array[ShaderMaterial] = []   # a kit figure's recoloured cloth, skin and hair
+var _moves := ""                  # "risen" (shamble and claw) or "lying" (on a sickbed); "" for the rest
 
 func setup(c: Dictionary, facing: float) -> void:
 	cfg = c
@@ -74,6 +82,8 @@ func setup(c: Dictionary, facing: float) -> void:
 		_height = KitFigure3D.height(_rig.kit)
 		_orb = _body.get_meta("orb") if _body.has_meta("orb") else null
 		_staff = _body.get_meta("pole") if _body.has_meta("pole") else null
+		var look: Dictionary = KitFigure3D.looks()[_rig.kit]
+		_moves = "lying" if look.has("lying") else look.get("moves", "")
 		_own_kit(_body)
 	else:
 		_body = (kept(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
@@ -98,7 +108,8 @@ func setup(c: Dictionary, facing: float) -> void:
 	_ap.add_animation_library("", _library())
 	_ap.playback_default_blend_time = 0.15
 	loop("idle")
-	_ap.seek(randf() * 1.2, true)      # so two idle figures don't breathe in step
+	if _moves != "lying":
+		_ap.seek(randf() * 1.2, true)  # so two idle figures don't breathe in step
 
 ## A resource loaded once and held for the run (see _kept)
 static func kept(path: String) -> Resource:
@@ -188,6 +199,7 @@ func _hold(sk: Skeleton3D) -> void:
 ## The library's clips we use, in one library, idles and runs set to loop. Only the
 ## pelvis keeps its position track: every other bone keeps the fitted suit's lengths.
 static func _library() -> AnimationLibrary:
+	_lib_lock.lock()             # KitFigure3D.warm() may be loading it on a worker thread
 	if _lib == null:
 		_lib = AnimationLibrary.new()
 	# Only what's missing, so a clip added to CLIPS arrives by live reload
@@ -206,6 +218,7 @@ static func _library() -> AnimationLibrary:
 					a.loop_mode = Animation.LOOP_LINEAR
 				_lib.add_animation(name, a)
 			scene.free()
+	_lib_lock.unlock()
 	return _lib
 
 # --- Animation (Figure3D's API) ----------------------------------------------
@@ -214,6 +227,21 @@ func loop(name: String) -> void:
 	_anim = name
 	_busy = false
 	_clip_left = 0.0
+	if _moves == "lying":
+		# Held in the first frame of getting up: flat on his back
+		_ap.play("LayToIdle", 0.0)
+		_ap.seek(0.0, true)
+		_ap.pause()
+		return
+	if _moves == "risen":
+		match name:
+			"run", "walk":
+				_ap.play("Zombie_Walk_Fwd", 0.15, SHAMBLE_RATE)
+			"hurt":
+				_ap.play("Crouch_Idle", 0.25)
+			_:
+				_ap.play("Zombie_Idle", 0.2)
+		return
 	match name:
 		"run":
 			_ap.play("Jog_Fwd", 0.12, 1.1)
@@ -230,7 +258,8 @@ func loop(name: String) -> void:
 func play(name: String, then: String = "idle") -> void:
 	_anim = name
 	_then_anim = then
-	var hit: Array = ATTACKS.sword
+	var hit: Array = ATTACKS.claw if _moves == "risen" else ATTACKS.sword
+	var guard := "Zombie_Idle" if _moves == "risen" else "Sword_Idle"
 	match name:
 		"windup":
 			_section(hit[0], 0.0, hit[1], 0.34)
@@ -239,7 +268,10 @@ func play(name: String, then: String = "idle") -> void:
 		"recover":
 			# Ease straight back to guard. The rest of the attack clip lifts the blade up
 			# through the target again, which reads as a second blow.
-			_section("Sword_Idle", 0.0, 0.55, 0.55, 0.45)
+			if _moves == "risen":
+				_section(hit[0], hit[3], 1.8, 0.55, 0.15)
+			else:
+				_section("Sword_Idle", 0.0, 0.55, 0.55, 0.45)
 		"hit":
 			_section("Hit_Chest", 0.0, 0.33, 0.4)
 		"dodge":
@@ -253,9 +285,9 @@ func play(name: String, then: String = "idle") -> void:
 		"lower":
 			_section("Spell_Simple_Exit", 0.0, 0.43, 0.35)
 		"rise":
-			_section("Sword_Idle", 0.0, 0.4, 0.45, 0.35)
+			_section(guard, 0.0, 0.4, 0.45, 0.35)
 		_:
-			_section("Sword_Idle", 0.0, 0.2, 0.2)
+			_section(guard, 0.0, 0.2, 0.2)
 	await anim_done
 
 func finish() -> void:
@@ -272,7 +304,7 @@ func _section(clip: String, start: float, end: float, secs: float, blend := 0.1)
 func _process(delta: float) -> void:
 	if _body:
 		# Walking and standing face squarely ahead; anything else turns toward the camera
-		var turn := 0.0 if _anim in ["walk", "stand"] else TURN * _side
+		var turn := 0.0 if _anim in ["walk", "stand"] or _moves == "lying" else TURN * _side
 		_body.rotation.y = lerp_angle(_body.rotation.y, PI / 2.0 - turn, minf(1.0, delta * 10.0))
 	if _staff:
 		var lean := STAFF_LEAN if _anim in ["raise", "bless"] else 0.0
@@ -291,6 +323,8 @@ func _process(delta: float) -> void:
 
 ## Seconds to walk a metre with the feet planted, for a figure drawn at `size`
 func walk_seconds(size: float) -> float:
+	if _moves == "risen":
+		return 1.0 / (SHAMBLE_STRIDE * SHAMBLE_RATE * _size * size)
 	return 1.0 / (WALK_STRIDE * WALK_RATE * _size * size)
 
 func has_anim(name: String) -> bool:

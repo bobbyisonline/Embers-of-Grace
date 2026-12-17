@@ -20,6 +20,13 @@ const SHADER := preload("res://scripts/art/kit_cloth.gdshader")
 
 ## Meshes cut or built for a look (head and hands, tonsured hair, robe), made once a run
 static var _made := {}
+## Held while a model is built: warm() builds on a worker thread (AreaView3D._build_ahead)
+## while an area may be building its people on the main one, and they share _made and the
+## kit's loaded scenes
+static var _lock := Mutex.new()
+## While warm() builds: no materials, nothing in the hands. A material made on the worker
+## thread leaves the renderer holding a dead one ("material is null" errors) once freed.
+static var _bare := false
 
 static func _once(key: String, make: Callable) -> Mesh:
 	if not _made.has(key):
@@ -80,20 +87,150 @@ static func looks() -> Dictionary:
 			],
 			"weapon": "spear",
 		},
+		# --- Chapter 1's people -------------------------------------------------
+		"brigand": {
+			"skin_ref": 0.74,
+			# The Hungry Brigand: hooded, bearded, a woodsman's axe.
+			"outfit": "Male_Ranger", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Ranger_Acc_Pauldron"],
+			"scale": 1.0,
+			"skin": Color("#c48c6c"), "eyes": Color("#1e1412"),
+			"hair": "", "beard": "Hair_Beard", "beard_c": Color("#3a2618"),
+			"brows": Color("#3a2618"),
+			"cloth": [
+				# The green hood and jerkin: rust and brown
+				_slot(0.29, 0.1, Vector2(0.25, 1.0), Vector2(0.25, 1.0), Color("#7a3a22"), 0.55),
+				_slot(0.37, 0.09, Vector2(0.25, 1.0), Vector2(0.0, 0.34), Color("#4a3a2c"), 0.2),
+			],
+			"weapon": "axe",
+		},
+		"brigand2": {
+			"skin_ref": 0.74,
+			# The Thin Brigand: bareheaded, cropped hair, a boar spear.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 1.04,
+			"skin": Color("#d4a080"), "eyes": Color("#1e1412"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#3b3226"),
+			"brows": Color("#2e2418"),
+			"cloth": [
+				# The cream shirt: a dirty olive one; the rest dark and worn
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#6b6a3a"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#3c3a30"), 0.22),
+			],
+			"weapon": "spear",
+		},
+		"woman": {
+			"skin_ref": 0.74,
+			# Maud: an older village woman in a wimple, apron over a russet wool dress.
+			"outfit": "Female_Peasant", "base": "Superhero_Female", "neck_cut": 1.46,
+			"hide": ["Female_Peasant_Legs", "Female_Peasant_Feet"],
+			"scale": 0.95,
+			"skin": Color("#e0ae8e"), "eyes": Color("#3a2a20"),
+			"hair": "", "brows": Color("#6a5a50"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.36, 1.0), Color("#6e5040"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.36), Color("#46342a"), 0.22),
+			],
+			# The wimple: the ranger's hood, in linen
+			"extras": [["Female_Ranger", "Female_Ranger_Head_Hood",
+				[_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#ebe4d2"), 0.5)]]],
+			"robe": {"color": Color("#5e4436"), "top": 1.02, "hem": 0.05, "waist": 0.15, "flare": 0.28},
+			"apron": {"color": Color("#cfc4a6"), "top": 1.04, "hem": 0.22, "waist": 0.17, "flare": 0.3, "arc": 0.3},
+		},
+		"gravedigger": {
+			"skin_ref": 0.74,
+			# The gravedigger: grey cropped hair, earth-stained clothes, a spade.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 0.98,
+			"skin": Color("#c99878"), "eyes": Color("#1e1412"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#8a8478"),
+			"brows": Color("#8a8478"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#6a6650"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#4a4236"), 0.22),
+			],
+			"apron": {"color": Color("#6e4c30"), "top": 1.3, "hem": 0.5, "waist": 0.2, "flare": 0.24, "arc": 0.28, "chest": true},
+			"weapon": "spade",
+		},
+		"boy": {
+			"skin_ref": 0.74,
+			# Wat: a small boy with straw hair, carrying the bread.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 0.62, "head_scale": 1.42,
+			"skin": Color("#f0c09c"), "eyes": Color("#2a1d1a"),
+			"hair": "Hair_SimpleParted", "hair_c": Color("#d6a84a"),
+			"brows": Color("#a07a3a"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#5e7a44"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#6a4a2a"), 0.22),
+			],
+			"weapon": "bread",
+		},
+		"sick_man": {
+			"skin_ref": 0.74,
+			# A man with the sickness, lying on a pallet in the chapel under a blanket.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 1.0,
+			"hide": ["Male_Peasant_Legs", "Male_Peasant_Feet"],
+			"skin": Color("#cdb092"), "eyes": Color("#2a1d1a"),
+			"hair": "Hair_SimpleParted", "hair_c": Color("#4a3a2c"),
+			"brows": Color("#4a3a2c"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#a8a090"), 0.45),
+			],
+			"lying": {"blanket": Color("#8e8676"), "pallet": Color("#b39a64")},
+		},
+		"risen": {
+			# The dead, walking: grave-pale skin, a torn shroud, arms reaching.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 1.0,
+			"skin": Color("#8f9e86"), "eyes": Color("#0b0909"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#4a4838"),
+			"brows": Color("#3a3a30"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.42, 1.0), Color("#a39c86"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#8c8572"), 0.22),
+			],
+			"robe": {"color": Color("#b5ae98"), "top": 1.02, "hem": 0.48, "waist": 0.18, "flare": 0.26,
+				"ragged": 0.16, "follow": 0.95},
+			"moves": "risen",
+		},
+		"risen_f": {
+			"outfit": "Female_Peasant", "base": "Superhero_Female", "neck_cut": 1.46,
+			"scale": 0.97,
+			"skin": Color("#8f9e86"), "eyes": Color("#0b0909"),
+			"hair": "Hair_Long", "hair_c": Color("#3c3a2e"),
+			"brows": Color("#3a3a30"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.42, 1.0), Color("#a39c86"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#8c8572"), 0.22),
+			],
+			"robe": {"color": Color("#b5ae98"), "top": 1.0, "hem": 0.48, "waist": 0.17, "flare": 0.26,
+				"ragged": 0.16, "follow": 0.95},
+			"moves": "risen",
+		},
 	}
 
 static var _warm := false
 
 ## Load and cut everything the figures use (each takes the best part of a second the
-## first time, then a millisecond), off the main thread: AreaView3D does it in the
-## background while Aldric looks round the first area
+## first time, then a millisecond), off the main thread: the title screen starts it
+## (AreaView3D asks again, in case). Bare: the meshes and scenes, no materials (_bare).
 static func warm() -> void:
-	if _warm:
-		return
+	_lock.lock()
+	var done := _warm
 	_warm = true
+	_lock.unlock()
+	if done:
+		return
 	RiggedFigure3D._library()
 	for id in looks():
-		model(id).free()
+		_lock.lock()
+		_bare = true
+		var m := _model(id, {})
+		_bare = false
+		_lock.unlock()
+		m.free()
 
 ## Standing height, metres (the base body's, at the look's scale)
 static func height(id: String) -> float:
@@ -122,6 +259,12 @@ static func build(id: String) -> Node3D:
 ## design `cfg` (its "weapon", "wood", "orb", "steel": a party member's gear), else the
 ## look's own. A staff's orb is meta "orb".
 static func model(id: String, cfg: Dictionary = {}) -> Node3D:
+	_lock.lock()
+	var body := _model(id, cfg)
+	_lock.unlock()
+	return body
+
+static func _model(id: String, cfg: Dictionary) -> Node3D:
 	var look: Dictionary = looks()[id]
 	var body: Node3D = (RiggedFigure3D.kept(Q + "outfits/%s.gltf" % look.outfit) as PackedScene).instantiate()
 	body.name = id
@@ -135,12 +278,30 @@ static func model(id: String, cfg: Dictionary = {}) -> Node3D:
 	var arms_end := 9.0
 	for mi in body.find_children("*_Arms", "MeshInstance3D", true, false):
 		arms_end = mi.mesh.get_aabb().end.x
+	for extra in look.get("extras", []):
+		var other: Node3D = (RiggedFigure3D.kept(Q + "outfits/%s.gltf" % extra[0]) as PackedScene).instantiate()
+		var piece := other.find_child(extra[1], true, false) as MeshInstance3D
+		_recolour(piece, extra[2])
+		_adopt(piece, sk)
+		other.free()
 	_head(sk, look, arms_end)
-	_hair(sk, look)
-	if look.has("robe"):
-		sk.add_child(_robe(sk, look.robe, id))
+	if look.get("hair", "") != "":
+		_hair(sk, look.hair, look.hair_c, look.get("streak", look.hair_c), look.get("tonsure", false))
+	if look.has("beard"):
+		_hair(sk, look.beard, look.beard_c, look.beard_c, false)
+	if look.has("head_scale"):
+		sk.set_bone_pose_scale(sk.find_bone("Head"), Vector3.ONE * float(look.head_scale))
+	for key in ["robe", "apron"]:
+		if look.has(key):
+			sk.add_child(_robe(sk, look[key], id + "/" + key))
+	if _bare:
+		return body
 	if look.has("collar"):
 		_collar(sk, look)
+	if look.has("cap"):
+		_cap(sk, look.cap)
+	if look.has("lying"):
+		_pallet(body, look.lying)
 	var weapon: String = cfg.get("weapon", look.get("weapon", ""))
 	match weapon:
 		"staff":
@@ -149,9 +310,17 @@ static func model(id: String, cfg: Dictionary = {}) -> Node3D:
 			_spear(sk, cfg)
 		"sword", "greatsword":
 			_sword(sk)
+		"axe":
+			_axe(sk, cfg)
+		"spade":
+			_spade(sk)
+		"bread":
+			_bread(sk)
 	return body
 
 static func _mat(src: Material, slots: Array) -> ShaderMaterial:
+	if _bare:
+		return null
 	var m := ShaderMaterial.new()
 	m.shader = SHADER
 	var s := src as BaseMaterial3D
@@ -206,23 +375,24 @@ static func _adopt(mi: MeshInstance3D, sk: Skeleton3D) -> void:
 ## The base body's head, eyes and brows on the outfit's skeleton
 static func _head(sk: Skeleton3D, look: Dictionary, arms_end: float) -> void:
 	var base: Node3D = (RiggedFigure3D.kept(Q + "base/%s_FullBody.gltf" % look.base) as PackedScene).instantiate()
-	var skin_slot := [_slot(0.0, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), look.skin, 0.85)]
+	var skin_slot := [_slot(0.0, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), look.skin, look.get("skin_ref", 0.85))]
 	for mi in base.find_children("*", "MeshInstance3D", true, false):
 		var n := String(mi.name).to_lower()
 		if n == "eyes":
 			var em := _mat(mi.get_active_material(0), [_slot(0.0, 0.9, Vector2(0.3, 1.0), Vector2(0.0, 1.0), look.eyes, 0.45)])
-			if look.get("glow_eyes", false):
+			if em and look.get("glow_eyes", false):
 				em.set_shader_parameter("emission", Color(look.eyes) * 1.6)
 			mi.set_surface_override_material(0, em)
 			_adopt(mi, sk)
 		elif n == "eyebrows":
-			var bm := StandardMaterial3D.new()
-			bm.albedo_color = look.brows
-			bm.roughness = 0.9
-			if mi.get_active_material(0) is BaseMaterial3D:
-				bm.albedo_texture = (mi.get_active_material(0) as BaseMaterial3D).albedo_texture
-				bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
-			mi.set_surface_override_material(0, bm)
+			if not _bare:
+				var bm := StandardMaterial3D.new()
+				bm.albedo_color = look.brows
+				bm.roughness = 0.9
+				if mi.get_active_material(0) is BaseMaterial3D:
+					bm.albedo_texture = (mi.get_active_material(0) as BaseMaterial3D).albedo_texture
+					bm.transparency = BaseMaterial3D.TRANSPARENCY_ALPHA_SCISSOR
+				mi.set_surface_override_material(0, bm)
 			_adopt(mi, sk)
 		else:
 			var bsk: Skeleton3D = base.find_children("*", "Skeleton3D", true, false)[0]
@@ -256,18 +426,19 @@ static func _above(mesh: Mesh, cut: float, wrist: float) -> ArrayMesh:
 		out.surface_set_material(out.get_surface_count() - 1, mesh.surface_get_material(si))
 	return out
 
-static func _hair(sk: Skeleton3D, look: Dictionary) -> void:
-	var scene: Node3D = (RiggedFigure3D.kept(Q + "hair/%s.gltf" % look.hair) as PackedScene).instantiate()
-	var hm := ShaderMaterial.new()
-	hm.shader = _hair_shader()
-	hm.set_shader_parameter("hair", look.hair_c)
-	hm.set_shader_parameter("streak", look.get("streak", look.hair_c))
+static func _hair(sk: Skeleton3D, style: String, colour: Color, streak: Color, tonsure: bool) -> void:
+	var scene: Node3D = (RiggedFigure3D.kept(Q + "hair/%s.gltf" % style) as PackedScene).instantiate()
+	var hm: ShaderMaterial = null if _bare else ShaderMaterial.new()
+	if hm:
+		hm.shader = _hair_shader()
+		hm.set_shader_parameter("hair", colour)
+		hm.set_shader_parameter("streak", streak)
 	for mi in scene.find_children("*", "MeshInstance3D", true, false):
-		if look.get("tonsure", false):
+		if tonsure:
 			var full: Mesh = mi.mesh
-			mi.mesh = _once("tonsure/" + look.hair, func(): return _tonsure(full))
+			mi.mesh = _once("tonsure/" + style, func(): return _tonsure(full))
 		var src := mi.get_active_material(0) as BaseMaterial3D
-		if src and src.albedo_texture:
+		if hm and src and src.albedo_texture:
 			hm.set_shader_parameter("tex", src.albedo_texture)
 			hm.set_shader_parameter("has_tex", true)
 		for i in mi.mesh.get_surface_count():
@@ -341,7 +512,7 @@ static func _tonsure(mesh: Mesh) -> ArrayMesh:
 ## A long skirt (robe, cassock) from the waist to the ankles, skinned to the hips and
 ## legs: each side follows its leg more the lower it hangs, the middle between them
 static func _robe(sk: Skeleton3D, r: Dictionary, id: String) -> MeshInstance3D:
-	var mesh := _once("robe/" + id, func(): return _robe_mesh(sk, r))
+	var mesh := _once("skirt/" + id, func(): return _robe_mesh(sk, r))
 	var skin := Skin.new()
 	for b in sk.get_bone_count():
 		skin.add_named_bind(sk.get_bone_name(b), sk.get_bone_global_rest(b).affine_inverse())
@@ -349,8 +520,15 @@ static func _robe(sk: Skeleton3D, r: Dictionary, id: String) -> MeshInstance3D:
 	mi.name = "Robe"
 	mi.mesh = mesh
 	mi.skin = skin
-	# Its own material, for flash and fade
-	mi.set_surface_override_material(0, mesh.surface_get_material(0).duplicate())
+	# Its own material, for flash and fade (made here, not kept on the shared mesh: see _bare)
+	if not _bare:
+		var m := StandardMaterial3D.new()
+		m.vertex_color_use_as_albedo = true
+		m.vertex_color_is_srgb = true
+		m.roughness = 0.92
+		m.metallic_specular = 0.25
+		m.cull_mode = BaseMaterial3D.CULL_DISABLED
+		mi.set_surface_override_material(0, m)
 	mi.ready.connect(func(): mi.skeleton = mi.get_path_to(sk))
 	return mi
 
@@ -358,9 +536,13 @@ static func _robe_mesh(sk: Skeleton3D, r: Dictionary) -> ArrayMesh:
 	const AROUND := 40
 	const DOWN := 18
 	var bones := {}
-	for b in ["pelvis", "thigh_l", "thigh_r", "calf_l", "calf_r"]:
+	for b in ["pelvis", "spine_02", "thigh_l", "thigh_r", "calf_l", "calf_r"]:
 		bones[b] = sk.find_bone(b)
 	var knee := sk.get_bone_global_rest(bones.calf_l).origin.y
+	var hips := sk.get_bone_global_rest(bones.pelvis).origin.y
+	# An apron goes only round the front: `arc` of the way round
+	var arc: float = r.get("arc", 1.0)
+	var ragged: float = r.get("ragged", 0.0)
 	var top: float = r.top
 	var hem: float = r.hem
 	var vs := PackedVector3Array()
@@ -374,21 +556,29 @@ static func _robe_mesh(sk: Skeleton3D, r: Dictionary) -> ArrayMesh:
 		var y := lerpf(top, hem, t)
 		var rad: float = lerpf(r.waist, r.flare, pow(t, 0.8))
 		for i in AROUND + 1:
-			var a := TAU * i / AROUND
+			var a := TAU * arc * (float(i) / AROUND - 0.5) + (0.0 if arc < 1.0 else PI)
 			# Deeper front to back over the hips, a little wider at the sides below
 			var x := sin(a) * rad * (1.0 + 0.12 * t)
-			var z := cos(a) * rad * (0.82 + 0.1 * t) + 0.01
+			var z := cos(a) * rad * (0.82 + 0.1 * t) + (0.025 if arc < 1.0 else 0.01)
+			# A torn hem: tatters of different lengths
+			var yy := y
+			if ragged > 0.0:
+				var tear := absf(sin(float(i % AROUND) * 12.9898) * 43758.5453)
+				yy += ragged * (tear - floorf(tear)) * pow(t, 3.0)
 			# Folds: shallow pleats, deeper toward the hem
 			var fold := sin(a * 9.0) * 0.012 * t
-			vs.append(Vector3(x * (1.0 + fold), y, z * (1.0 + fold)))
+			vs.append(Vector3(x * (1.0 + fold), yy, z * (1.0 + fold)))
 			ns.append(Vector3(sin(a), 0.12, cos(a)).normalized())
 			uvs.append(Vector2(float(i) / AROUND, t))
 			cs.append(Color(r.color) if t < 0.94 or not r.has("hem_band") else Color(r.hem_band))
 			var side := smoothstep(-0.35, 0.35, x / maxf(rad, 0.01))   # 0 right leg, 1 left
-			var leg := smoothstep(0.08, 0.75, t) * lerpf(0.15, 0.7, absf(side - 0.5) * 2.0)
+			var leg := smoothstep(0.08, 0.75, t) * lerpf(0.15, r.get("follow", 0.7), absf(side - 0.5) * 2.0)
 			var calf := smoothstep(knee + 0.12, knee - 0.2, y) * 0.55
 			var wl := {}
-			wl[bones.pelvis] = 1.0 - leg
+			# Above the hips (a shroud or a bib apron) it moves with the chest
+			var chest := smoothstep(hips + 0.1, hips + 0.35, y) if r.get("chest", false) else 0.0
+			wl[bones.pelvis] = (1.0 - leg) * (1.0 - chest)
+			wl[bones.spine_02] = (1.0 - leg) * chest
 			for s in [["l", side], ["r", 1.0 - side]]:
 				var share: float = leg * s[1]
 				wl[bones["thigh_" + s[0]]] = wl.get(bones["thigh_" + s[0]], 0.0) + share * (1.0 - calf)
@@ -410,7 +600,7 @@ static func _robe_mesh(sk: Skeleton3D, r: Dictionary) -> ArrayMesh:
 		for i in AROUND:
 			var a0 := j * (AROUND + 1) + i
 			var b0 := a0 + AROUND + 1
-			idx.append_array([a0, b0, a0 + 1, a0 + 1, b0, b0 + 1])
+			idx.append_array([a0, a0 + 1, b0, a0 + 1, b0 + 1, b0])
 	var arr := []
 	arr.resize(Mesh.ARRAY_MAX)
 	arr[Mesh.ARRAY_VERTEX] = vs
@@ -422,13 +612,6 @@ static func _robe_mesh(sk: Skeleton3D, r: Dictionary) -> ArrayMesh:
 	arr[Mesh.ARRAY_INDEX] = idx
 	var mesh := ArrayMesh.new()
 	mesh.add_surface_from_arrays(Mesh.PRIMITIVE_TRIANGLES, arr)
-	var m := StandardMaterial3D.new()
-	m.vertex_color_use_as_albedo = true
-	m.vertex_color_is_srgb = true
-	m.roughness = 0.92
-	m.metallic_specular = 0.25
-	m.cull_mode = BaseMaterial3D.CULL_DISABLED
-	mesh.surface_set_material(0, m)
 	return mesh
 
 static func _at(sk: Skeleton3D, bone: String) -> BoneAttachment3D:
@@ -553,3 +736,62 @@ static func _sword(sk: Skeleton3D) -> void:
 				var m: StandardMaterial3D = src.duplicate()
 				RiggedFigure3D.matte(m)
 				mi.set_surface_override_material(i, m)
+
+## A felt cap on the crown
+static func _cap(sk: Skeleton3D, colour: Color) -> void:
+	var head := _at(sk, "Head")
+	var rest := sk.get_bone_global_rest(sk.find_bone("Head"))
+	var cap := SphereMesh.new()
+	cap.radius = 0.112
+	cap.height = 0.17
+	cap.is_hemisphere = true
+	var crown := Node3D.new()
+	head.add_child(crown)
+	crown.transform = rest.affine_inverse() * Transform3D(Basis(Vector3.RIGHT, -0.15), rest.origin + Vector3(0, 0.1, -0.005))
+	var m := _part(crown, cap, colour, Vector3.ZERO)
+	(m.material_override as StandardMaterial3D).roughness = 1.0
+
+## A woodsman's axe, held by the haft, the head up
+static func _axe(sk: Skeleton3D, cfg: Dictionary) -> void:
+	var pole := _pole(sk, 0.8, 0.3, cfg.get("wood", Color("#5a3c26")))
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.02, 0.13, 0.15)
+	var b := _part(pole, blade, cfg.get("steel", Color("#a7adb8")), Vector3(0, 0.72, 0.075))
+	(b.material_override as StandardMaterial3D).metallic = 0.7
+	(b.material_override as StandardMaterial3D).roughness = 0.45
+
+## A spade, held by the shaft, the blade by the feet
+static func _spade(sk: Skeleton3D) -> void:
+	var pole := _pole(sk, 1.05, 0.78, Color("#6a4a2e"))
+	var blade := BoxMesh.new()
+	blade.size = Vector3(0.17, 0.24, 0.02)
+	var b := _part(pole, blade, Color("#7a7468"), Vector3(0, 0.1, 0))
+	(b.material_override as StandardMaterial3D).metallic = 0.5
+	var grip := BoxMesh.new()
+	grip.size = Vector3(0.13, 0.025, 0.025)
+	_part(pole, grip, Color("#6a4a2e"), Vector3(0, 1.04, 0))
+
+## A round loaf in the hand
+static func _bread(sk: Skeleton3D) -> void:
+	var hand := _at(sk, "hand_r")
+	var loaf := SphereMesh.new()
+	loaf.radius = 0.075
+	loaf.height = 0.09
+	_part(hand, loaf, Color("#b8803e"), Vector3(-0.04, 0.09, 0.05))
+
+## A straw pallet and a blanket for someone lying down (posed in the lying clip's first
+## frame: see RiggedFigure3D "lie"), in the model's space
+static func _pallet(body: Node3D, lying: Dictionary) -> void:
+	# He lies along +Z, head at -Z, his back on the ground: raised onto the pallet
+	(body.find_child("Armature", true, false) as Node3D).position.y = 0.07
+	var bed := BoxMesh.new()
+	bed.size = Vector3(0.75, 0.07, 2.0)
+	var p := _part(body, bed, lying.pallet, Vector3(0, 0.035, -0.1))
+	(p.material_override as StandardMaterial3D).roughness = 1.0
+	# A blanket from his chest to his feet
+	var lump := CapsuleMesh.new()
+	lump.radius = 0.34
+	lump.height = 1.5
+	var b := _part(body, lump, lying.blanket, Vector3(0, 0.15, 0.08), Vector3(PI / 2.0, 0, 0))
+	b.scale = Vector3(1.0, 1.0, 0.56)
+	(b.material_override as StandardMaterial3D).roughness = 1.0

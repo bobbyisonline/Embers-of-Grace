@@ -1,28 +1,55 @@
 extends Node3D
 
-## Elara, Osric and Perrin (KitFigure3D) beside Aldric, standing, walking and acting,
-## from the front and the back, for checking the models before they go in the game:
-##   Godot --path . res://tools/preview/KitPreview.tscn -- --out=C:/some/folder
+## The kit-built figures (KitFigure3D) beside Aldric, standing, walking and acting, from
+## the front and the back, for checking the models before they go in the game:
+##   Godot --path . res://tools/preview/KitPreview.tscn -- --out=C:/some/folder [--set=people]
+## The party by default; --set=people for Chapter 1's villagers, brigands and Risen.
 
-const WHO := ["aldric", "elara", "osric", "perrin"]
-## [name, clip for Aldric, clip for the rest, time into it (fraction)]
-const POSES := [
-	["stand", "Idle", "Idle", 0.2],
-	["walk", "Walk", "Walk", 0.3],
-	["act", "Sword_Attack", "Spell_Simple_Shoot", 0.45],
-]
+const SETS := {
+	"party": ["aldric", "elara", "osric", "perrin"],
+	"people": ["aldric", "brigand", "brigand2", "woman", "gravedigger", "boy", "risen", "risen_f", "sick_man"],
+}
+## Clips for each pose, by how a figure moves: [stand, walk, act], each [clip, time (fraction)]
+const MOVES := {
+	"aldric": [["Idle", 0.2], ["Walk", 0.3], ["Sword_Attack", 0.45]],
+	"fighter": [["Idle", 0.2], ["Walk", 0.3], ["Sword_Attack", 0.45]],
+	"caster": [["Idle", 0.2], ["Walk", 0.3], ["Spell_Simple_Shoot", 0.45]],
+	"villager": [["Idle", 0.2], ["Walk", 0.3], ["Idle_Talking", 0.4]],
+	"risen": [["Zombie_Idle", 0.3], ["Zombie_Walk_Fwd", 0.3], ["Zombie_Scratch", 0.4]],
+	"lying": [["LayToIdle", 0.0], ["LayToIdle", 0.0], ["LayToIdle", 0.0]],
+}
+const POSES := ["stand", "walk", "act"]
 
 var _out := "user://kit_preview"
 var _figs := {}
 
+static func _moves(id: String) -> String:
+	if id == "aldric":
+		return "aldric"
+	var look: Dictionary = KitFigure3D.looks()[id]
+	if look.has("lying"):
+		return "lying"
+	if look.has("moves"):
+		return look.moves
+	match look.get("weapon", ""):
+		"staff":
+			return "caster"
+		"spear", "axe", "sword":
+			return "fighter"
+	return "villager" if id != "osric" else "caster"
+
 func _ready() -> void:
+	var who: Array = SETS.party
 	for arg in OS.get_cmdline_user_args():
 		if arg.begins_with("--out="):
 			_out = arg.substr(6)
+		if arg.begins_with("--set="):
+			who = SETS[arg.substr(6)]
 	DirAccess.make_dir_recursive_absolute(_out)
-	_stage()
-	var x := -1.95
-	for id in WHO:
+	_stage(who.size())
+	var gap := 1.3 if who.size() <= 4 else 1.1
+	var x := -gap * (who.size() - 1) / 2.0
+	for id in who:
 		var f: Node3D
 		var ap: AnimationPlayer
 		if id == "aldric":
@@ -38,24 +65,25 @@ func _ready() -> void:
 			add_child(f)
 			ap = f.get_meta("ap")
 		f.position.x = x
-		x += 1.3
+		x += gap
 		_figs[id] = ap
-	for pose in POSES:
-		for id in WHO:
+	for p in POSES.size():
+		for id in who:
 			var ap: AnimationPlayer = _figs[id]
-			var clip: String = pose[1] if id == "aldric" else pose[2]
-			ap.play(clip, 0.0)
-			ap.seek(ap.current_animation_length * float(pose[3]), true)
+			var move: Array = MOVES[_moves(id)][p]
+			ap.play(move[0], 0.0)
+			ap.seek(ap.current_animation_length * float(move[1]), true)
 			ap.pause()
 			var model: Node = ap.get_parent()
 			if model.has_meta("pole"):
-				model.get_meta("pole").set_meta("lean", 0.75 if pose[0] == "act" else 0.0)
-		await _shoot(pose[0])
+				model.get_meta("pole").set_meta("lean", 0.75 if POSES[p] == "act" else 0.0)
+		await _shoot(POSES[p], who.size())
 	get_tree().quit()
 
-func _shoot(pose: String) -> void:
+func _shoot(pose: String, n: int) -> void:
 	var cam: Camera3D = $Cam
-	for view in [["front", Vector3(0, 1.15, 7.2)], ["back", Vector3(0, 1.3, -7.2)], ["close", Vector3(0, 1.55, 3.6)]]:
+	var far := 7.2 if n <= 4 else 10.5
+	for view in [["front", Vector3(0, 1.15, far)], ["back", Vector3(0, 1.3, -far)], ["close", Vector3(0, 1.55, far / 2.0)]]:
 		if view[0] == "close" and pose != "stand":
 			continue
 		cam.look_at_from_position(view[1], Vector3(0, 1.45 if view[0] == "close" else 0.95, 0))
@@ -63,7 +91,7 @@ func _shoot(pose: String) -> void:
 			await get_tree().process_frame
 		get_viewport().get_texture().get_image().save_png("%s/%s_%s.png" % [_out, pose, view[0]])
 
-func _stage() -> void:
+func _stage(n: int) -> void:
 	var env := Environment.new()
 	var sky_mat := ProceduralSkyMaterial.new()
 	sky_mat.sky_top_color = Color("#5f7fa0")
@@ -87,7 +115,7 @@ func _stage() -> void:
 	sun.look_at_from_position(Vector3(-4, 8, 7), Vector3.ZERO)
 	var ground := MeshInstance3D.new()
 	var plane := PlaneMesh.new()
-	plane.size = Vector2(14, 8)
+	plane.size = Vector2(maxf(14.0, n * 1.6), 8)
 	ground.mesh = plane
 	var gm := StandardMaterial3D.new()
 	gm.albedo_color = Color("#7d8a5a")

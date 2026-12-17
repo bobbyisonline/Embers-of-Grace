@@ -157,7 +157,7 @@ static func settle() -> void:
 	_task_built = {}
 
 static func _build_ahead() -> void:
-	KitFigure3D.warm()                # the party's models, loaded and cut, once
+	KitFigure3D.warm()                # the people's models, loaded and cut, once
 	_task_built = Map3D.build(_task_rows, false)
 
 ## Build, one at a time in the background, the areas this one leads to
@@ -405,6 +405,8 @@ class Walker extends Node3D:
 			var small := kind == "crow"
 			pivot.scale = Vector3.ONE * FIG * (0.45 if small else 1.0)
 			height = (0.45 if small else 1.3)
+			if kind == "sick_man":
+				height = 0.5                  # lying on his pallet
 			if figure is RiggedFigure3D:
 				figure.loop("stand")
 			if corpse:

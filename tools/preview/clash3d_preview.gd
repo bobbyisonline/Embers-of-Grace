@@ -3,7 +3,7 @@ extends Node
 ## Plays 3D clash and heal scenes from the real Chapter 1 battles and saves
 ## screenshots, for checking ClashScene3D and HealScene3D without playing up to them:
 ##   Godot --path . res://tools/preview/Clash3DPreview.tscn -- --out=C:/some/folder
-## Add --only=heal (or --only=fight) to play just those. Each is shot every 0.2 s;
+## Add --only=heal (or --only=fight, or --only=<number in FIGHTS>) to play just those. Each is shot every 0.2 s;
 ## the game quits when they're done.
 
 const FIGHTS := [
@@ -12,6 +12,7 @@ const FIGHTS := [
 	["ditch_road", 0, 1],
 	["nightfall", 0, 0],
 	["nightfall", 1, 5],
+	["nightfall", 1, 0],     # a Risen claws back at Elara
 	# battle, "heal", healer (party index), patient (party index)
 	["nightfall", "heal", 1, 0],
 	["nightfall", "heal", 1, 1],
@@ -31,7 +32,7 @@ func _ready() -> void:
 	await get_tree().process_frame
 	for i in FIGHTS.size():
 		var heal: bool = FIGHTS[i][1] is String
-		if (only == "heal" and not heal) or (only == "fight" and heal):
+		if (only == "heal" and not heal) or (only == "fight" and heal) or (only.is_valid_int() and i != int(only)):
 			continue
 		await _fight(i, FIGHTS[i])
 	get_tree().quit()
