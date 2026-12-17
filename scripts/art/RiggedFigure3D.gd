@@ -9,6 +9,9 @@ extends Figure3D
 ## heal and map scenes drive it the same way. Figure3D.make() picks it for any design
 ## with a "rig".
 ##
+## A rig with a "kit" (Elara, Osric, Perrin) is put together from the Quaternius kits
+## instead (KitFigure3D): the same skeleton, so the same clips and beats.
+##
 ## Our beats (windup, strike, recover, hit, ...) are sections of the library's clips,
 ## re-timed to the clash's pacing: the attack winds up to just before its measured
 ## moment of impact, so the blow lands STRIKE_LAND after "strike" begins.
@@ -50,6 +53,12 @@ var _clip_left := 0.0             # seconds left in the one-shot section playing
 var _then_anim := ""
 var _anim := ""
 var _busy := false
+var _size := HEIGHT / PlateRig.HEIGHT   # the model's scale: metres per skeleton unit
+var _height := HEIGHT
+var _orb: Node3D                  # a kit figure's staff orb
+var _staff: Node3D                # and the staff, which leans out toward the patient as she heals
+const STAFF_LEAN := 0.75          # radians from upright, at full stretch
+var _shaded: Array[ShaderMaterial] = []   # a kit figure's recoloured cloth, skin and hair
 
 func setup(c: Dictionary, facing: float) -> void:
 	cfg = c
@@ -58,21 +67,30 @@ func setup(c: Dictionary, facing: float) -> void:
 	rotation.y = 0.0 if facing > 0 else PI
 	style = BattleFigure.style_of(c)
 	_rig = c.rig
-	_body = (kept(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
-	add_child(_body)
-	var sk: Skeleton3D = _body.find_child("Skeleton3D", true, false)
-	sk.get_node("Mannequin").free()
-	_body.find_child("AnimationPlayer", true, false).free()
-	PlateRig.fit(sk)
-	var suit := MeshInstance3D.new()
-	suit.mesh = kept(_rig.mesh)
-	suit.skin = kept(_rig.skin)
-	sk.add_child(suit)
-	suit.skeleton = suit.get_path_to(sk)
-	_own(suit)
-	if _rig.has("weapon"):
-		_hold(sk)
-	_body.scale = Vector3.ONE * HEIGHT / PlateRig.HEIGHT
+	if _rig.has("kit"):
+		_body = KitFigure3D.model(_rig.kit, c)
+		add_child(_body)
+		_size = float(KitFigure3D.looks()[_rig.kit].get("scale", 1.0))
+		_height = KitFigure3D.height(_rig.kit)
+		_orb = _body.get_meta("orb") if _body.has_meta("orb") else null
+		_staff = _body.get_meta("pole") if _body.has_meta("pole") else null
+		_own_kit(_body)
+	else:
+		_body = (kept(UAL + "UAL1_Standard.glb") as PackedScene).instantiate()
+		add_child(_body)
+		var sk: Skeleton3D = _body.find_child("Skeleton3D", true, false)
+		sk.get_node("Mannequin").free()
+		_body.find_child("AnimationPlayer", true, false).free()
+		PlateRig.fit(sk)
+		var suit := MeshInstance3D.new()
+		suit.mesh = kept(_rig.mesh)
+		suit.skin = kept(_rig.skin)
+		sk.add_child(suit)
+		suit.skeleton = suit.get_path_to(sk)
+		_own(suit)
+		if _rig.has("weapon"):
+			_hold(sk)
+	_body.scale = Vector3.ONE * _size
 	_body.rotation.y = PI / 2.0 - TURN * _side
 	_ap = AnimationPlayer.new()
 	_body.add_child(_ap)
@@ -101,6 +119,38 @@ func _own(mi: MeshInstance3D) -> void:
 		m.emission = Color.BLACK
 		mi.set_surface_override_material(i, m)
 		_mats.append(m)
+
+## A kit figure's materials (all its own: KitFigure3D makes them per figure), taken in
+## for flash and fade; the staff's light dims with it
+func _own_kit(model: Node3D) -> void:
+	for mi in model.find_children("*", "MeshInstance3D", true, false):
+		var found: Array = [mi.material_override]
+		for i in mi.mesh.get_surface_count():
+			found.append(mi.get_surface_override_material(i))
+		for m in found:
+			if m is ShaderMaterial and not _shaded.has(m):
+				_shaded.append(m)
+			elif m is StandardMaterial3D and not (_mats.has(m) or _glow_mats.has(m)):
+				var sm := m as StandardMaterial3D
+				if sm.emission_enabled:
+					_glow_mats.append(sm)
+				else:
+					sm.emission_enabled = true
+					sm.emission = Color.BLACK
+					_mats.append(sm)
+	for l in model.find_children("*", "OmniLight3D", true, false):
+		l.set_meta("energy", l.light_energy)
+		_lights.append(l)
+
+func set_flash(v: float) -> void:
+	super(v)
+	for m in _shaded:
+		m.set_shader_parameter("flash", Vector3(FLASH.r, FLASH.g, FLASH.b) * v)
+
+func set_fade(a: float) -> void:
+	super(a)
+	for m in _shaded:
+		m.set_shader_parameter("fade", a)
 
 ## Tone a sculpted, scanned material down to sit with the code-built figures and world:
 ## metal satin rather than mirror, its dents and engraving shallower.
@@ -224,6 +274,9 @@ func _process(delta: float) -> void:
 		# Walking and standing face squarely ahead; anything else turns toward the camera
 		var turn := 0.0 if _anim in ["walk", "stand"] else TURN * _side
 		_body.rotation.y = lerp_angle(_body.rotation.y, PI / 2.0 - turn, minf(1.0, delta * 10.0))
+	if _staff:
+		var lean := STAFF_LEAN if _anim in ["raise", "bless"] else 0.0
+		_staff.set_meta("lean", lerpf(_staff.get_meta("lean"), lean, minf(1.0, delta * 8.0)))
 	if not _busy:
 		return
 	_clip_left -= delta
@@ -238,7 +291,7 @@ func _process(delta: float) -> void:
 
 ## Seconds to walk a metre with the feet planted, for a figure drawn at `size`
 func walk_seconds(size: float) -> float:
-	return 1.0 / (WALK_STRIDE * WALK_RATE * HEIGHT / PlateRig.HEIGHT * size)
+	return 1.0 / (WALK_STRIDE * WALK_RATE * _size * size)
 
 func has_anim(name: String) -> bool:
 	if name in ["raise", "bless", "lower"]:
@@ -249,7 +302,9 @@ func current() -> String:
 	return "" if (not _busy and _anim not in ["idle", "run", "walk", "stand", "hurt"]) else _anim
 
 func chest() -> Vector3:
-	return global_position + Vector3.UP * HEIGHT * 0.62
+	return global_position + Vector3.UP * _height * 0.62
 
 func glow_point() -> Vector3:
+	if _orb:
+		return _orb.global_position
 	return chest() + Vector3.UP * 0.7

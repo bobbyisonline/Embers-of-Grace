@@ -86,6 +86,8 @@ static func _config(kind: String) -> Dictionary:
 				"skirt": _c("#e8dcc0"), "sash": _c("#4a6fae"),
 				"hose": _c("#e8dcc0"), "boots": _c("#7a5a3c"), "hands": _c("#f2c7a5"),
 				"weapon": "staff",
+				# In 3D: built from the Quaternius kits, animated (see KitFigure3D)
+				"rig": {"kit": "elara"},
 			}
 		"brigand":
 			# The Hungry Brigand: hooded, bearded, a woodsman's axe.
@@ -128,6 +130,7 @@ static func _config(kind: String) -> Dictionary:
 				"cross": _c("#b8923e"),
 				"hose": _c("#24202a"), "boots": _c("#1a1418"), "hands": _c("#e0d2c4"),
 				"tall": true,
+				"rig": {"kit": "osric"},
 			}
 		"woman":
 			# Maud: an older village woman in a wimple, apron over a plum dress.
@@ -161,6 +164,7 @@ static func _config(kind: String) -> Dictionary:
 				"over": _c("#3d5f8e"), "belt": _c("#3a2618"), "buckle": _c("#c8ccd4"),
 				"hose": _c("#4b4a52"), "boots": _c("#3a2a1c"), "hands": _c("#c98f68"),
 				"thin": true, "weapon": "spear",
+				"rig": {"kit": "perrin"},
 			}
 		"deserter":
 			# A soldier who walked away from the war: mail hood, stained red coat, a sword.

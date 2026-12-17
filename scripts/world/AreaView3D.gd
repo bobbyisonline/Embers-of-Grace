@@ -157,6 +157,7 @@ static func settle() -> void:
 	_task_built = {}
 
 static func _build_ahead() -> void:
+	KitFigure3D.warm()                # the party's models, loaded and cut, once
 	_task_built = Map3D.build(_task_rows, false)
 
 ## Build, one at a time in the background, the areas this one leads to
