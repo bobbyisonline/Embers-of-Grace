@@ -6,7 +6,7 @@ class_name BattleView3D
 ## The battle itself still runs on the 2D grid: GridManager, the units, their moves,
 ## tweens and animations are untouched and simply hidden. This view mirrors them
 ## every frame:
-##   the map is Map3D, built from the battle's rows with the 2D map's own art;
+##   the map is Map3D, built from the battle's rows in the clash scenes' style;
 ##   each unit is its live 2D sprite frame on an upright Sprite3D, so walking, facing,
 ##   lunges, hit flashes and fades all come through as they are;
 ##   highlights, enemy reach, goal tiles and the selection are tinted tiles on the
@@ -24,6 +24,7 @@ const CELL := float(Constants.GRID_CELL_SIZE)
 const PITCH := 40.0              # degrees the camera looks down
 const FOV := 20.0              # narrow, so the back rows aren't shrunk much by distance
 const FADED := 0.32              # opacity of a house or tree in the way
+const FADE_SPEED := 4.0          # opacity a second it fades in or out by
 
 var battle: Node                 # BattleController
 var grid: GridManager
@@ -79,7 +80,7 @@ func _build() -> void:
 	_world = Node3D.new()
 	_view.add_child(_world)
 
-	var built := Map3D.build(cfg.get("map", []))
+	var built := Map3D.build(cfg.get("map", []), _night)
 	_world.add_child(built.root)
 	_occluders = built.occluders
 	_light(built.doors)
@@ -124,6 +125,11 @@ func _light(doors: Array) -> void:
 	env.fog_enabled = true
 	env.glow_enabled = true
 	env.glow_intensity = 0.5
+	env.glow_bloom = 0.03
+	# Shade in the creases and where things meet the ground, as in the clash scenes
+	env.ssao_enabled = true
+	env.ssao_radius = 0.45
+	env.ssao_intensity = 1.5
 	var sun := DirectionalLight3D.new()
 	sun.shadow_enabled = true
 	sun.directional_shadow_max_distance = 40.0
@@ -153,11 +159,13 @@ func _light(doors: Array) -> void:
 		sky_mat.sky_top_color = Color("#5f7fa0")
 		sky_mat.sky_horizon_color = Color("#d6c69c")
 		sky_mat.ground_horizon_color = Color("#a8a87a")
-		env.ambient_light_energy = 0.55
+		env.ambient_light_energy = 0.5
+		env.ambient_light_sky_contribution = 0.6
 		env.fog_light_color = Color("#b8b8a0")
-		env.fog_density = 0.006
-		sun.light_color = Color(1.0, 0.94, 0.82)
-		sun.light_energy = 1.25
+		env.fog_density = 0.0035
+		env.tonemap_exposure = 0.95
+		sun.light_color = Color(1.0, 0.9, 0.75)    # the clash scenes' warm afternoon sun
+		sun.light_energy = 1.4
 	var we := WorldEnvironment.new()
 	we.environment = env
 	_world.add_child(we)
@@ -258,12 +266,14 @@ func _edges(im: ImmediateMesh, cells: Dictionary, color: Color) -> void:
 				im.surface_set_color(color)
 				im.surface_add_vertex(s[2])
 
-## Fade houses and trees that stand in front of a unit or the cursor
+## Fade houses and trees that stand in front of a unit or the cursor, easing in and
+## out rather than snapping, so sweeping the mouse past them doesn't make them blink
 func _sync_occluders() -> void:
 	var behind: Array = [_hovered]
 	for u in _mirrors:
 		if is_instance_valid(u):
 			behind.append(u.grid_position)
+	var step := get_process_delta_time() * FADE_SPEED
 	for o in _occluders:
 		var rect: Rect2i = o.rect
 		var hides := false
@@ -271,11 +281,15 @@ func _sync_occluders() -> void:
 			if rect.has_point(p):
 				hides = true
 				break
-		_fade(o.node, FADED if hides else 1.0)
+		var node: Node = o.node
+		var now: float = node.get_meta("alpha", 1.0)
+		_fade(node, move_toward(now, FADED if hides else 1.0, step))
 
 func _fade(node: Node, a: float) -> void:
 	if node.has_meta("alpha") and is_equal_approx(node.get_meta("alpha"), a):
 		return
+	if a > 0.995:
+		a = 1.0
 	node.set_meta("alpha", a)
 	if node is Sprite3D:
 		var s := node as Sprite3D
