@@ -250,6 +250,12 @@ static func config_for(unit: Unit) -> Dictionary:
 			unit.set_meta("kit", "risen_f" if _risen_count % 2 == 1 else "risen")
 			_risen_count += 1
 		cfg.rig = {"kit": unit.get_meta("kit")}
+	elif kind == "held":
+		# Men and women by turns, as the Risen are
+		if not unit.has_meta("kit"):
+			unit.set_meta("kit", "held_f" if _risen_count % 2 == 1 else "held")
+			_risen_count += 1
+		cfg.rig = {"kit": unit.get_meta("kit")}
 	return cfg
 
 # --- The body --------------------------------------------------------------

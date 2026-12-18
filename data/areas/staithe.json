@@ -1,6 +1,7 @@
 {
 	"name": "Staithe",
 	"map_3d": true,
+	"player_3d": true,
 	"music": "staithe",
 	"map": [
 		"T.T..TT.T..T.T..,===..T..T.T.TT..T.T",

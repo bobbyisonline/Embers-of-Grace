@@ -26,12 +26,15 @@ const WALK_RATE := 3.6            # how fast that clip plays; the move's speed f
 ## where the sword hand is highest and furthest back, then furthest forward)
 const ATTACKS := {"sword": ["Sword_Attack", 0.33, 0.45, 0.55],
 	# The Risen rake with the right hand: drawn back high, then down across
-	"claw": ["Zombie_Scratch", 0.5, 0.6, 0.85]}
+	"claw": ["Zombie_Scratch", 0.5, 0.6, 0.85],
+	# A spear is thrust, not swung: the cross-punch's drive, with the spear levelled (SPEAR_LEAN)
+	"thrust": ["Punch_Cross", 0.3, 0.42, 0.6]}
+const SPEAR_LEAN := {"windup": 0.5, "strike": 1.4, "recover": 0.0}   # radians forward of upright
 const SHAMBLE_STRIDE := 0.87      # as WALK_STRIDE, for the Risen's Zombie_Walk_Fwd
 const SHAMBLE_RATE := 2.6         # slower than the living walk
 const CLIPS := {
 	"UAL1_Standard": ["Sword_Idle", "Sword_Attack", "Jog_Fwd", "Walk", "Hit_Chest", "Death01",
-		"Crouch_Idle", "Idle", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit",
+		"Crouch_Idle", "Idle", "Punch_Cross", "Spell_Simple_Enter", "Spell_Simple_Shoot", "Spell_Simple_Exit",
 		"Idle_Talking"],
 	"UAL2_Standard": ["Sword_Block", "Hit_Knockback", "Zombie_Idle", "Zombie_Walk_Fwd",
 		"Zombie_Scratch", "LayToIdle"],
@@ -253,13 +256,13 @@ func loop(name: String) -> void:
 		"hurt":
 			_ap.play("Crouch_Idle", 0.25)       # down on one knee, waiting for help
 		_:
-			_ap.play("Sword_Idle" if style != "cast" else "Idle", 0.2)
+			_ap.play("Sword_Idle" if style not in ["cast", "thrust"] else "Idle", 0.2)
 
 func play(name: String, then: String = "idle") -> void:
 	_anim = name
 	_then_anim = then
-	var hit: Array = ATTACKS.claw if _moves == "risen" else ATTACKS.sword
-	var guard := "Zombie_Idle" if _moves == "risen" else "Sword_Idle"
+	var hit: Array = ATTACKS.claw if _moves == "risen" else (ATTACKS.thrust if style == "thrust" else ATTACKS.sword)
+	var guard := "Zombie_Idle" if _moves == "risen" else ("Idle" if style == "thrust" else "Sword_Idle")
 	match name:
 		"windup":
 			_section(hit[0], 0.0, hit[1], 0.34)
@@ -271,7 +274,7 @@ func play(name: String, then: String = "idle") -> void:
 			if _moves == "risen":
 				_section(hit[0], hit[3], 1.8, 0.55, 0.15)
 			else:
-				_section("Sword_Idle", 0.0, 0.55, 0.55, 0.45)
+				_section(guard, 0.0, 0.55, 0.55, 0.45)
 		"hit":
 			_section("Hit_Chest", 0.0, 0.33, 0.4)
 		"dodge":
@@ -307,8 +310,8 @@ func _process(delta: float) -> void:
 		var turn := 0.0 if _anim in ["walk", "stand"] or _moves == "lying" else TURN * _side
 		_body.rotation.y = lerp_angle(_body.rotation.y, PI / 2.0 - turn, minf(1.0, delta * 10.0))
 	if _staff:
-		var lean := STAFF_LEAN if _anim in ["raise", "bless"] else 0.0
-		_staff.set_meta("lean", lerpf(_staff.get_meta("lean"), lean, minf(1.0, delta * 8.0)))
+		var lean := STAFF_LEAN if _anim in ["raise", "bless"] else float(SPEAR_LEAN.get(_anim, 0.0)) if style == "thrust" else 0.0
+		_staff.set_meta("lean", lerpf(_staff.get_meta("lean"), lean, minf(1.0, delta * (22.0 if style == "thrust" else 8.0))))
 	if not _busy:
 		return
 	_clip_left -= delta

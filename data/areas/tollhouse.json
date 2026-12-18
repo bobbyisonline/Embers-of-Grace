@@ -1,6 +1,7 @@
 {
 	"name": "The Tollhouse",
 	"map_3d": true,
+	"player_3d": true,
 	"music": "tollhouse",
 	"map": [
 		"wwwwwwwwwwwww",

@@ -3,10 +3,11 @@ extends Node3D
 ## The kit-built figures (KitFigure3D) beside Aldric, standing, walking and acting, from
 ## the front and the back, for checking the models before they go in the game:
 ##   Godot --path . res://tools/preview/KitPreview.tscn -- --out=C:/some/folder [--set=people]
-## The party by default; --set=people for Chapter 1's villagers, brigands and Risen.
+## The party by default; --set=people for Chapter 1's villagers, brigands and Risen, --set=ch2 for Chapter 2's cast.
 
 const SETS := {
 	"party": ["aldric", "elara", "osric", "perrin"],
+	"ch2": ["deserter", "deserter_axe", "deserter_bow", "held", "held_f", "tollkeeper", "baker", "physician", "agnes", "merchant", "sick_girl"],
 	"people": ["aldric", "brigand", "brigand2", "woman", "gravedigger", "boy", "risen", "risen_f", "sick_man"],
 }
 ## Clips for each pose, by how a figure moves: [stand, walk, act], each [clip, time (fraction)]

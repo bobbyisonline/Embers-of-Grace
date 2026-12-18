@@ -1,5 +1,7 @@
 {
 	"title": "The Bridge at Night",
+	"clash_3d": true,
+	"map_3d": true,
 	"music": "bridge",
 	"bg": "#06080e",
 	"tint": "#8c92bc",

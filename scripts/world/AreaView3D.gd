@@ -405,7 +405,7 @@ class Walker extends Node3D:
 			var small := kind == "crow"
 			pivot.scale = Vector3.ONE * FIG * (0.45 if small else 1.0)
 			height = (0.45 if small else 1.3)
-			if kind == "sick_man":
+			if kind == "sick_man" or kind == "sick_girl":
 				height = 0.5                  # lying on his pallet
 			if figure is RiggedFigure3D:
 				figure.loop("stand")

@@ -3,12 +3,13 @@ extends Node
 ## Opens every exploration area in 3D (AreaView3D) and saves screenshots: as it opens,
 ## and after Aldric has walked a little way (his followers behind him). Prints how long
 ## each took to build. Run:
-##   Godot --path . res://tools/preview/Area3DPreview.tscn -- --out=C:/some/folder [--only=ashby]
+##   Godot --path . res://tools/preview/Area3DPreview.tscn -- --out=C:/some/folder [--only=ashby] [--at=25,7]
 
 const AREAS := ["ditch_road", "ashby", "river_road", "staithe", "chapel", "tollhouse"]
 
 var _out := "user://area3d_preview"
 var _only := ""
+var _at := Vector2.INF       # --at=x,y: stand Aldric on this tile and shoot (no walking)
 
 func _ready() -> void:
 	for arg in OS.get_cmdline_user_args():
@@ -16,6 +17,9 @@ func _ready() -> void:
 			_out = arg.substr(6)
 		if arg.begins_with("--only="):
 			_only = arg.substr(7)
+		if arg.begins_with("--at="):
+			var xy := arg.substr(5).split(",")
+			_at = Vector2(float(xy[0]), float(xy[1]))
 	DirAccess.make_dir_recursive_absolute(_out)
 	await get_tree().process_frame
 	for id in AREAS:
@@ -43,6 +47,13 @@ func _area(id: String) -> void:
 	_shot(id, "open")
 	var p: Player = area.player
 	p.frozen = false
+	if _at != Vector2.INF:
+		p.position = (_at + Vector2(0.5, 0.5)) * AreaView3D.TILE
+		p.camera.reset_smoothing()
+		await get_tree().create_timer(1.5).timeout
+		_shot(id, "at")
+		get_tree().quit()
+		return
 	var start := p.position
 	for dir in ["move_right", "move_down"]:
 		Input.action_press(dir)

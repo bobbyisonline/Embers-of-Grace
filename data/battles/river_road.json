@@ -1,5 +1,7 @@
 {
 	"title": "The River Road",
+	"clash_3d": true,
+	"map_3d": true,
 	"music": "skirmish",
 	"map": [
 		"~~~~~~~~~~~~~~",

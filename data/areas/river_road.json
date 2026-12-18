@@ -1,6 +1,7 @@
 {
 	"name": "The River Road",
 	"map_3d": true,
+	"player_3d": true,
 	"music": "river_road",
 	"map": [
 		"~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~~",
@@ -131,7 +132,7 @@
 		{
 			"id": "perrin_cornered",
 			"pos": [
-				29,
+				26,
 				7
 			],
 			"sprite": "perrin",
@@ -141,7 +142,7 @@
 		{
 			"id": "dsergeant",
 			"pos": [
-				32,
+				28,
 				7
 			],
 			"sprite": "deserter",
@@ -151,8 +152,8 @@
 		{
 			"id": "daxe",
 			"pos": [
-				31,
-				9
+				28,
+				6
 			],
 			"sprite": "deserter_axe",
 			"flip": true,
@@ -161,8 +162,8 @@
 		{
 			"id": "dbow",
 			"pos": [
-				34,
-				6
+				29,
+				5
 			],
 			"sprite": "deserter_bow",
 			"flip": true,
@@ -170,7 +171,7 @@
 		},
 		{
 			"pos": [
-				30,
+				27,
 				6
 			],
 			"sprite": "deserter",
@@ -185,8 +186,8 @@
 		},
 		{
 			"pos": [
-				32,
-				9
+				29,
+				7
 			],
 			"sprite": "deserter_axe",
 			"corpse": true,
@@ -210,7 +211,7 @@
 		},
 		{
 			"rect": [
-				25,
+				24,
 				3,
 				1,
 				9

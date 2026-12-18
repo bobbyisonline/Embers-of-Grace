@@ -180,6 +180,7 @@ static func _config(kind: String) -> Dictionary:
 				"over": _c("#6e2c24"), "over_ragged": 5, "belt": _c("#3a2618"),
 				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#3a2618"),
 				"weapon": "sword",
+				"rig": {"kit": "deserter"},
 			}
 		"deserter_axe":
 			return {
@@ -189,6 +190,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#b98260"),
 				"weapon": "axe",
+				"rig": {"kit": "deserter_axe"},
 			}
 		"deserter_bow":
 			return {
@@ -198,6 +200,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#3a2618"),
 				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#d8a684"),
 				"thin": true, "weapon": "crossbow",
+				"rig": {"kit": "deserter_bow"},
 			}
 		"held":
 			# The people of Staithe who should have died: everyday clothes, waxen skin, lantern light in the eyes.
@@ -208,6 +211,7 @@ static func _config(kind: String) -> Dictionary:
 				"skirt": _c("#746a56"), "skirt_ragged": 3,
 				"hose": _c("#4a4a4a"), "boots": _c("#38302a"), "hands": _c("#b9b79a"),
 				"hunch": true, "thin": true,
+				"rig": {"kit": "held"},       # or "held_f": see BattleFigure.config_for
 			}
 		"tollkeeper":
 			# Corwin: grey-bearded, a long river-green coat, a boathook.
@@ -218,6 +222,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#5a3a22"), "buckle": _c("#e0c070"),
 				"hose": _c("#3c3a36"), "boots": _c("#2e2018"), "hands": _c("#c9a080"),
 				"weapon": "spear",
+				"rig": {"kit": "tollkeeper"},
 			}
 		"baker":
 			return {
@@ -227,6 +232,7 @@ static func _config(kind: String) -> Dictionary:
 				"apron": _c("#f0e8d6"),
 				"hose": _c("#5a4a3a"), "boots": _c("#3a2a1c"), "hands": _c("#e0a884"),
 				"weapon": "bread",
+				"rig": {"kit": "baker"},
 			}
 		"physician":
 			# Master Aylward: a long oxblood gown, a black hood, the look of a man with nothing to do.
@@ -237,6 +243,7 @@ static func _config(kind: String) -> Dictionary:
 				"belt": _c("#2a1c18"), "buckle": _c("#e0c070"), "collar": _c("#eeeae0"),
 				"hose": _c("#26222a"), "boots": _c("#1a1418"), "hands": _c("#e2bd9e"),
 				"thin": true, "tall": true,
+				"rig": {"kit": "physician"},
 			}
 		"agnes":
 			# Agnes: brown hair down, a moss-green dress, sleeves rolled.
@@ -248,6 +255,7 @@ static func _config(kind: String) -> Dictionary:
 				"sash": _c("#c9b070"), "apron": _c("#d8ccb0"),
 				"hose": _c("#5f7248"), "boots": _c("#3a2a22"), "hands": _c("#e4b592"),
 				"thin": true,
+				"rig": {"kit": "agnes"},
 			}
 		"merchant":
 			return {
@@ -256,6 +264,7 @@ static func _config(kind: String) -> Dictionary:
 				"top": _c("#2f4a7a"), "sleeve": _c("#2f4a7a"), "skirt": _c("#2f4a7a"),
 				"belt": _c("#c9a659"), "buckle": _c("#fff0b0"),
 				"hose": _c("#26222a"), "boots": _c("#3a2518"), "hands": _c("#b07a54"),
+				"rig": {"kit": "merchant"},
 			}
 		"boy":
 			# Wat: a small boy with straw hair, carrying the bread.
@@ -277,6 +286,16 @@ static func _config(kind: String) -> Dictionary:
 				"top": _c("#a8a090"), "sleeve": _c("#a8a090"),
 				"hose": _c("#8e8676"), "boots": _c("#8e8676"), "hands": _c("#cdb092"),
 				"rig": {"kit": "sick_man"},
+			}
+		"sick_girl":
+			# Linnet: a girl with the sickness, lying on a pallet under a blanket.
+			return {
+				"build": "woman", "child": true, "small": true,
+				"skin": _c("#d8c0a4"), "eye": _c("#2a1d1a"), "brow": _c("#5a4228"),
+				"hair": "long", "hair_c": _c("#7a5a38"),
+				"top": _c("#c8c0ae"), "sleeve": _c("#c8c0ae"),
+				"hose": _c("#c8c0ae"), "boots": _c("#c8c0ae"), "hands": _c("#d8c0a4"),
+				"rig": {"kit": "sick_girl"},
 			}
 	return {
 		"skin": _c("#d9a27e"), "eye": _c("#2a1d1a"), "brow": _c("#4a3226"),

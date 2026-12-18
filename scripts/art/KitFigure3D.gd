@@ -180,6 +180,177 @@ static func looks() -> Dictionary:
 			],
 			"lying": {"blanket": Color("#8e8676"), "pallet": Color("#b39a64")},
 		},
+		# --- Chapter 2's people ---------------------------------------------------
+		"deserter": {
+			"skin_ref": 0.74,
+			# The Sergeant: a mail hood, a stained red coat, a sword.
+			"outfit": "Male_Ranger", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Ranger_Acc_Pauldron"],
+			"scale": 1.02,
+			"skin": Color("#cf9a78"), "eyes": Color("#1e1412"),
+			"hair": "", "beard": "Hair_Beard", "beard_c": Color("#3a2a20"),
+			"brows": Color("#3a2a20"),
+			"cloth": [
+				# The hood goes mail-grey, the jerkin a stained red, the rest dark
+				_slot(0.29, 0.1, Vector2(0.25, 1.0), Vector2(0.25, 1.0), Color("#6e2c24"), 0.55),
+				_slot(0.37, 0.09, Vector2(0.25, 1.0), Vector2(0.0, 0.34), Color("#3c3a36"), 0.2),
+			],
+			"weapon": "sword",
+		},
+		"deserter_axe": {
+			"skin_ref": 0.74,
+			# A hooded deserter with a ginger beard and an axe.
+			"outfit": "Male_Ranger", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Ranger_Acc_Pauldron"],
+			"scale": 1.05,
+			"skin": Color("#b98260"), "eyes": Color("#1e1412"),
+			"hair": "", "beard": "Hair_Beard", "beard_c": Color("#8a4a24"),
+			"brows": Color("#7a4020"),
+			"cloth": [
+				_slot(0.29, 0.1, Vector2(0.25, 1.0), Vector2(0.25, 1.0), Color("#5a2a26"), 0.55),
+				_slot(0.37, 0.09, Vector2(0.25, 1.0), Vector2(0.0, 0.34), Color("#3c3a36"), 0.2),
+			],
+			"weapon": "axe",
+		},
+		"deserter_bow": {
+			"skin_ref": 0.74,
+			# A thin deserter in a felt cap with a crossbow.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 0.99,
+			"skin": Color("#d8a684"), "eyes": Color("#1e1412"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#5a4630"),
+			"brows": Color("#5a4630"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#7c3a2c"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#3c3a36"), 0.22),
+			],
+			"cap": Color("#3a2a28"),
+			"weapon": "crossbow",
+		},
+		"held": {
+			"skin_ref": 0.74,
+			# One of the held: everyday clothes, waxen skin, lantern light in the eyes.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 0.99,
+			"skin": Color("#b9b79a"), "eyes": Color("#ffcf6a"), "glow_eyes": true,
+			"hair": "Hair_Buzzed", "hair_c": Color("#5c5646"),
+			"brows": Color("#6a6450"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#8a7f68"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#4a4a4a"), 0.22),
+			],
+			"moves": "risen",
+		},
+		"held_f": {
+			"skin_ref": 0.74,
+			"outfit": "Female_Peasant", "base": "Superhero_Female", "neck_cut": 1.46,
+			"hide": ["Female_Peasant_Legs", "Female_Peasant_Feet"],
+			"scale": 0.95,
+			"skin": Color("#b9b79a"), "eyes": Color("#ffcf6a"), "glow_eyes": true,
+			"hair": "Hair_Long", "hair_c": Color("#5c5646"),
+			"brows": Color("#6a6450"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.36, 1.0), Color("#8a7f68"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.36), Color("#5a5040"), 0.22),
+			],
+			"robe": {"color": Color("#746a56"), "top": 1.02, "hem": 0.12, "waist": 0.15, "flare": 0.26,
+				"ragged": 0.08},
+			"moves": "risen",
+		},
+		"tollkeeper": {
+			"skin_ref": 0.74,
+			# Corwin: grey-bearded, a long river-green coat, a boathook.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Peasant_Legs", "Male_Peasant_Feet"],
+			"scale": 1.02,
+			"skin": Color("#c9a080"), "eyes": Color("#2a1d1a"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#8c867a"),
+			"beard": "Hair_Beard", "beard_c": Color("#9a9488"),
+			"brows": Color("#8c867a"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#2f5a52"), 0.55),
+			],
+			"robe": {"color": Color("#2f5a52"), "top": 1.04, "hem": 0.05, "waist": 0.17, "flare": 0.24},
+			"weapon": "boathook",
+		},
+		"baker": {
+			"skin_ref": 0.74,
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"scale": 1.0,
+			"skin": Color("#e0a884"), "eyes": Color("#2a1d1a"),
+			"hair": "Hair_Buzzed", "hair_c": Color("#7a5030"),
+			"brows": Color("#7a5030"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 0.42), Vector2(0.42, 1.0), Color("#b5653c"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.42), Color("#5a4a3a"), 0.22),
+			],
+			"cap": Color("#efe8d8"),
+			"apron": {"color": Color("#f0e8d6"), "top": 1.3, "hem": 0.5, "waist": 0.2, "flare": 0.24, "arc": 0.28, "chest": true},
+			"weapon": "bread",
+		},
+		"physician": {
+			"skin_ref": 0.74,
+			# Master Aylward: a long oxblood gown, a black hood.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Peasant_Legs", "Male_Peasant_Feet"],
+			"scale": 1.05,
+			"skin": Color("#e2bd9e"), "eyes": Color("#2a1d1a"),
+			"hair": "", "brows": Color("#b0aaa0"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#7a2430"), 0.6),
+			],
+			"extras": [["Male_Ranger", "Male_Ranger_Head_Hood",
+				[_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#26222a"), 0.5),
+				_slot(0.29, 0.5, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#26222a"), 0.5)]]],
+			"robe": {"color": Color("#7a2430"), "top": 1.05, "hem": 0.04, "waist": 0.17, "flare": 0.26},
+		},
+		"agnes": {
+			"skin_ref": 0.74,
+			# Agnes: brown hair down, a moss-green dress, an apron.
+			"outfit": "Female_Peasant", "base": "Superhero_Female", "neck_cut": 1.46,
+			"hide": ["Female_Peasant_Legs", "Female_Peasant_Feet"],
+			"scale": 0.96,
+			"skin": Color("#e4b592"), "eyes": Color("#3a4a2a"),
+			"hair": "Hair_Long", "hair_c": Color("#5e3e28"),
+			"brows": Color("#4e3422"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.36, 1.0), Color("#5f7248"), 0.6),
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 0.36), Color("#3e4a30"), 0.22),
+			],
+			"robe": {"color": Color("#5f7248"), "top": 1.02, "hem": 0.05, "waist": 0.15, "flare": 0.28},
+			"apron": {"color": Color("#d8ccb0"), "top": 1.04, "hem": 0.22, "waist": 0.17, "flare": 0.3, "arc": 0.3},
+		},
+		"merchant": {
+			"skin_ref": 0.74,
+			# A merchant: a red hood, a dark beard, a long blue gown with a gold belt.
+			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
+			"hide": ["Male_Peasant_Legs", "Male_Peasant_Feet"],
+			"scale": 1.0,
+			"skin": Color("#b07a54"), "eyes": Color("#1e1412"),
+			"hair": "", "beard": "Hair_Beard", "beard_c": Color("#241a18"),
+			"brows": Color("#241a18"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#2f4a7a"), 0.6),
+			],
+			"extras": [["Male_Ranger", "Male_Ranger_Head_Hood",
+				[_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#a3342c"), 0.5),
+				_slot(0.29, 0.5, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#a3342c"), 0.5)]]],
+			"robe": {"color": Color("#2f4a7a"), "top": 1.04, "hem": 0.05, "waist": 0.17, "flare": 0.26},
+		},
+		"sick_girl": {
+			"skin_ref": 0.74,
+			# Linnet, Corwin's daughter, lying on a pallet under a blanket.
+			"outfit": "Female_Peasant", "base": "Superhero_Female", "neck_cut": 1.46,
+			"scale": 0.8,
+			"hide": ["Female_Peasant_Legs", "Female_Peasant_Feet"],
+			"skin": Color("#d8c0a4"), "eyes": Color("#2a1d1a"),
+			"hair": "Hair_Long", "hair_c": Color("#7a5a38"),
+			"brows": Color("#5a4228"),
+			"cloth": [
+				_slot(0.1, 0.9, Vector2(0.0, 1.0), Vector2(0.0, 1.0), Color("#c8c0ae"), 0.45),
+			],
+			"lying": {"blanket": Color("#6e7a8a"), "pallet": Color("#b39a64")},
+		},
 		"risen": {
 			# The dead, walking: grave-pale skin, a torn shroud, arms reaching.
 			"outfit": "Male_Peasant", "base": "Superhero_Male", "neck_cut": 1.5,
@@ -316,6 +487,10 @@ static func _model(id: String, cfg: Dictionary) -> Node3D:
 			_spade(sk)
 		"bread":
 			_bread(sk)
+		"crossbow":
+			_crossbow(sk)
+		"boathook":
+			_boathook(sk)
 	return body
 
 static func _mat(src: Material, slots: Array) -> ShaderMaterial:
@@ -712,6 +887,8 @@ static func _staff(sk: Skeleton3D, cfg: Dictionary) -> Node3D:
 
 static func _spear(sk: Skeleton3D, cfg: Dictionary) -> void:
 	var pole := _pole(sk, 2.0, 0.9, cfg.get("wood", Color("#6e5032")))
+	# RiggedFigure3D levels it for a thrust (as it leans a staff toward the patient)
+	sk.get_parent().get_parent().set_meta("pole", pole)
 	var head := CylinderMesh.new()
 	head.top_radius = 0.0
 	head.bottom_radius = 0.03
@@ -770,6 +947,28 @@ static func _spade(sk: Skeleton3D) -> void:
 	var grip := BoxMesh.new()
 	grip.size = Vector3(0.13, 0.025, 0.025)
 	_part(pole, grip, Color("#6a4a2e"), Vector3(0, 1.04, 0))
+
+## A crossbow carried at the hip-high ready, the stock forward
+static func _crossbow(sk: Skeleton3D) -> void:
+	var pole := _pole(sk, 0.02, 0.0, Color("#5a3c26"))
+	var stock := BoxMesh.new()
+	stock.size = Vector3(0.05, 0.06, 0.55)
+	_part(pole, stock, Color("#5a3c26"), Vector3(0, 0.03, 0.2))
+	var stave := BoxMesh.new()
+	stave.size = Vector3(0.5, 0.025, 0.04)
+	var b := _part(pole, stave, Color("#3a2a20"), Vector3(0, 0.05, 0.4))
+	(b.material_override as StandardMaterial3D).roughness = 0.8
+
+## A boatman's hook on a long pole
+static func _boathook(sk: Skeleton3D) -> void:
+	var pole := _pole(sk, 2.0, 0.9, Color("#6e5032"))
+	var iron := BoxMesh.new()
+	iron.size = Vector3(0.025, 0.025, 0.2)
+	var h := _part(pole, iron, Color("#6a6e76"), Vector3(0, 2.0, 0.08))
+	(h.material_override as StandardMaterial3D).metallic = 0.7
+	var barb := BoxMesh.new()
+	barb.size = Vector3(0.025, 0.1, 0.025)
+	_part(pole, barb, Color("#6a6e76"), Vector3(0, 2.04, 0.18)).material_override.metallic = 0.7
 
 ## A round loaf in the hand
 static func _bread(sk: Skeleton3D) -> void:

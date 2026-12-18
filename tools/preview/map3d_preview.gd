@@ -5,7 +5,7 @@ extends Node
 ## Also checks that the mouse finds the right cell. Run:
 ##   Godot --path . res://tools/preview/Map3DPreview.tscn -- --out=C:/some/folder
 
-const BATTLES := ["ditch_road", "nightfall"]
+const BATTLES := ["ditch_road", "nightfall", "river_road", "bridge"]
 
 var _out := "user://map3d_preview"
 
