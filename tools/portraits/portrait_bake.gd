@@ -33,6 +33,7 @@ const BUSTS := {
 	"merchant": {"kind": "merchant", "dist": 1.1},
 	"corwin": {"kind": "tollkeeper", "dist": 1.05},
 	"linnet": {"kind": "sick_girl", "dist": 0.9, "lying": true},
+	"tam": {"kind": "held", "dist": 1.05},
 }
 
 var _out := "res://assets/portraits"

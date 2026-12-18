@@ -304,11 +304,26 @@
 	"staithe_bakery": [
 		{
 			"text": "Through the door, a woman is kneading dough, steadily, without looking up. Her arms are black to the elbow. The baker stands outside with his back to her, watching the street so as not to watch her."
+		},
+		{
+			"speaker": "Hobb",
+			"text": "That's my wife. She's kneaded since the second night. I told her the bread wouldn't rise for her, but it does. That's the worst of it. It does.",
+			"voice": "Low and hollow, a man who has not slept, talking to the street."
+		},
+		{
+			"speaker": "Hobb",
+			"text": "If she offers you a loaf, say thank you. Don't eat it.",
+			"voice": "Quiet, quickly, ashamed to have to say it."
 		}
 	],
 	"staithe_physician": [
 		{
-			"text": "The physician is sitting on his own doorstep. He looks at each of you in turn, then holds out two clay pots. He has no use for them. He has the look of a man who can no longer find the words to say so."
+			"text": "The physician is sitting on his own doorstep. He looks at each of you in turn, then holds out two clay pots."
+		},
+		{
+			"speaker": "Master Aylward",
+			"text": "Take them. There's no one here I can use them on. I stitched a man's throat shut on Tuesday, and he thanked me politely, and went back to his loom.",
+			"voice": "Dry, precise and exhausted, an educated old man who has stopped being surprised."
 		},
 		{
 			"item": "Two Poultices",
@@ -368,6 +383,11 @@
 	"staithe_tam": [
 		{
 			"text": "Through the alehouse shutter, a man sits alone with his head lying on his shoulder. There are knife holes in his shirt. None of them has bled. Someone has set a full tankard at his elbow, out of habit, or out of kindness."
+		},
+		{
+			"speaker": "Tam",
+			"text": "Is it closing yet? Someone said they'd tell me when it was closing.",
+			"voice": "Mild and courteous, a little puzzled, as if nothing were wrong at all."
 		}
 	],
 	"staithe_mother": [

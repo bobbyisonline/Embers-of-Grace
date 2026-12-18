@@ -42,5 +42,14 @@
 	"Father Osric": {
 		"voice": "A frail old Englishman of eighty-five, a village priest. Rough, low, breathy male voice, thin and quavering with great age, slow, short of breath. Rural British accent. Kindly, hollow, worn out by grief. Natural, realistic film acting, not a narrator. Soft and loving, frighteningly calm.",
 		"steady": "Come in out of the cold, my son. I have kept a candle for every one of them. I know all of their names."
+	},
+	"Hobb": {
+		"voice": "An English baker of about fifty. Heavy, hoarse, worn-out voice, rural British accent. Quiet and hollow, natural realistic film acting, not theatrical."
+	},
+	"Master Aylward": {
+		"voice": "An old English physician of about sixty-five. Dry, precise, educated voice with a gentle British accent, exhausted and past surprise. Natural, realistic film acting, not theatrical."
+	},
+	"Tam": {
+		"voice": "An English alehouse regular of about forty. Mild, courteous, slightly slurred rural British voice, oddly calm. Natural, realistic film acting, not theatrical."
 	}
 }
