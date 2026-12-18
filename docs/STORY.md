@@ -37,14 +37,22 @@ Each chapter is a place changed by one person's ember, on the road north to Hall
 3. Later chapters: open. What the bird does for Aldric, who else is gathering embers, and what Elara did.
 
 ## Tone
-Dark and spare. No jokes, banter or comic relief: people are frightened, grieving or worn out, and they say little.
-Horror is stated plainly and left alone. Chapter 1 sets the standard.
+Grave, literary and unhurried. The plague is only the plague, and no one is rescued by a joke. People are frightened,
+grieving or worn out, and that gives their speech weight. The narration may be rich: weather, objects, the small
+physical detail that makes a horror specific. The speech stays plain.
 
-**Dialogue.** The model is the sick man in the chapel: "...Water. Is there... water?"
-- People say what they want or fear right now. They don't sum up their lives or explain the theme.
-- Most people say nothing. Show them in a caption, or leave them in the background.
-- No polished closing lines. Let a question go unanswered.
-- Three or four lines is a conversation. Once it's had, they don't need a second thing to say.
+**Dialogue.** The model scene is the road ambush: the Hungry Brigand telling Aldric he sits like a knight, and what
+"home" has come to mean.
+- Everyone has a voice. The Hungry Brigand is pleasant until he isn't, Maud is sharp, Wat is a boy minding a stall,
+  Elara is dry and exact, and Aldric says less than he feels.
+- People talk about what they want or fear right now, and they get a few lines to do it. A conversation can run
+  six or eight lines when it has somewhere to go. They still don't sum up their lives or explain the theme.
+- Every scene should carry something unsaid. Let a question go unanswered, or let a line end on a gesture, not a moral.
+- Examinable objects get two or three sentences: what it is, then the detail that tells you what happened here.
+- Captions carry the imagery. Prefer the specific image (a spider's thread from a dead man's ear to the awning) to the
+  general statement (it was eerie).
+- Humour is dry and rare, and it comes from character, never from banter.
+- No modern idiom, and no em dashes. The dialogue font doesn't draw them well.
 
 ## Keeping it our own
 Christopher Buehlman's *Between Two Fires* also follows a fallen knight and a holy girl through the plague. To stay clear

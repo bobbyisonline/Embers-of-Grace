@@ -19,6 +19,16 @@
 			"speaker": "Aldric",
 			"text": "I'd like to be off this road by dark.",
 			"voice": "Closing the subject, low and flat."
+		},
+		{
+			"speaker": "Elara",
+			"text": "That isn't an answer.",
+			"voice": "Soft, not pressing."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "No.",
+			"voice": "Low, almost grateful she let it lie."
 		}
 	],
 	"river_elara": [
@@ -36,28 +46,44 @@
 			"speaker": "Elara",
 			"text": "No, you have it. I'd only bring it up.",
 			"voice": "Tired and a little ill, refusing food, matter-of-fact."
+		},
+		{
+			"text": "She says it lightly, and does not look at the bread. It is the third meal this week she has handed back."
 		}
 	],
 	"river_perrin": [
 		{
 			"speaker": "Perrin",
-			"text": "My mother died the first night. I had hold of her hand. And then she asked me if I'd had my supper.",
-			"voice": "Numb and quiet, telling something she still can't believe, with a pause before the last sentence."
+			"text": "My mother died the first night. I had hold of her hand. I felt the fingers go cold.",
+			"voice": "Numb and quiet, telling something she still can't believe."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "And then she asked me if I'd had my supper.",
+			"voice": "A pause first, then very flat."
+		},
+		{
+			"speaker": "Perrin",
+			"text": "I said yes. I don't know why I lied. I haven't been hungry since.",
+			"voice": "Barely audible."
 		}
 	],
 	"river_horse": [
 		{
-			"text": "Gristle. His ears are flat. He doesn't like what's ahead."
+			"text": "Gristle. His ears are flat, and he keeps swinging his head back toward Ashby. He doesn't like what's ahead."
 		}
 	],
 	"river_milestone": [
 		{
-			"text": "A milestone: STAITHE, 2. Under it, in fresh chalk: GOD LIVES THERE."
+			"text": "A milestone: STAITHE, 2. Beneath it, in fresh chalk: GOD LIVES THERE."
+		},
+		{
+			"text": "The chalk is still white. Somebody was here this morning, and meant it."
 		}
 	],
 	"river_ferry": [
 		{
-			"text": "A ferryboat, hauled out and turned over. The grass has started to climb it."
+			"text": "A ferryboat, hauled out and turned over. The grass has started to climb the hull, patient as ivy on a ruin."
 		}
 	],
 	"river_grave": [
@@ -67,7 +93,7 @@
 	],
 	"river_west_blocked": [
 		{
-			"text": "Ashby lies back that way. There's nobody left there to go back for."
+			"text": "Ashby lies back that way. There's no one left there to go back for, and no one who'd thank you for it."
 		}
 	],
 	"river_ambush": [
@@ -78,13 +104,18 @@
 		},
 		{
 			"speaker": "Sergeant",
-			"text": "Just the coat and the boots. Then you can go.",
+			"text": "Just the coat and the boots, girl. Then you can go and be as brave as you like.",
 			"voice": "Calm and reasonable, as if it's a fair offer."
 		},
 		{
 			"speaker": "Perrin",
-			"text": "No. Please, I'll freeze.",
+			"text": "No. Please. It's freezing. I won't last the night.",
 			"voice": "Frightened and pleading, voice shaking."
+		},
+		{
+			"speaker": "Sergeant",
+			"text": "Then you'll have been spared a worse one. You wouldn't be the first.",
+			"voice": "Almost gentle, which is the worst of it."
 		},
 		{
 			"speaker": "Aldric",
@@ -93,8 +124,13 @@
 		},
 		{
 			"speaker": "Sergeant",
-			"text": "Keep walking, old man.",
+			"text": "Keep walking, old man. This isn't your quarrel.",
 			"voice": "Flat and bored, a threat."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I've been walking for eleven days. I'm tired of it.",
+			"voice": "Low and weary, drawing the sword."
 		}
 	],
 	"river_battle_intro": [
@@ -102,6 +138,11 @@
 			"speaker": "Perrin",
 			"text": "My arm... I can't lift my arm.",
 			"voice": "Hurt and frightened, short of breath, almost whispering through pain."
+		},
+		{
+			"speaker": "Elara",
+			"text": "Then don't try. Keep behind Aldric, and let me reach you.",
+			"voice": "Quick and steady, already moving."
 		},
 		{
 			"hint": "You command everyone with a blue ring. Enemies have a red one. Perrin is hurt, so get Elara close enough to heal her."
@@ -148,7 +189,7 @@
 		},
 		{
 			"speaker": "Perrin",
-			"text": "They do at home. In Staithe. Nobody's died there for nineteen days.",
+			"text": "They do at home. In Staithe. Nineteen days now, and nobody's stayed dead.",
 			"voice": "Quiet and strained, knowing how mad it sounds."
 		},
 		{
@@ -171,18 +212,28 @@
 		},
 		{
 			"speaker": "Perrin",
+			"text": "Stop it how? What happens to them?",
+			"voice": "Sharp, afraid of the answer."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I don't know yet. I'll know when I'm close.",
+			"voice": "Honest, and sorry to be."
+		},
+		{
+			"speaker": "Perrin",
 			"text": "My mother's in there.",
 			"voice": "Very quiet, voice close to breaking."
 		}
 	],
 	"river_corpse": [
 		{
-			"text": "The sergeant. Years ago he cut the badge off his coat, and mended the hole with small, careful stitches."
+			"text": "The sergeant. Years ago he cut the badge off his coat and mended the hole with small, careful stitches. A man who sewed that well once had somewhere to be."
 		}
 	],
 	"staithe_intro": [
 		{
-			"text": "The gate stands open. Inside there's a fiddle playing, bread baking, people three deep at the stalls."
+			"text": "The gate stands open. Inside, a fiddle is playing, bread is baking, and people stand three deep at the stalls. It is the most alive place you have seen in a year, and the hair is standing up on your neck."
 		},
 		{
 			"speaker": "Perrin",
@@ -190,7 +241,7 @@
 			"voice": "Under her breath, nervous, in a crowd."
 		},
 		{
-			"text": "Aldric leaves Gristle at the gate. The horse won't come any farther."
+			"text": "Aldric leaves Gristle at the gate. The horse will not come a step farther. For once, you agree with him."
 		},
 		{
 			"hint": "The way north is over the bridge, at the top of the town. Most people here won't talk to you. Look for a ! over the ones who will."
@@ -199,8 +250,18 @@
 	"staithe_elara": [
 		{
 			"speaker": "Elara",
-			"text": "It's close. Down by the water, I think.",
+			"text": "It's close. Down by the water, I think. It's like a note being held too long. Can you hear it?",
 			"voice": "Hushed and distracted, as if listening for something."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "No.",
+			"voice": "Low."
+		},
+		{
+			"speaker": "Elara",
+			"text": "No. I suppose you can't.",
+			"voice": "Quiet, almost relieved."
 		}
 	],
 	"staithe_elara_wagon": [
@@ -223,16 +284,31 @@
 			"speaker": "Aldric",
 			"text": "I know what I said.",
 			"voice": "Low and short, ashamed."
+		},
+		{
+			"speaker": "Elara",
+			"text": "I won't ask you to stay.",
+			"voice": "Gentle, and not quite steady."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "You haven't.",
+			"voice": "Quiet."
+		},
+		{
+			"speaker": "Elara",
+			"text": "No. That's what I mean.",
+			"voice": "A small, tired smile in the voice."
 		}
 	],
 	"staithe_bakery": [
 		{
-			"text": "Through the door, a woman is kneading dough. Her arms are black to the elbow. The baker stands outside with his back to her."
+			"text": "Through the door, a woman is kneading dough, steadily, without looking up. Her arms are black to the elbow. The baker stands outside with his back to her, watching the street so as not to watch her."
 		}
 	],
 	"staithe_physician": [
 		{
-			"text": "The physician is sitting on his own doorstep. He looks at each of you in turn, then holds out two clay pots. He has no use for them."
+			"text": "The physician is sitting on his own doorstep. He looks at each of you in turn, then holds out two clay pots. He has no use for them. He has the look of a man who can no longer find the words to say so."
 		},
 		{
 			"item": "Two Poultices",
@@ -244,7 +320,7 @@
 	],
 	"staithe_sickroom": [
 		{
-			"text": "Beds, close together, all full. Forty faces turn to the door at once."
+			"text": "Beds, close together, all full. Forty faces turn to the door at once. Not one of them is breathing hard. Some are not breathing at all."
 		}
 	],
 	"staithe_agnes": [
@@ -264,51 +340,66 @@
 			"voice": "Exhausted, apologetic, trying to say it calmly and nearly crying by the end."
 		},
 		{
+			"speaker": "Agnes",
+			"text": "He knows what he is. That's the worst of it. I've run out of ways to say I don't know.",
+			"voice": "Quiet, worn thin."
+		},
+		{
 			"speaker": "Elara",
 			"text": "Tell him tonight.",
 			"voice": "Gentle, quiet and certain."
+		},
+		{
+			"speaker": "Agnes",
+			"text": "Is that a promise?",
+			"voice": "A very small voice."
+		},
+		{
+			"speaker": "Elara",
+			"text": "It's the most I've got.",
+			"voice": "Soft, and honest."
 		}
 	],
 	"staithe_agnes_door": [
 		{
-			"text": "A dark room, a made bed, a man laid out in his good shirt. His fingers are tapping."
+			"text": "A dark room, a made bed, a man laid out in his good shirt. His fingers are tapping the coverlet, slowly, like a man counting."
 		}
 	],
 	"staithe_tam": [
 		{
-			"text": "Through the alehouse shutter, a man sits by himself with his head lying on his shoulder. There are knife holes in his shirt. None of them have bled."
+			"text": "Through the alehouse shutter, a man sits alone with his head lying on his shoulder. There are knife holes in his shirt. None of them has bled. Someone has set a full tankard at his elbow, out of habit, or out of kindness."
 		}
 	],
 	"staithe_mother": [
 		{
-			"text": "Through the shutters, a woman is laying three places at a table."
+			"text": "Through the shutters, a woman is laying three places at a table. She is humming while she does it."
 		},
 		{
 			"speaker": "Perrin",
-			"text": "That's our house. Can we go? Please, can we just go?",
+			"text": "That's our house. Can we go? Please, can we just go? She'll hear me. She always hears me.",
+			"voice": "Panic rising, whispering, begging to leave.",
 			"if": "!passed_mother",
-			"set": "passed_mother",
-			"voice": "Panic rising, whispering, begging to leave."
+			"set": "passed_mother"
 		}
 	],
 	"staithe_church": [
 		{
-			"text": "The bell ropes are looped up on their hooks, out of the way. There's dust on the loops."
+			"text": "The bell ropes are looped up on their hooks, out of the way. There's dust on the loops. Nobody has tolled a bell here in nineteen days."
 		}
 	],
 	"staithe_graves": [
 		{
-			"text": "Dug, squared off and paid for. Nobody has come to use it."
+			"text": "Dug, squared off, and paid for in advance. Nobody has come to use it, and the grass at its edges has begun to grow in again."
 		}
 	],
 	"staithe_stall": [
 		{
-			"text": "Apples, eels, a tray of pins. Everyone is buying. Nobody is eating."
+			"text": "Apples, eels, a tray of pins. Everyone is buying. Nobody is eating. The apples are going soft in the sun, and no one troubles to turn them."
 		}
 	],
 	"staithe_held": [
 		{
-			"text": "He's been at this stall for some time. There's dew on his shoulders. He smiles when he sees you looking."
+			"text": "He's been at this stall for some time. There's dew on his shoulders, and a spider has strung a thread from his ear to the awning. He smiles when he sees you looking."
 		}
 	],
 	"staithe_merchant": [
@@ -324,23 +415,38 @@
 		},
 		{
 			"speaker": "Merchant",
-			"text": "I've two wagons going to the coast, and I want to be gone by dusk. It's a shilling a day, and you'd eat.",
+			"text": "Because I've two wagons for the coast, and a driver who has started staring at the river. I mean to be gone by dusk. A shilling a day, and you'd eat.",
 			"voice": "Hurried and businesslike, hiding that he's scared."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "And the town?",
+			"voice": "Low, glancing at the crowd."
+		},
+		{
+			"speaker": "Merchant",
+			"text": "It's a fine town. Everyone's very polite. I'd rather not be here when they stop.",
+			"voice": "Quieter, the mask slipping."
 		},
 		{
 			"speaker": "Aldric",
 			"text": "I'll think about it.",
 			"voice": "Noncommittal, low."
+		},
+		{
+			"speaker": "Merchant",
+			"text": "Think quickly.",
+			"voice": "Already turning away."
 		}
 	],
 	"staithe_toll_shut": [
 		{
-			"text": "The tollhouse. Inside, a man is reading aloud, slowly, doing all the voices."
+			"text": "The tollhouse. Inside, a man is reading aloud, slowly, doing all the voices. A thin voice laughs now and then, in the right places."
 		}
 	],
 	"staithe_toll_open": [
 		{
-			"text": "The reading stops. The door isn't locked."
+			"text": "The reading stops, mid-word. The door isn't locked."
 		}
 	],
 	"staithe_bridge": [
@@ -354,7 +460,7 @@
 		},
 		{
 			"speaker": "Perrin",
-			"text": "It does that to everybody.",
+			"text": "It does that to everybody. Don't try it again. It only makes you angry.",
 			"voice": "Flat and weary, used to it."
 		},
 		{
@@ -364,7 +470,7 @@
 		},
 		{
 			"speaker": "Perrin",
-			"text": "Corwin. He keeps the toll. That's his house, there.",
+			"text": "Corwin. He keeps the toll. That's his house, there. Nobody's seen him since the first week, except at the window.",
 			"voice": "Quiet, pointing it out."
 		},
 		{
@@ -373,7 +479,7 @@
 	],
 	"staithe_bridge_again": [
 		{
-			"text": "Forty paces. The quay."
+			"text": "Forty paces. The quay. The same quay, and the same patient river."
 		}
 	],
 	"toll_linnet": [
@@ -391,16 +497,21 @@
 			"speaker": "Linnet",
 			"text": "Yes. Don't tell Papa.",
 			"voice": "Whispering a secret, in pain but being brave."
+		},
+		{
+			"speaker": "Linnet",
+			"text": "He reads to me so I won't notice. I notice. But it's nice that he thinks it works.",
+			"voice": "Very small, kind, a little proud."
 		}
 	],
 	"toll_book": [
 		{
-			"text": "A child's book of beasts, open at the last page. The corners have been turned so often they've gone soft."
+			"text": "A child's book of beasts, open at the last page, where the unicorn is. The corners have been turned so often they've gone soft as cloth."
 		}
 	],
 	"toll_hearth": [
 		{
-			"text": "Nineteen chalk strokes over the hearth. The first few are very neat."
+			"text": "Nineteen chalk strokes over the hearth. The first few are very neat. The last are only scratches, made by a man who has stopped believing that counting helps."
 		}
 	],
 	"toll_corwin": [
@@ -416,12 +527,12 @@
 		},
 		{
 			"speaker": "Corwin",
-			"text": "She was dying. She had an hour, if that. I'd already sat with her mother.",
+			"text": "She was dying. She had an hour, if that. I'd already sat beside her mother.",
 			"voice": "Hushed, remembering, holding himself together."
 		},
 		{
 			"speaker": "Corwin",
-			"text": "Then that light came down, and I picked it up, and I said, let nobody cross over.",
+			"text": "Then that light came down, and I picked it up, and I said: let nobody cross over. I couldn't stand to see anything come for her. Not one more thing.",
 			"voice": "Hushed and halting, confessing it for the first time."
 		},
 		{
@@ -468,14 +579,14 @@
 		{
 			"speaker": "Elara",
 			"text": "It's dusk, Aldric. Your wagons are leaving.",
-			"if": "merchant_offer",
-			"voice": "Quiet, giving him the chance to go."
+			"voice": "Quiet, giving him the chance to go.",
+			"if": "merchant_offer"
 		},
 		{
 			"speaker": "Aldric",
 			"text": "I heard them.",
-			"if": "merchant_offer",
-			"voice": "Quiet and settled."
+			"voice": "Quiet and settled.",
+			"if": "merchant_offer"
 		},
 		{
 			"speaker": "Elara",
@@ -491,12 +602,12 @@
 	"toll_told": [
 		{
 			"speaker": "Aldric",
-			"text": "I kept a gate once, at Thornby. They had the sickness. I was told to let nobody out.",
+			"text": "I kept a gate once, at Thornby. They had the sickness, all of them. I was told to let nobody out.",
 			"voice": "Low and halting, telling something he has never told anyone."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "A woman came up to the bars with her little boy. She said, just take him. Just him.",
+			"text": "A woman came up to the bars with her little boy. She said: not me. Just take him. Just him.",
 			"voice": "Very quiet and slow, struggling to get it out."
 		},
 		{
@@ -508,6 +619,11 @@
 			"speaker": "Aldric",
 			"text": "No.",
 			"voice": "Very quiet and flat."
+		},
+		{
+			"speaker": "Aldric",
+			"text": "I thought I was being obedient. I've had a long road to find another word for it.",
+			"voice": "Low, and not asking for anything."
 		},
 		{
 			"speaker": "Linnet",
@@ -540,12 +656,12 @@
 			"voice": "Pleading, voice breaking."
 		},
 		{
-			"text": "He takes the boathook down from the wall. His hands are shaking."
+			"text": "He takes the boathook down from the wall. His hands are shaking so badly that he needs both of them to hold it still."
 		}
 	],
 	"bridge_intro": [
 		{
-			"text": "Behind you, all along the quay, the doors of Staithe are opening."
+			"text": "Behind you, all along the quay, the doors of Staithe are opening one after another, like a held breath let go."
 		},
 		{
 			"speaker": "Elara",
@@ -555,14 +671,14 @@
 		{
 			"speaker": "Perrin",
 			"text": "That's Corwin back there. He's telling them to go home.",
-			"if": "told_thornby",
-			"voice": "Breathless and surprised, looking back while walking."
+			"voice": "Breathless and surprised, looking back while walking.",
+			"if": "told_thornby"
 		},
 		{
 			"speaker": "Corwin",
 			"text": "Go back! Please, go back!",
-			"if": "!told_thornby",
-			"voice": "Shouting in anguish across a bridge, begging."
+			"voice": "Shouting in anguish across a bridge, begging.",
+			"if": "!told_thornby"
 		},
 		{
 			"hint": "Get Elara to the gold tiles beside the lantern. You don't have to defeat anyone."
@@ -578,8 +694,13 @@
 			"voice": "Horrified, breathless, close to panic."
 		},
 		{
+			"speaker": "Perrin",
+			"text": "He taught me to hold a spear. He's holding one now.",
+			"voice": "Barely a whisper."
+		},
+		{
 			"speaker": "Aldric",
-			"text": "Don't look at him.",
+			"text": "Don't look at him. Keep yours up, and keep your eyes on me.",
 			"voice": "Low and urgent, protecting her."
 		}
 	],
@@ -596,7 +717,7 @@
 			"text": "All along the bridge, people stop. They look at their hands. Then they sit down, carefully, like people at the end of a long day."
 		},
 		{
-			"text": "It's so quiet that you can hear the tollhouse from here."
+			"text": "It is so quiet that you can hear the tollhouse from here."
 		},
 		{
 			"speaker": "Linnet",

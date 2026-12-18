@@ -6,37 +6,40 @@
 	],
 	"road_horse": [
 		{
-			"text": "Gristle. Ugly, ill-tempered, and the only thing of value on this road."
+			"text": "Gristle. Ugly, ill-tempered, and the only thing of value left to you on this road. He turns one eye on you, then looks away, the way he always has."
 		},
 		{
-			"text": "The saddlebags hang empty."
+			"text": "The saddlebags hang empty. For three days you have been telling yourself you aren't hungry."
 		}
 	],
 	"road_west_blocked": [
 		{
-			"text": "The way you came. There's nothing back there for you."
+			"text": "The way you came. Whatever you left back there is not waiting for you, and you are not going back to it."
 		}
 	],
 	"road_cart": [
 		{
-			"text": "A merchant's cart, tipped into the ditch and stripped bare. The ox still lies in its traces."
+			"text": "A merchant's cart, pitched into the ditch. Whatever was worth carrying has been carried off. What wasn't has been left: a split bolt of cloth, a child's shoe. The ox lies in its traces, and the flies have it to themselves."
+		},
+		{
+			"text": "You stand there longer than you mean to."
 		}
 	],
 	"road_crow": [
 		{
-			"text": "A crow, picking at something in the grass. It doesn't fly off when you come near."
+			"text": "A crow, working at something in the grass. It lifts one foot as you pass, and goes on."
 		}
 	],
 	"road_crow2": [
 		{
-			"text": "Another crow. It watches you with one bright eye."
+			"text": "Another. They have stopped being afraid of the living. They have no reason to be."
 		}
 	],
 	"road_ambush": [
 		{
 			"speaker": "Hungry Brigand",
-			"text": "That's a fine horse, sir knight.",
-			"voice": "Friendly on the surface, menacing underneath."
+			"text": "That's a handsome beast you've got, sir knight. Handsomer than the road deserves.",
+			"voice": "Easy and pleasant, a man who has practised sounding harmless."
 		},
 		{
 			"speaker": "Aldric",
@@ -44,9 +47,14 @@
 			"voice": "Flat and tired."
 		},
 		{
+			"speaker": "Hungry Brigand",
+			"text": "No? You sit like one. Back straight, hand where the sword would be. A man can lose a rank, friend. He can't lose the sitting.",
+			"voice": "Smiling, almost kind, circling closer."
+		},
+		{
 			"speaker": "Thin Brigand",
-			"text": "Then you won't mind giving it up.",
-			"voice": "Nervous, trying to sound tough."
+			"text": "Just give us the horse. Please. Then you can go.",
+			"voice": "Young and nervous, the spear shaking in his hands."
 		},
 		{
 			"speaker": "Aldric",
@@ -55,8 +63,18 @@
 		},
 		{
 			"speaker": "Hungry Brigand",
-			"text": "Ain't no home left. That's the point.",
-			"voice": "Bitter and desperate."
+			"text": "Home.",
+			"voice": "The smile goes out of it."
+		},
+		{
+			"speaker": "Hungry Brigand",
+			"text": "Mine is a cold hearth in Hartley, with the door nailed shut and my whole family behind it. I'd like to go there. I'd like that very much.",
+			"voice": "Bitter and quiet, then brittle."
+		},
+		{
+			"speaker": "Hungry Brigand",
+			"text": "So we'll have the horse.",
+			"voice": "Flat, decided, sorry about it."
 		}
 	],
 	"ditch_battle_intro": [
@@ -75,11 +93,19 @@
 	],
 	"ditch_battle_won": [
 		{
-			"text": "Among the brigands' things: a heel of green bread, half a rosary..."
+			"text": "The hungry one had a heel of green bread in his coat. The thin one had half a rosary, the beads worn smooth by some other man's thumb."
 		},
 		{
-			"text": "...and a small bird carved from pale wood, every feather cut by hand. It's warm, as though someone had only just let go of it.",
+			"text": "And under the rosary, a small bird carved from pale wood, every feather cut by hand. It's warm, as though someone had only just let go of it.",
 			"set": "has_bird"
+		},
+		{
+			"speaker": "Aldric",
+			"text": "Warm.",
+			"voice": "Almost to himself, puzzled."
+		},
+		{
+			"text": "He closes his hand around it, and does not put it down."
 		},
 		{
 			"item": "Brigand's Hatchet",
@@ -91,12 +117,12 @@
 	],
 	"road_corpse": [
 		{
-			"text": "A woodcutter's axe, notched from bone."
+			"text": "A woodcutter's axe, notched from bone. The handle is worn pale and smooth where one man's hands held it, year on year."
 		}
 	],
 	"road_corpse2": [
 		{
-			"text": "Under the dirt, he can't be more than fifteen."
+			"text": "With the dirt off his face, he can't be more than fifteen. His boots are two sizes too big. They were someone else's first."
 		}
 	],
 	"ashby_intro": [
@@ -106,8 +132,11 @@
 	],
 	"ashby_gravedigger": [
 		{
+			"text": "Along the green the graves run in rows, each dug a little less carefully than the one before."
+		},
+		{
 			"speaker": "Gravedigger",
-			"text": "Don't come closer, stranger. Or do. Makes no odds now.",
+			"text": "Don't come closer, stranger. Or do. It makes no odds now.",
 			"voice": "Dry and exhausted, past caring."
 		},
 		{
@@ -117,51 +146,51 @@
 		},
 		{
 			"speaker": "Gravedigger",
-			"text": "Stopped counting at forty. Then I stopped counting days. Now I just dig.",
+			"text": "I stopped counting at forty. Then I stopped counting days. Now there's only the spade, and it doesn't ask me anything.",
 			"voice": "Worn out, matter-of-fact."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "Where's your priest? Someone should say the words over them.",
+			"text": "Where's your priest? Someone ought to say the words over them.",
 			"voice": "Low and serious."
 		},
 		{
 			"speaker": "Gravedigger",
-			"text": "Father Osric? Ha!",
-			"voice": "A short, bitter laugh."
+			"text": "Father Osric.",
+			"voice": "A short, bitter laugh, like something breaking."
 		},
 		{
 			"speaker": "Gravedigger",
-			"text": "Ask Maud. She'll tell you. She tells everyone.",
+			"text": "Ask Maud. She'll tell you. She tells everyone, and there's nobody left who'll stop her.",
 			"voice": "Dry, dismissive."
 		}
 	],
 	"ashby_gravedigger_again": [
 		{
 			"speaker": "Gravedigger",
-			"text": "Dig, cover, pray. Dig, cover. I've given up the praying.",
-			"voice": "Muttering to himself as he digs."
+			"text": "Dig, cover, pray. Dig, cover. I gave up the praying round about the sixtieth. It was the digging that didn't need me to believe in it.",
+			"voice": "Muttering to himself as he works."
 		}
 	],
 	"ashby_maud": [
 		{
 			"speaker": "Maud",
-			"text": "You've come for Father Osric? You're too late, and you're welcome to him.",
+			"text": "Father Osric, is it? You've come too late, and you're welcome to him.",
 			"voice": "Sharp and bitter."
 		},
 		{
 			"speaker": "Aldric",
-			"text": "I've come for bread. Tell me anyway.",
+			"text": "I came for bread. Tell me anyway.",
 			"voice": "Low, dry, hungry."
 		},
 		{
 			"speaker": "Maud",
-			"text": "A week ago one of those lights came down in the churchyard. He went out to it. By the time I'd found my shoes, he'd picked it up.",
+			"text": "A week back, one of those lights came down in the churchyard. He went out to it in his nightshirt. By the time I'd found my shoes, he had it in his hands.",
 			"voice": "Hushed, telling it exactly as she saw it."
 		},
 		{
 			"speaker": "Maud",
-			"text": "He stood on the green all night, saying names. Everyone we've buried since Michaelmas, in the order we buried them. In the morning he walked into the wood.",
+			"text": "He stood on the green all night, saying names. Everyone we've buried since Michaelmas, in the order we buried them. Not one wrong. At dawn he walked into the wood, and he was singing.",
 			"voice": "Quiet and haunted, remembering that night."
 		},
 		{
@@ -171,14 +200,19 @@
 		},
 		{
 			"speaker": "Maud",
-			"text": "Grief doesn't shine through a man's skin, sir. Like a lantern with the shutter closed.",
+			"text": "I've seen grief, sir. I've washed a good many of the people it took. It doesn't shine out through a man's skin like a lantern with the shutter half closed.",
 			"voice": "Quiet, certain and frightened."
+		},
+		{
+			"speaker": "Maud",
+			"text": "So you'll understand why I bar my door.",
+			"voice": "Dry, with no humour in it at all."
 		}
 	],
 	"ashby_maud_again": [
 		{
 			"speaker": "Maud",
-			"text": "If you're staying the night, bar your door. That's all I'll say.",
+			"text": "If you're staying the night, bar your door. And if someone knocks in a voice you know, don't open it. That's all the advice I have.",
 			"voice": "A low, grim warning."
 		}
 	],
@@ -199,7 +233,7 @@
 		},
 		{
 			"speaker": "Wat",
-			"text": "You can have it anyway. Mam won't need the penny now.",
+			"text": "Have it anyway. Mam won't be wanting the penny now. She did the selling. I'm only minding the stall.",
 			"voice": "Very quiet, trying not to cry."
 		},
 		{
@@ -208,35 +242,35 @@
 			"voice": "Gentle and sincere."
 		},
 		{
-			"text": "He coughs into his sleeve, then looks to see whether you noticed."
+			"text": "He coughs into his sleeve, then looks up to see whether you noticed."
 		},
 		{
 			"speaker": "Wat",
-			"text": "There's a woman up at the chapel. Elara. She walked here from the north, all on her own. She's been nursing the sick since the priest went.",
+			"text": "There's a woman up at the chapel. Elara. She walked in from the north, alone, with a staff and no shoes worth the name. She's been nursing the sick since Father went.",
 			"voice": "Quiet, glad to have something to tell."
 		},
 		{
 			"speaker": "Wat",
-			"text": "I don't think she sleeps. There's a light in there all night, and we ran out of candles.",
+			"text": "I don't think she sleeps. There's a light in there all night, and we ran out of candles a month ago.",
 			"voice": "Hushed, sharing a secret."
 		},
 		{
 			"speaker": "Wat",
-			"text": "She said somebody would come in by the west road today, with something of hers. She said to give them bread.",
-			"set": "talked_wat",
-			"voice": "Earnest, repeating what he was told."
+			"text": "Yesterday she told me a man would come in by the west road with something of hers, and I was to give him bread. She said he'd be slow. I thought she meant old.",
+			"voice": "Earnest, repeating what he was told.",
+			"set": "talked_wat"
 		}
 	],
 	"ashby_wat_again": [
 		{
 			"speaker": "Wat",
-			"text": "Go on up to the chapel. She's waiting. She said you'd be slow.",
+			"text": "Go on up to the chapel. She's waiting. She said you'd be slow, and I said you were probably only hungry.",
 			"voice": "Shy and encouraging."
 		}
 	],
 	"ashby_barrel": [
 		{
-			"text": "A rain barrel. Wedged in the gap behind it, out of the wet: a clay pot, sealed with wax."
+			"text": "A rain barrel. Wedged into the gap behind it, out of the wet: a clay pot sealed with wax. Someone hid this, meaning to come back for it."
 		},
 		{
 			"item": "Poultice",
@@ -248,32 +282,35 @@
 	],
 	"ashby_barrel_empty": [
 		{
-			"text": "Just the rain barrel now, and a drowned mouse turning on the surface."
+			"text": "Just the rain barrel now, and a drowned mouse turning slowly on the surface."
 		}
 	],
 	"ashby_locked_house": [
 		{
-			"text": "Locked. Inside, something is breathing, slow and steady."
+			"text": "Locked. From inside comes the sound of someone breathing, slow and even. You don't knock."
 		}
 	],
 	"ashby_marked_door": [
 		{
-			"text": "A red cross in pitch. Scratched beneath it: LORD HAVE MERCY ON US."
+			"text": "A red cross in pitch. Scratched beneath it, by a hand that was shaking: LORD HAVE MERCY ON US."
+		},
+		{
+			"text": "Below that, smaller, in a different hand: HE HAS NOT."
 		}
 	],
 	"ashby_well": [
 		{
-			"text": "The water comes up clean and tastes of iron."
+			"text": "The water comes up clean and tastes of iron. Whatever took Ashby, it left this."
 		}
 	],
 	"ashby_barricade": [
 		{
-			"text": "Carts and thorn, piled across the south road. Someone has painted a cross on this too."
+			"text": "Carts and thorn, piled across the south road. Someone has painted a cross on this too, as though a cross could hold what a barricade can't."
 		}
 	],
 	"ashby_chapel_barred": [
 		{
-			"text": "The chapel door is barred from the inside."
+			"text": "The chapel door is barred from the inside. A single light moves behind the shutters, steady, like a hand carrying a cup."
 		}
 	],
 	"ashby_chapel_enter": [
@@ -283,22 +320,22 @@
 	],
 	"chapel_pallet": [
 		{
-			"text": "An old woman, very still. Someone has closed her eyes and folded her hands."
+			"text": "An old woman, very still. Someone has closed her eyes and folded her hands, and laid a sprig of rosemary between them."
 		}
 	],
 	"chapel_pallet2": [
 		{
-			"text": "A boy about Wat's age, asleep, breathing slow and wet. A cup of water sits by his hand."
+			"text": "A boy about Wat's age, asleep, breathing slow and wet. A cup of water sits by his hand, filled to the brim, and not a drop spilled."
 		}
 	],
 	"chapel_sick_man": [
 		{
-			"text": "A man burning with fever. Black swellings at his neck."
+			"text": "A man burning with fever, black swellings at his neck. His lips are moving. You can't hear what he's asking for."
 		}
 	],
 	"chapel_altar": [
 		{
-			"text": "The altar cloth is clean. Someone washes it every day, though there's no one to say Mass."
+			"text": "The altar cloth is clean. Someone washes it every day, though there is no priest to say Mass, and no one left who would ask whether it matters."
 		}
 	],
 	"chapel_elara": [
@@ -314,7 +351,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "I've felt it coming since morning. You stopped a long while at the cart.",
+			"text": "I know. I've felt it coming since morning, a little warmer with every mile. You stopped a long while at the cart.",
 			"voice": "Quiet, matter-of-fact."
 		},
 		{
@@ -324,7 +361,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "Later. Help me with this one. Hold his shoulders. He thrashes.",
+			"text": "Later. Come here, and hold his shoulders. He thrashes, and I need both my hands.",
 			"voice": "Brisk and tired, busy with a patient."
 		},
 		{
@@ -340,14 +377,14 @@
 		},
 		{
 			"speaker": "Aldric",
-			"text": "His fever's gone. What did that cost you?",
+			"text": "His fever's broken. What did that cost you?",
 			"voice": "Low, shaken by what he just saw."
 		},
 		{
 			"speaker": "Elara",
-			"text": "Some of the time I had left. Nobody shows me the reckoning.",
-			"set": "saw_grace",
-			"voice": "Tired, almost dry."
+			"text": "Some of the time I had left. Nobody shows me the reckoning, and I've stopped asking to see it.",
+			"voice": "Tired, almost dry.",
+			"set": "saw_grace"
 		},
 		{
 			"speaker": "Aldric",
@@ -356,17 +393,17 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "An ember. There was a flame at Hallowmere, in the north. It burned six hundred years, and I was one of the women who kept it.",
+			"text": "An ember. At Hallowmere, in the north, there was a flame that burned six hundred years without fuel. I was one of the women who kept it. Last year, it broke.",
 			"voice": "Quiet and plain, telling it simply."
 		},
 		{
 			"speaker": "Elara",
-			"text": "Last year it broke. Every light you've seen fall is a piece of it. Pick one up, and it gives you one kind of miracle. Then it starts to burn you.",
+			"text": "Every light you've seen fall is a piece of it. Whoever picks one up is given one kind of miracle, shaped by what they wanted most in that moment. Then it begins to burn them, a little at a time. It never gives quite what was asked for.",
 			"voice": "Quiet and sad, with no drama."
 		},
 		{
 			"speaker": "Elara",
-			"text": "I'm taking them home, as many as I can carry. I'd like to get there before mine is finished with me.",
+			"text": "I'm taking them home, as many as I can carry. I'd like to arrive before mine is finished with me.",
 			"voice": "Tired and determined."
 		},
 		{
@@ -376,7 +413,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "I know. I walked it once. I could use a sword for the way back.",
+			"text": "I know. I've walked it once already. This time I would like a sword beside me.",
 			"voice": "Dry and weary."
 		},
 		{
@@ -386,7 +423,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "I've looked. They're all in the churchyard.",
+			"text": "I looked. They're all in the churchyard.",
 			"voice": "Quiet and bleak."
 		},
 		{
@@ -394,11 +431,11 @@
 			"music": ""
 		},
 		{
-			"text": "Up in the tower, the bells begin to ring. Backward: every peal swells out of nothing, and stops dead."
+			"text": "Up in the tower, the bells begin to ring. Backward: every peal swells out of silence and stops dead, like a word cut off."
 		},
 		{
 			"speaker": "Elara",
-			"text": "That's Father Osric. He found an ember, and I got here a day too late to take it from him.",
+			"text": "That's Father Osric. He found an ember, and I came a day too late to take it from him.",
 			"voice": "Hushed and alarmed, listening to the bells."
 		},
 		{
@@ -408,14 +445,19 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "He'd buried forty of his people. What do you think he asked for?",
+			"text": "He had buried forty of his own flock since Michaelmas. What do you think he asked for?",
 			"voice": "Quiet, full of pity."
 		}
 	],
 	"night_battle_intro": [
 		{
+			"speaker": "Aldric",
+			"text": "They're only people.",
+			"voice": "Low, trying to believe it."
+		},
+		{
 			"speaker": "Elara",
-			"text": "Stay near me. I can mend you, but not if I'm dead.",
+			"text": "They were. Stay near me. I can mend you, but not if I'm dead.",
 			"voice": "Tense and low, dry even now."
 		},
 		{
@@ -436,7 +478,7 @@
 		},
 		{
 			"speaker": "Elara",
-			"text": "He had the fever under his shirt. He made me promise not to tell you. Don't look at his face.",
+			"text": "He had the fever under his shirt. He made me promise not to say, in case you wouldn't take it. Don't look at his face.",
 			"voice": "Quiet and pained, steadying him."
 		}
 	],
@@ -446,7 +488,7 @@
 		},
 		{
 			"speaker": "Father Osric",
-			"text": "You see? They came home. I said their names, every one, and they came home.",
+			"text": "You see? They came home. I said every name, and every one of them came home.",
 			"voice": "Tender and wondering, completely mistaken."
 		},
 		{
@@ -456,21 +498,31 @@
 		},
 		{
 			"speaker": "Father Osric",
+			"text": "They're cold, and they're hungry. But they stand, child. They stand.",
+			"voice": "Gentle, almost pleading himself."
+		},
+		{
+			"speaker": "Father Osric",
 			"text": "No one has to leave Ashby again. Not you, child. Not him.",
 			"voice": "Soft and loving, frighteningly calm."
 		},
 		{
 			"speaker": "Elara",
-			"text": "Aldric, it's the ember keeping them on their feet. Stop him, and they can lie down.",
+			"text": "Aldric, it's the ember that keeps them on their feet. Take it from him, and they can lie down.",
 			"voice": "Urgent, raising her voice over a fight."
 		}
 	],
 	"night_battle_won": [
 		{
-			"text": "The light goes out of Osric all at once. Across the green, his people lie down where they stand."
+			"speaker": "Father Osric",
+			"text": "I only wanted... to say their names again.",
+			"voice": "Very faint, bewildered, fading."
 		},
 		{
-			"text": "Elara kneels and closes her hand on what's left: a coal no bigger than a hazelnut. She doesn't cry out, but it's a near thing."
+			"text": "The light goes out of Osric all at once, like a lamp snuffed in a draught. Across the green, his people lie down where they stand, gently, as though they'd been waiting to be told they could."
+		},
+		{
+			"text": "Elara kneels and closes her hand on what is left: a coal no bigger than a hazelnut. She doesn't cry out. It is a near thing."
 		},
 		{
 			"speaker": "Aldric",
